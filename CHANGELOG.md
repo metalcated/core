@@ -4,6 +4,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+## [0.1.132001] - 2026-12-27
+
 ### Added
 
 - **iOS and Android can have a calendar**, the one of the desktop app: its engine, `nimbra-calendar`, is built from that app's repository. `Engine::calendars` lists the calendars on the device, by link and of accounts, and `add_device_calendar`, `add_calendar_link`, `add_calendar_account`, `add_mail_account_calendars` and `begin_calendar_sign_in` (Microsoft 365, Google) add them. `events`, `search_events`, `event` and `event_reminders` read them; `new_event_draft`, `event_draft`, `add_event`, `change_event`, `move_event`, `delete_event` and `answer_event` change them, one time of a series, those after it or all. `sync_calendars` goes to their servers: nothing runs by itself. `event_invitations` says what can be done with the calendar file of an email, and `answer_invitation` gives the answer to send. Kept encrypted in a store of its own, made with the first calendar. The app says which time zone the device is in (`set_calendar_time_zone`).
