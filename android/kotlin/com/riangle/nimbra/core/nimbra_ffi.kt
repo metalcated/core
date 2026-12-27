@@ -3409,7 +3409,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_watch() and 0xFFFF) != 41545) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_calendars() and 0xFFFF) != 11159) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_calendars() and 0xFFFF) != 61836) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_cancel() and 0xFFFF) != 11312) {
@@ -13500,7 +13500,7 @@ public interface PhoneSetupInterface {
      * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
      * only.
      */
-    fun `calendars`(): List<kotlin.String>
+    fun `calendars`(): List<PhoneCalendar>
     
     /**
      * Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
@@ -13656,8 +13656,8 @@ open class PhoneSetup: Disposable, AutoCloseable, PhoneSetupInterface
      * Once `receive` is done: the calendar accounts and links that came too, by what the
      * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
      * only.
-     */override fun `calendars`(): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
+     */override fun `calendars`(): List<PhoneCalendar> {
+            return FfiConverterSequenceTypePhoneCalendar.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_nimbra_ffi_fn_method_phonesetup_calendars(
@@ -19428,6 +19428,54 @@ public object FfiConverterTypePerson: FfiConverterRustBuffer<Person> {
     override fun write(value: Person, buf: ByteBuffer) {
             FfiConverterString.write(value.`name`, buf)
             FfiConverterString.write(value.`address`, buf)
+    }
+}
+
+
+
+/**
+ * A calendar account or link that came from a computer, before it is added.
+ */
+data class PhoneCalendar (
+    /**
+     * What the computer calls it.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Whether its sign-in came with it. One of Google's never does: `keep_phone_sign_ins`
+     * says whether it can be signed in to here, or is left out.
+     */
+    var `signedIn`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePhoneCalendar: FfiConverterRustBuffer<PhoneCalendar> {
+    override fun read(buf: ByteBuffer): PhoneCalendar {
+        return PhoneCalendar(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PhoneCalendar) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`signedIn`)
+    )
+
+    override fun write(value: PhoneCalendar, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterBoolean.write(value.`signedIn`, buf)
     }
 }
 
@@ -30543,6 +30591,34 @@ public object FfiConverterSequenceTypePerson: FfiConverterRustBuffer<List<Person
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypePerson.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePhoneCalendar: FfiConverterRustBuffer<List<PhoneCalendar>> {
+    override fun read(buf: ByteBuffer): List<PhoneCalendar> {
+        val len = buf.getInt()
+        return List<PhoneCalendar>(len) {
+            FfiConverterTypePhoneCalendar.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PhoneCalendar>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePhoneCalendar.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PhoneCalendar>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePhoneCalendar.write(it, buf)
         }
     }
 }

@@ -64,6 +64,16 @@ pub fn is_phone_setup_code(text: String) -> bool {
     phone_setup::is_code(&text)
 }
 
+/// A calendar account or link that came from a computer, before it is added.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PhoneCalendar {
+    /// What the computer calls it.
+    pub name: String,
+    /// Whether its sign-in came with it. One of Google's never does: `keep_phone_sign_ins`
+    /// says whether it can be signed in to here, or is left out.
+    pub signed_in: bool,
+}
+
 /// One scan. Make another for the next.
 #[derive(Default, uniffi::Object)]
 pub struct PhoneSetup {
@@ -113,9 +123,14 @@ impl PhoneSetup {
     /// Once `receive` is done: the calendar accounts and links that came too, by what the
     /// computer calls them. Not those of a Microsoft mail account, which come with it. Memory
     /// only.
-    pub fn calendars(&self) -> Vec<String> {
-        let calendars = &locked(&self.sign_ins).calendars;
-        calendars.iter().map(|c| c.name().to_string()).collect()
+    pub fn calendars(&self) -> Vec<PhoneCalendar> {
+        let sign_ins = locked(&self.sign_ins);
+        let calendars = sign_ins.calendars.iter();
+        let named = calendars.map(|calendar| PhoneCalendar {
+            name: calendar.name().to_string(),
+            signed_in: calendar.is_signed_in(),
+        });
+        named.collect()
     }
 
     /// Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
@@ -175,7 +190,7 @@ impl Engine {
 mod tests {
     use super::*;
     use crate::engine::tests::{engine_over, imap_account};
-    use nimbra_core::phone_setup::{Offer, OfferState, Secret, SignIn};
+    use nimbra_core::phone_setup::{CalendarSignIn, Offer, OfferState, Secret, SignIn};
     use nimbra_core::servers;
     use nimbra_core::settings::Settings;
     use std::time::{Duration, Instant};
@@ -210,6 +225,16 @@ mod tests {
                     smtp_password: None,
                 },
             }],
+            calendars: vec![
+                CalendarSignIn::Link {
+                    name: "Holidays".into(),
+                    url: "https://example.com/holidays.ics".into(),
+                },
+                CalendarSignIn::Google {
+                    user: "scan@gmail.com".into(),
+                    home: "https://apidata.googleusercontent.com/caldav/v2/scan/user".into(),
+                },
+            ],
             ..SignIns::default()
         };
         let offer = Offer::open_asking().unwrap();
@@ -228,6 +253,15 @@ mod tests {
         let settings = phone.join().unwrap().unwrap();
         assert_eq!(setup.number(), None);
         assert_eq!(setup.signed_in(), ["scan.one@example.com"]);
+        let calendar = |name: &str, signed_in| PhoneCalendar {
+            name: name.into(),
+            signed_in,
+        };
+        let calendars = [
+            calendar("Holidays", true),
+            calendar("scan@gmail.com", false),
+        ];
+        assert_eq!(setup.calendars(), calendars);
 
         let engine = engine_over(Settings::default());
         // Before the accounts are here there is nothing to sign in to, so not in this order.

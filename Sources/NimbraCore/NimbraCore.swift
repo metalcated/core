@@ -8247,7 +8247,7 @@ public protocol PhoneSetupProtocol: AnyObject, Sendable {
      * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
      * only.
      */
-    func calendars()  -> [String]
+    func calendars()  -> [PhoneCalendar]
     
     /**
      * Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
@@ -8348,8 +8348,8 @@ public convenience init() {
      * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
      * only.
      */
-open func calendars() -> [String]  {
-    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+open func calendars() -> [PhoneCalendar]  {
+    return try!  FfiConverterSequenceTypePhoneCalendar.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_nimbra_ffi_fn_method_phonesetup_calendars(
             self.uniffiCloneHandle(),uniffiCallStatus
@@ -15283,6 +15283,77 @@ public func FfiConverterTypePerson_lift(_ buf: RustBuffer) throws -> Person {
 #endif
 @Sendable public func FfiConverterTypePerson_lower(_ value: Person) -> RustBuffer {
     return FfiConverterTypePerson.lower(value)
+}
+
+
+/**
+ * A calendar account or link that came from a computer, before it is added.
+ */
+public struct PhoneCalendar: Equatable, Hashable {
+    /**
+     * What the computer calls it.
+     */
+    public var name: String
+    /**
+     * Whether its sign-in came with it. One of Google's never does: `keep_phone_sign_ins`
+     * says whether it can be signed in to here, or is left out.
+     */
+    public var signedIn: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What the computer calls it.
+         */name: String, 
+        /**
+         * Whether its sign-in came with it. One of Google's never does: `keep_phone_sign_ins`
+         * says whether it can be signed in to here, or is left out.
+         */signedIn: Bool) {
+        self.name = name
+        self.signedIn = signedIn
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PhoneCalendar: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePhoneCalendar: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PhoneCalendar {
+        return
+            try PhoneCalendar(
+                name: FfiConverterString.read(from: &buf), 
+                signedIn: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PhoneCalendar, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.signedIn, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePhoneCalendar_lift(_ buf: RustBuffer) throws -> PhoneCalendar {
+    return try FfiConverterTypePhoneCalendar.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePhoneCalendar_lower(_ value: PhoneCalendar) -> RustBuffer {
+    return FfiConverterTypePhoneCalendar.lower(value)
 }
 
 
@@ -27571,6 +27642,31 @@ fileprivate struct FfiConverterSequenceTypePerson: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypePhoneCalendar: FfiConverterRustBuffer {
+    typealias SwiftType = [PhoneCalendar]
+
+    public static func write(_ value: [PhoneCalendar], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePhoneCalendar.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PhoneCalendar] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PhoneCalendar]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePhoneCalendar.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypePushItem: FfiConverterRustBuffer {
     typealias SwiftType = [PushItem]
 
@@ -29933,7 +30029,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_watch() != 41545) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_phonesetup_calendars() != 11159) {
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_calendars() != 61836) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_phonesetup_cancel() != 11312) {
