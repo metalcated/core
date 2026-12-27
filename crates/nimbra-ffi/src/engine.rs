@@ -54,7 +54,7 @@ pub(crate) struct Open {
 }
 
 /// A sign-in the browser has not come back from yet.
-enum Pending {
+pub(crate) enum Pending {
     Google {
         /// The account it signs in to: a new id, or the account signed in to again.
         account: String,
@@ -66,12 +66,14 @@ enum Pending {
         existing: Option<String>,
         authorization: microsoft::Authorization,
     },
+    /// To an account's calendars (`calendars`).
+    Calendar(crate::calendars::Pending),
 }
 
 #[derive(uniffi::Object)]
 pub struct Engine {
-    google: Option<gmail::Config>,
-    microsoft: Option<microsoft::Config>,
+    pub(crate) google: Option<gmail::Config>,
+    pub(crate) microsoft: Option<microsoft::Config>,
     pub(crate) settings: Mutex<Settings>,
     /// The settings were read from their file as the engine opened (`settings::load_checked`).
     pub(crate) settings_read: bool,
@@ -425,7 +427,7 @@ impl Engine {
             account,
             existing,
             authorization,
-        }) = self.take_pending(&request_id, true)
+        }) = self.take_pending(&request_id, |p| matches!(p, Pending::Google { .. }))
         else {
             return Err(NimbraError::invalid(
                 "That sign-in is over. Please start again.",
@@ -516,7 +518,7 @@ impl Engine {
         let Some(Pending::Microsoft {
             existing,
             authorization,
-        }) = self.take_pending(&request_id, false)
+        }) = self.take_pending(&request_id, |p| matches!(p, Pending::Microsoft { .. }))
         else {
             return Err(NimbraError::invalid(
                 "That sign-in is over. Please start again.",
@@ -2676,7 +2678,7 @@ impl Engine {
             .ok_or_else(|| NimbraError::invalid("The account could not be kept."))
     }
 
-    fn pend(&self, url: String, pending: Pending) -> Result<SignInRequest> {
+    pub(crate) fn pend(&self, url: String, pending: Pending) -> Result<SignInRequest> {
         let id = mail::random_hex(16)?;
         let mut all = locked(&self.pending);
         // Only the newest few are kept: a browser that never came back is forgotten.
@@ -2687,12 +2689,10 @@ impl Engine {
         Ok(SignInRequest { id, url })
     }
 
-    fn take_pending(&self, id: &str, google: bool) -> Option<Pending> {
+    /// The sign-in started as `id`, when it is one of those asked for.
+    pub(crate) fn take_pending(&self, id: &str, of: fn(&Pending) -> bool) -> Option<Pending> {
         let mut all = locked(&self.pending);
-        let is_google = matches!(all.get(id)?, Pending::Google { .. });
-        if is_google != google {
-            return None;
-        }
+        all.get(id).filter(|pending| of(pending))?;
         all.remove(id)
     }
 

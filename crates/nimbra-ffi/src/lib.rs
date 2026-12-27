@@ -52,10 +52,11 @@ mod watching;
 pub use account_settings::{FolderRole, RoleFolder};
 pub use backup::{BackupReview, settings_backup_file_name};
 pub use calendar_types::{
-    CalendarList, CalendarMailLogin, CalendarOrigin, CalendarProblem, CalendarSource, EventAnswer,
-    EventCalendar, EventDetails, EventDraft, EventGuest, EventKey, EventPerson, EventPrivacy,
-    EventReminder, EventRow, EventRule, EventScope, RefusedEventChange, RuleFrequency, RuleWeekday,
-    event_draft_starting, event_ends_before_start, event_rule_choices, event_rule_toggling,
+    CalendarList, CalendarMailLogin, CalendarOrigin, CalendarProblem, CalendarProvider,
+    CalendarSource, EventAnswer, EventCalendar, EventDetails, EventDraft, EventGuest, EventKey,
+    EventPerson, EventPrivacy, EventReminder, EventRow, EventRule, EventScope, RefusedEventChange,
+    RuleFrequency, RuleWeekday, event_draft_starting, event_ends_before_start, event_rule_choices,
+    event_rule_toggling,
 };
 pub use calendars::{CalendarAccount, EventInvitation, EventReply, InvitationStand};
 pub use categories::{CategoryStyle, InboxCategories, InboxCategory};

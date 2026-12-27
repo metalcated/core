@@ -24,6 +24,10 @@ pub enum CalendarOrigin {
     Device,
     /// A calendar by link, read only.
     Link { url: String },
+    /// A Microsoft 365 or Outlook.com account, signed in to on Microsoft's page.
+    Microsoft { user: String },
+    /// A Google account, signed in to on Google's page.
+    Google { user: String },
     /// An account on a calendar server. `mail_account_id` is the mail account whose password
     /// it signs in with, when it has none of its own.
     Account {
@@ -31,6 +35,14 @@ pub enum CalendarOrigin {
         user: String,
         mail_account_id: Option<String>,
     },
+}
+
+/// Whose page the calendars are signed in to on, that open no other way
+/// (`Engine::begin_calendar_sign_in`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum CalendarProvider {
+    Microsoft,
+    Google,
 }
 
 /// Why a calendar account or link is not up to date.
@@ -53,6 +65,8 @@ pub enum CalendarProblem {
     Elsewhere { url: String },
     /// What answered is no calendar server.
     NoCalendars,
+    /// The server has no way to repeat an event like that.
+    Repeat,
 }
 
 impl From<&Failure> for CalendarProblem {
@@ -66,6 +80,7 @@ impl From<&Failure> for CalendarProblem {
             Failure::Refused(_, said) => CalendarProblem::Refused { said: said.clone() },
             Failure::Elsewhere(url) => CalendarProblem::Elsewhere { url: url.clone() },
             Failure::NoCalendars => CalendarProblem::NoCalendars,
+            Failure::Repeat => CalendarProblem::Repeat,
         }
     }
 }
@@ -88,6 +103,9 @@ impl std::fmt::Display for CalendarProblem {
             CalendarProblem::Refused { said } => write!(f, "The calendar server refused: {said}"),
             CalendarProblem::Elsewhere { url } => write!(f, "The calendars are at {url}."),
             CalendarProblem::NoCalendars => f.write_str("There is no calendar server there."),
+            CalendarProblem::Repeat => {
+                f.write_str("The calendar server can't repeat an event like that.")
+            }
         }
     }
 }
@@ -101,6 +119,8 @@ pub struct CalendarSource {
     /// The server sends invitations and answers itself: say that guests are told before an
     /// event with some is changed.
     pub sends_invitations: bool,
+    /// Its events have one reminder at most, and none after they began.
+    pub one_reminder: bool,
     /// What went wrong with its last sync.
     pub problem: Option<CalendarProblem>,
 }
@@ -137,11 +157,14 @@ pub struct CalendarList {
     pub updated_ms: Option<i64>,
 }
 
-/// A mail account whose password may open its provider's calendars too.
+/// A mail account whose provider may have calendars for it.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct CalendarMailLogin {
     pub account_id: String,
     pub email: String,
+    /// Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
+    /// `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+    pub provider: Option<CalendarProvider>,
 }
 
 pub(crate) fn source(book: &book::Source, problem: Option<&Failure>) -> CalendarSource {
@@ -150,6 +173,8 @@ pub(crate) fn source(book: &book::Source, problem: Option<&Failure>) -> Calendar
         origin: match &book.kind {
             Kind::Here => CalendarOrigin::Device,
             Kind::Link { url } => CalendarOrigin::Link { url: url.clone() },
+            Kind::Microsoft { user } => CalendarOrigin::Microsoft { user: user.clone() },
+            Kind::Google { user, .. } => CalendarOrigin::Google { user: user.clone() },
             Kind::Dav {
                 address,
                 user,
@@ -163,6 +188,7 @@ pub(crate) fn source(book: &book::Source, problem: Option<&Failure>) -> Calendar
         },
         name: book.name.clone(),
         sends_invitations: book.invites,
+        one_reminder: book.kind.one_alarm(),
         problem: problem.map(CalendarProblem::from),
     }
 }
