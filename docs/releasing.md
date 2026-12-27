@@ -49,7 +49,7 @@ it (a stop puts the versions and `Package.swift` back).
    `Sources/NimbraCore/NimbraCore.swift` differs from the committed one: bindings are committed with the change that
    needed them.
 6. **Package.swift:** sets `releaseURL` to
-   `https://github.com/nimbra-mail/core/releases/download/v<version>/NimbraFFI.xcframework.zip` and
+   `https://github.com/metalcated/core/releases/download/v<version>/NimbraFFI.xcframework.zip` and
    `releaseChecksum` to the checksum.
 7. **Commit and tag:** commits `chore(release): v<version>` (`CHANGELOG.md`, `Package.swift`, both crates'
    `Cargo.toml` and `Cargo.lock`), tags `v<version>`, and pushes both.
@@ -75,7 +75,7 @@ It needs, once:
   **Required reviewers** so every run waits for your approval, and set **Deployment branches and tags** to **Selected
   branches and tags** with `main`.
 - **A `RELEASE_TOKEN` secret in that environment:** a fine-grained personal access token of the owner's account
-  (Settings > Developer settings > Fine-grained tokens), resource owner `nimbra-mail`, only the `nimbra-mail/core`
+  (Settings > Developer settings > Fine-grained tokens), resource owner `metalcated`, only the `metalcated/core`
   repository, permission **Contents: Read and write** (Metadata: Read comes with it), with an expiry. The workflow
   checks out, pushes the release commit and tag, and publishes the GitHub Release with it, so both are pushed as
   the owner rather than by `GITHUB_TOKEN`.
@@ -87,7 +87,7 @@ The release commit and tag are made as the owner's GitHub noreply address. The c
 **macOS** (`desktop/Cargo.toml`, both the dependency and the dev-dependency with `test-support`):
 
 ```toml
-nimbra-core = { git = "https://github.com/nimbra-mail/core", tag = "v0.2.0" }
+nimbra-core = { git = "https://github.com/metalcated/core", tag = "v0.2.0" }
 ```
 
 **iOS** (`ios/project.yml`, then `xcodegen`): SwiftPM takes the XCFramework from the release by URL and checksum,
@@ -96,7 +96,7 @@ with no Rust build.
 ```yaml
 packages:
   NimbraCore:
-    url: https://github.com/nimbra-mail/core
+    url: https://github.com/metalcated/core
     exactVersion: 0.2.0
 ```
 
@@ -111,6 +111,6 @@ While on 0.x: a patch (0.2.0 to 0.2.1) for fixes only, a minor (0.2.1 to 0.3.0) 
 ## When something goes wrong
 
 - **It stopped after the tag was pushed** (the GitHub Release failed). Publish it by hand:
-  `gh release create v<version> NimbraFFI.xcframework.zip --repo nimbra-mail/core --title v<version> --notes-file <the section>`.
+  `gh release create v<version> NimbraFFI.xcframework.zip --repo metalcated/core --title v<version> --notes-file <the section>`.
 - **A release went out broken.** Don't delete or move its tag: SwiftPM and Cargo cache what a tag pointed at. Fix it
   and release the next patch version.

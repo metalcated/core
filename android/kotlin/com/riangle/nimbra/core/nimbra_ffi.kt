@@ -829,6 +829,14 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_settings_backup_file_name(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_event_draft_starting(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_event_ends_before_start(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_event_rule_choices(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_event_rule_toggling(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_func_draft_parts(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_message_html(
@@ -936,6 +944,80 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_nimbra_ffi_checksum_method_engine_import_settings_backup(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_add_calendar_link(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_add_device_calendar(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_add_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_add_from_invitation(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_add_mail_account_calendars(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_answer_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_answer_invitation(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_calendar_providers(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_calendars(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_change_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_delete_device_calendar(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_delete_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_event_changes_wait(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_event_draft(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_event_invitations(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_event_reminders(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_events(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_finish_calendar_sign_in(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_move_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_new_event_draft(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_remove_calendar_source(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_remove_called_off(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_search_events(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_seen_refused_event_changes(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_calendar_color(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_calendar_name(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_calendar_password(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_calendar_time_zone(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_show_calendar(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_sync_calendars(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_update_from_invitation(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category(
     ): Int
@@ -1484,6 +1566,80 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_review_settings_backup(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_add_calendar_account(`ptr`: Long,`account`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_add_calendar_link(`ptr`: Long,`link`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_add_device_calendar(`ptr`: Long,`name`: RustBuffer.ByValue,`color`: Int,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_add_event(`ptr`: Long,`calendarId`: RustBuffer.ByValue,`draft`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_add_from_invitation(`ptr`: Long,`file`: RustBuffer.ByValue,`uid`: RustBuffer.ByValue,`calendarId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_add_mail_account_calendars(`ptr`: Long,`accountId`: RustBuffer.ByValue,`server`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_answer_event(`ptr`: Long,`key`: RustBuffer.ByValue,`occurrence`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_answer_invitation(`ptr`: Long,`file`: RustBuffer.ByValue,`uid`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,`chosen`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_begin_calendar_sign_in(`ptr`: Long,`provider`: RustBuffer.ByValue,`redirectUri`: RustBuffer.ByValue,`sourceId`: RustBuffer.ByValue,`hint`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_calendar_for_new_event(`ptr`: Long,`chosen`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_calendar_mail_logins(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_calendar_provider_of(`ptr`: Long,`address`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_calendar_providers(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_calendars(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_change_event(`ptr`: Long,`key`: RustBuffer.ByValue,`occurrence`: RustBuffer.ByValue,`scope`: RustBuffer.ByValue,`draft`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_delete_device_calendar(`ptr`: Long,`calendarId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_delete_event(`ptr`: Long,`key`: RustBuffer.ByValue,`occurrence`: RustBuffer.ByValue,`scope`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_event(`ptr`: Long,`key`: RustBuffer.ByValue,`occurrence`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_event_changes_wait(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Byte
+    external fun uniffi_nimbra_ffi_fn_method_engine_event_draft(`ptr`: Long,`key`: RustBuffer.ByValue,`occurrence`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_event_invitations(`ptr`: Long,`file`: RustBuffer.ByValue,`chosen`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_event_reminders(`ptr`: Long,`fromMs`: Long,`toMs`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_events(`ptr`: Long,`fromMs`: Long,`toMs`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_finish_calendar_sign_in(`ptr`: Long,`requestId`: RustBuffer.ByValue,`callbackUrl`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_move_event(`ptr`: Long,`key`: RustBuffer.ByValue,`calendarId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_new_event_draft(`ptr`: Long,`start`: RustBuffer.ByValue,`end`: RustBuffer.ByValue,`allDay`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_remove_calendar_source(`ptr`: Long,`sourceId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_remove_called_off(`ptr`: Long,`file`: RustBuffer.ByValue,`uid`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_search_events(`ptr`: Long,`query`: RustBuffer.ByValue,`most`: Int,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_seen_refused_event_changes(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_calendar_color(`ptr`: Long,`calendarId`: RustBuffer.ByValue,`color`: Int,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_calendar_name(`ptr`: Long,`calendarId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_calendar_password(`ptr`: Long,`sourceId`: RustBuffer.ByValue,`password`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_calendar_time_zone(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
+    external fun uniffi_nimbra_ffi_fn_method_engine_show_calendar(`ptr`: Long,`calendarId`: RustBuffer.ByValue,`shown`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_sync_calendars(`ptr`: Long,`sourceId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_update_from_invitation(`ptr`: Long,`file`: RustBuffer.ByValue,`uid`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_choose_sender_category(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,`category`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_inbox_categories(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2012,6 +2168,14 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_settings_backup_file_name(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_event_draft_starting(`draft`: RustBuffer.ByValue,`start`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_event_ends_before_start(`draft`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
+    external fun uniffi_nimbra_ffi_fn_func_event_rule_choices(`day`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_event_rule_toggling(`rule`: RustBuffer.ByValue,`weekday`: Byte,`start`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_draft_parts(`html`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_message_html(`written`: RustBuffer.ByValue,`signature`: RustBuffer.ByValue,`quoted`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2248,6 +2412,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_func_settings_backup_file_name() and 0xFFFF) != 42142) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_event_draft_starting() and 0xFFFF) != 62993) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_event_ends_before_start() and 0xFFFF) != 23820) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_event_rule_choices() and 0xFFFF) != 48628) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_event_rule_toggling() and 0xFFFF) != 48985) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_func_draft_parts() and 0xFFFF) != 55410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2408,6 +2584,117 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup() and 0xFFFF) != 53960) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() and 0xFFFF) != 55656) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_link() and 0xFFFF) != 50100) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_device_calendar() and 0xFFFF) != 5635) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_event() and 0xFFFF) != 7777) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_from_invitation() and 0xFFFF) != 8836) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_mail_account_calendars() and 0xFFFF) != 39228) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_answer_event() and 0xFFFF) != 3745) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_answer_invitation() and 0xFFFF) != 41914) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() and 0xFFFF) != 18904) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() and 0xFFFF) != 31067) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() and 0xFFFF) != 36037) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() and 0xFFFF) != 45196) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_providers() and 0xFFFF) != 5247) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendars() and 0xFFFF) != 48092) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_change_event() and 0xFFFF) != 17673) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_delete_device_calendar() and 0xFFFF) != 31364) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_delete_event() and 0xFFFF) != 30627) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_event() and 0xFFFF) != 42283) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_event_changes_wait() and 0xFFFF) != 47742) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_event_draft() and 0xFFFF) != 62162) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_event_invitations() and 0xFFFF) != 48937) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_event_reminders() and 0xFFFF) != 8225) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_events() and 0xFFFF) != 189) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_finish_calendar_sign_in() and 0xFFFF) != 45836) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_move_event() and 0xFFFF) != 7302) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_new_event_draft() and 0xFFFF) != 31504) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_remove_calendar_source() and 0xFFFF) != 60453) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_remove_called_off() and 0xFFFF) != 20594) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_search_events() and 0xFFFF) != 14890) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_seen_refused_event_changes() and 0xFFFF) != 62499) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_calendar_color() and 0xFFFF) != 41902) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_calendar_name() and 0xFFFF) != 49836) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_calendar_password() and 0xFFFF) != 15554) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_calendar_time_zone() and 0xFFFF) != 37302) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_show_calendar() and 0xFFFF) != 45838) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_sync_calendars() and 0xFFFF) != 55528) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_update_from_invitation() and 0xFFFF) != 61642) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() and 0xFFFF) != 8538) {
@@ -4500,6 +4787,233 @@ public interface EngineInterface {
      * words to show. Disk and Keychain (each account's filters).
      */
     fun `reviewSettingsBackup`(`bytes`: kotlin.ByteArray): BackupReview
+    
+    /**
+     * Finds the calendars of `account` and adds them: its source's id. Its events come with
+     * `sync_calendars`. `NimbraError::Calendar` says why not; with
+     * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
+     * call this again with it as `server`. Network, Keychain and disk.
+     */
+    fun `addCalendarAccount`(`account`: CalendarAccount): kotlin.String
+    
+    /**
+     * A calendar by its link (https or webcal), read only: its source's id. Its events come
+     * with `sync_calendars`. Disk.
+     */
+    fun `addCalendarLink`(`link`: kotlin.String, `name`: kotlin.String): kotlin.String
+    
+    /**
+     * A new calendar on this device only: its id. `color` is 0xRRGGBB. Disk.
+     */
+    fun `addDeviceCalendar`(`name`: kotlin.String, `color`: kotlin.UInt): kotlin.String
+    
+    /**
+     * Adds a new event to a calendar. `sync_calendars` sends it. Disk.
+     */
+    fun `addEvent`(`calendarId`: kotlin.String, `draft`: EventDraft): EventKey
+    
+    /**
+     * Puts an invitation's event in a calendar (`InvitationStand::Add`). Disk.
+     */
+    fun `addFromInvitation`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `calendarId`: kotlin.String): EventKey
+    
+    /**
+     * As `add_calendar_account`, with the sign-in of a mail account
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
+     * Network, Keychain and disk.
+     */
+    fun `addMailAccountCalendars`(`accountId`: kotlin.String, `server`: kotlin.String): kotlin.String
+    
+    /**
+     * The user's answer to an event they are invited to: for one `occurrence`, or the whole
+     * series with none. The email to send where the calendar's server does not tell the
+     * organizer itself (`EventDetails::server_tells`). Disk.
+     */
+    fun `answerEvent`(`key`: EventKey, `occurrence`: kotlin.String?, `answer`: EventAnswer): EventReply?
+    
+    /**
+     * Accept, Maybe or Decline (`InvitationStand::Invited`): in the calendar, and the email
+     * to send the organizer where its server does not tell them. `account_id` is the mail
+     * account the invitation came to. One declined that is in no calendar is not put in one.
+     * Disk.
+     */
+    fun `answerInvitation`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `accountId`: kotlin.String, `chosen`: kotlin.String?, `answer`: EventAnswer): EventReply?
+    
+    /**
+     * Starts a sign-in to an account's calendars on its provider's page, which comes back
+     * to `redirect_uri` (as for `begin_google_sign_in` and `begin_microsoft_sign_in`). A
+     * sign-in of the calendar's own: the mail's stays as it is. `source_id` signs in to that
+     * account again, and `hint` is an address to fill in for another. Memory only: the
+     * browser talks to the provider.
+     */
+    fun `beginCalendarSignIn`(`provider`: CalendarProvider, `redirectUri`: kotlin.String, `sourceId`: kotlin.String?, `hint`: kotlin.String?): SignInRequest
+    
+    /**
+     * The calendar a new event goes in: `chosen` (the last one used), while it takes events,
+     * else the first that does. `None` when none does. Disk the first time.
+     */
+    fun `calendarForNewEvent`(`chosen`: kotlin.String?): kotlin.String?
+    
+    /**
+     * The mail accounts whose provider may have calendars for them, without the ones used
+     * already: with the same password, for those that sign in with one to servers of their
+     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
+     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     */
+    fun `calendarMailLogins`(): List<CalendarMailLogin>
+    
+    /**
+     * Whose page opens the calendars at an address or a server typed for another account,
+     * where a password would not do. Not only those of `calendar_providers`: with the app
+     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     */
+    fun `calendarProviderOf`(`address`: kotlin.String): CalendarProvider?
+    
+    /**
+     * The providers whose page can be signed in to: those this app is registered with.
+     * Memory only.
+     */
+    fun `calendarProviders`(): List<CalendarProvider>
+    
+    /**
+     * Every calendar, where they come from, and what went wrong with them. Disk the first
+     * time.
+     */
+    fun `calendars`(): CalendarList
+    
+    /**
+     * Changes an event as its editor left it. For one of a series ask the user for `scope`:
+     * this one alone (not when its rule was changed, which is the series'), this one and
+     * those after it, or all. `All` for an event that does not repeat. Disk.
+     */
+    fun `changeEvent`(`key`: EventKey, `occurrence`: kotlin.String?, `scope`: EventScope, `draft`: EventDraft)
+    
+    /**
+     * Deletes a calendar kept on this device only, with its events. Disk.
+     */
+    fun `deleteDeviceCalendar`(`calendarId`: kotlin.String)
+    
+    /**
+     * Deletes an event, or as much of its series as `scope` says. Disk.
+     */
+    fun `deleteEvent`(`key`: EventKey, `occurrence`: kotlin.String?, `scope`: EventScope)
+    
+    /**
+     * Everything about an event, or one `occurrence` of its series. `NotFound` once it is
+     * gone. Disk the first time.
+     */
+    fun `event`(`key`: EventKey, `occurrence`: kotlin.String?): EventDetails
+    
+    /**
+     * Whether changes made here wait for `sync_calendars` to be sent. Disk the first time.
+     */
+    fun `eventChangesWait`(): kotlin.Boolean
+    
+    /**
+     * An event, or one `occurrence` of its series, for the editor. Disk the first time.
+     */
+    fun `eventDraft`(`key`: EventKey, `occurrence`: kotlin.String?): EventDraft
+    
+    /**
+     * The events of a calendar file in an email (`file`, its bytes), and what can be done
+     * with each. `chosen` is the calendar new events go in (`calendar_for_new_event`). None
+     * when it is no calendar file. Disk the first time.
+     */
+    fun `eventInvitations`(`file`: kotlin.ByteArray, `chosen`: kotlin.String?): List<EventInvitation>
+    
+    /**
+     * The reminders due after `from_ms` and up to `to_ms`, the soonest first, for the app to
+     * hand to the system. Disk the first time.
+     */
+    fun `eventReminders`(`fromMs`: kotlin.Long, `toMs`: kotlin.Long): List<EventReminder>
+    
+    /**
+     * The events shown from `from_ms` up to `to_ms`: those of whole days first, then by when
+     * they start. Disk the first time.
+     */
+    fun `events`(`fromMs`: kotlin.Long, `toMs`: kotlin.Long): List<EventRow>
+    
+    /**
+     * Finishes a sign-in with the address the browser came back to, and adds the account's
+     * calendars: its source's id. Their events come with `sync_calendars`. Network, Keychain
+     * and disk.
+     */
+    fun `finishCalendarSignIn`(`requestId`: kotlin.String, `callbackUrl`: kotlin.String): kotlin.String
+    
+    /**
+     * Moves an event, all of its series, to another calendar: where it is now. Disk.
+     */
+    fun `moveEvent`(`key`: EventKey, `calendarId`: kotlin.String): EventKey
+    
+    /**
+     * An empty event for the editor, on the clock here, from `start` to `end`
+     * ("2026-12-27T14:00"; for whole days, `end` is on the last one). Memory only.
+     */
+    fun `newEventDraft`(`start`: kotlin.String, `end`: kotlin.String, `allDay`: kotlin.Boolean): EventDraft
+    
+    /**
+     * Takes an account or a link off this device, with its calendars. Nothing is deleted on
+     * its server. Disk and Keychain.
+     */
+    fun `removeCalendarSource`(`sourceId`: kotlin.String)
+    
+    /**
+     * Takes an event that was called off out of the calendar (`InvitationStand::CalledOff`):
+     * all of it, or the one occurrence that was. Disk.
+     */
+    fun `removeCalledOff`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `key`: EventKey)
+    
+    /**
+     * The events with every word of `query` in them: those to come first, then the past ones
+     * from the latest, at most `most`. Disk the first time.
+     */
+    fun `searchEvents`(`query`: kotlin.String, `most`: kotlin.UInt): List<EventRow>
+    
+    /**
+     * The changes a server would not take were shown to the user. Memory only.
+     */
+    fun `seenRefusedEventChanges`()
+    
+    /**
+     * The colour a calendar has here (0xRRGGBB), whatever its server says. Disk.
+     */
+    fun `setCalendarColor`(`calendarId`: kotlin.String, `color`: kotlin.UInt)
+    
+    /**
+     * The name a calendar has here, whatever its server says. Disk.
+     */
+    fun `setCalendarName`(`calendarId`: kotlin.String, `name`: kotlin.String)
+    
+    /**
+     * Signs in to a calendar account with this password from now on. Keychain and disk.
+     */
+    fun `setCalendarPassword`(`sourceId`: kotlin.String, `password`: kotlin.String)
+    
+    /**
+     * The clock the device is on ("America/New_York"), for events and their days: call it
+     * at start and when it changes. Whether the name is known; until one is, the system's
+     * is used. Memory only.
+     */
+    fun `setCalendarTimeZone`(`name`: kotlin.String): kotlin.Boolean
+    
+    /**
+     * Whether a calendar's events show. Disk.
+     */
+    fun `showCalendar`(`calendarId`: kotlin.String, `shown`: kotlin.Boolean)
+    
+    /**
+     * Sends the changes made here and brings what is new, for one source or all of them, one
+     * after another. What went wrong is on each source (`calendars`), and what a server
+     * would not take in `CalendarList::refused`. Asked while one runs, that one goes once
+     * more and this returns at once. Network, Keychain and disk.
+     */
+    fun `syncCalendars`(`sourceId`: kotlin.String?)
+    
+    /**
+     * Takes over this newer copy of an event in the calendar (`InvitationStand::There`).
+     * Disk.
+     */
+    fun `updateFromInvitation`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `key`: EventKey)
     
     /**
      * Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
@@ -6766,6 +7280,731 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Finds the calendars of `account` and adds them: its source's id. Its events come with
+     * `sync_calendars`. `NimbraError::Calendar` says why not; with
+     * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
+     * call this again with it as `server`. Network, Keychain and disk.
+     */
+    @Throws(NimbraException::class)override fun `addCalendarAccount`(`account`: CalendarAccount): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_add_calendar_account(
+        it,
+        
+        FfiConverterTypeCalendarAccount.lower(`account`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A calendar by its link (https or webcal), read only: its source's id. Its events come
+     * with `sync_calendars`. Disk.
+     */
+    @Throws(NimbraException::class)override fun `addCalendarLink`(`link`: kotlin.String, `name`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_add_calendar_link(
+        it,
+        
+        FfiConverterString.lower(`link`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A new calendar on this device only: its id. `color` is 0xRRGGBB. Disk.
+     */
+    @Throws(NimbraException::class)override fun `addDeviceCalendar`(`name`: kotlin.String, `color`: kotlin.UInt): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_add_device_calendar(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterUInt.lower(`color`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds a new event to a calendar. `sync_calendars` sends it. Disk.
+     */
+    @Throws(NimbraException::class)override fun `addEvent`(`calendarId`: kotlin.String, `draft`: EventDraft): EventKey {
+            return FfiConverterTypeEventKey.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_add_event(
+        it,
+        
+        FfiConverterString.lower(`calendarId`),
+        FfiConverterTypeEventDraft.lower(`draft`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Puts an invitation's event in a calendar (`InvitationStand::Add`). Disk.
+     */
+    @Throws(NimbraException::class)override fun `addFromInvitation`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `calendarId`: kotlin.String): EventKey {
+            return FfiConverterTypeEventKey.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_add_from_invitation(
+        it,
+        
+        FfiConverterByteArray.lower(`file`),
+        FfiConverterString.lower(`uid`),
+        FfiConverterString.lower(`calendarId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * As `add_calendar_account`, with the sign-in of a mail account
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
+     * Network, Keychain and disk.
+     */
+    @Throws(NimbraException::class)override fun `addMailAccountCalendars`(`accountId`: kotlin.String, `server`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_add_mail_account_calendars(
+        it,
+        
+        FfiConverterString.lower(`accountId`),
+        FfiConverterString.lower(`server`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The user's answer to an event they are invited to: for one `occurrence`, or the whole
+     * series with none. The email to send where the calendar's server does not tell the
+     * organizer itself (`EventDetails::server_tells`). Disk.
+     */
+    @Throws(NimbraException::class)override fun `answerEvent`(`key`: EventKey, `occurrence`: kotlin.String?, `answer`: EventAnswer): EventReply? {
+            return FfiConverterOptionalTypeEventReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_answer_event(
+        it,
+        
+        FfiConverterTypeEventKey.lower(`key`),
+        FfiConverterOptionalString.lower(`occurrence`),
+        FfiConverterTypeEventAnswer.lower(`answer`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Accept, Maybe or Decline (`InvitationStand::Invited`): in the calendar, and the email
+     * to send the organizer where its server does not tell them. `account_id` is the mail
+     * account the invitation came to. One declined that is in no calendar is not put in one.
+     * Disk.
+     */
+    @Throws(NimbraException::class)override fun `answerInvitation`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `accountId`: kotlin.String, `chosen`: kotlin.String?, `answer`: EventAnswer): EventReply? {
+            return FfiConverterOptionalTypeEventReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_answer_invitation(
+        it,
+        
+        FfiConverterByteArray.lower(`file`),
+        FfiConverterString.lower(`uid`),
+        FfiConverterString.lower(`accountId`),
+        FfiConverterOptionalString.lower(`chosen`),
+        FfiConverterTypeEventAnswer.lower(`answer`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Starts a sign-in to an account's calendars on its provider's page, which comes back
+     * to `redirect_uri` (as for `begin_google_sign_in` and `begin_microsoft_sign_in`). A
+     * sign-in of the calendar's own: the mail's stays as it is. `source_id` signs in to that
+     * account again, and `hint` is an address to fill in for another. Memory only: the
+     * browser talks to the provider.
+     */
+    @Throws(NimbraException::class)override fun `beginCalendarSignIn`(`provider`: CalendarProvider, `redirectUri`: kotlin.String, `sourceId`: kotlin.String?, `hint`: kotlin.String?): SignInRequest {
+            return FfiConverterTypeSignInRequest.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_begin_calendar_sign_in(
+        it,
+        
+        FfiConverterTypeCalendarProvider.lower(`provider`),
+        FfiConverterString.lower(`redirectUri`),
+        FfiConverterOptionalString.lower(`sourceId`),
+        FfiConverterOptionalString.lower(`hint`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The calendar a new event goes in: `chosen` (the last one used), while it takes events,
+     * else the first that does. `None` when none does. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `calendarForNewEvent`(`chosen`: kotlin.String?): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_calendar_for_new_event(
+        it,
+        
+        FfiConverterOptionalString.lower(`chosen`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The mail accounts whose provider may have calendars for them, without the ones used
+     * already: with the same password, for those that sign in with one to servers of their
+     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
+     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `calendarMailLogins`(): List<CalendarMailLogin> {
+            return FfiConverterSequenceTypeCalendarMailLogin.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_calendar_mail_logins(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whose page opens the calendars at an address or a server typed for another account,
+     * where a password would not do. Not only those of `calendar_providers`: with the app
+     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     */override fun `calendarProviderOf`(`address`: kotlin.String): CalendarProvider? {
+            return FfiConverterOptionalTypeCalendarProvider.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_calendar_provider_of(
+        it,
+        
+        FfiConverterString.lower(`address`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The providers whose page can be signed in to: those this app is registered with.
+     * Memory only.
+     */override fun `calendarProviders`(): List<CalendarProvider> {
+            return FfiConverterSequenceTypeCalendarProvider.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_calendar_providers(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Every calendar, where they come from, and what went wrong with them. Disk the first
+     * time.
+     */
+    @Throws(NimbraException::class)override fun `calendars`(): CalendarList {
+            return FfiConverterTypeCalendarList.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_calendars(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Changes an event as its editor left it. For one of a series ask the user for `scope`:
+     * this one alone (not when its rule was changed, which is the series'), this one and
+     * those after it, or all. `All` for an event that does not repeat. Disk.
+     */
+    @Throws(NimbraException::class)override fun `changeEvent`(`key`: EventKey, `occurrence`: kotlin.String?, `scope`: EventScope, `draft`: EventDraft)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_change_event(
+        it,
+        
+        FfiConverterTypeEventKey.lower(`key`),
+        FfiConverterOptionalString.lower(`occurrence`),
+        FfiConverterTypeEventScope.lower(`scope`),
+        FfiConverterTypeEventDraft.lower(`draft`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes a calendar kept on this device only, with its events. Disk.
+     */
+    @Throws(NimbraException::class)override fun `deleteDeviceCalendar`(`calendarId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_delete_device_calendar(
+        it,
+        
+        FfiConverterString.lower(`calendarId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes an event, or as much of its series as `scope` says. Disk.
+     */
+    @Throws(NimbraException::class)override fun `deleteEvent`(`key`: EventKey, `occurrence`: kotlin.String?, `scope`: EventScope)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_delete_event(
+        it,
+        
+        FfiConverterTypeEventKey.lower(`key`),
+        FfiConverterOptionalString.lower(`occurrence`),
+        FfiConverterTypeEventScope.lower(`scope`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Everything about an event, or one `occurrence` of its series. `NotFound` once it is
+     * gone. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `event`(`key`: EventKey, `occurrence`: kotlin.String?): EventDetails {
+            return FfiConverterTypeEventDetails.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_event(
+        it,
+        
+        FfiConverterTypeEventKey.lower(`key`),
+        FfiConverterOptionalString.lower(`occurrence`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether changes made here wait for `sync_calendars` to be sent. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `eventChangesWait`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_event_changes_wait(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * An event, or one `occurrence` of its series, for the editor. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `eventDraft`(`key`: EventKey, `occurrence`: kotlin.String?): EventDraft {
+            return FfiConverterTypeEventDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_event_draft(
+        it,
+        
+        FfiConverterTypeEventKey.lower(`key`),
+        FfiConverterOptionalString.lower(`occurrence`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The events of a calendar file in an email (`file`, its bytes), and what can be done
+     * with each. `chosen` is the calendar new events go in (`calendar_for_new_event`). None
+     * when it is no calendar file. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `eventInvitations`(`file`: kotlin.ByteArray, `chosen`: kotlin.String?): List<EventInvitation> {
+            return FfiConverterSequenceTypeEventInvitation.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_event_invitations(
+        it,
+        
+        FfiConverterByteArray.lower(`file`),
+        FfiConverterOptionalString.lower(`chosen`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The reminders due after `from_ms` and up to `to_ms`, the soonest first, for the app to
+     * hand to the system. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `eventReminders`(`fromMs`: kotlin.Long, `toMs`: kotlin.Long): List<EventReminder> {
+            return FfiConverterSequenceTypeEventReminder.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_event_reminders(
+        it,
+        
+        FfiConverterLong.lower(`fromMs`),
+        FfiConverterLong.lower(`toMs`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The events shown from `from_ms` up to `to_ms`: those of whole days first, then by when
+     * they start. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `events`(`fromMs`: kotlin.Long, `toMs`: kotlin.Long): List<EventRow> {
+            return FfiConverterSequenceTypeEventRow.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_events(
+        it,
+        
+        FfiConverterLong.lower(`fromMs`),
+        FfiConverterLong.lower(`toMs`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Finishes a sign-in with the address the browser came back to, and adds the account's
+     * calendars: its source's id. Their events come with `sync_calendars`. Network, Keychain
+     * and disk.
+     */
+    @Throws(NimbraException::class)override fun `finishCalendarSignIn`(`requestId`: kotlin.String, `callbackUrl`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_finish_calendar_sign_in(
+        it,
+        
+        FfiConverterString.lower(`requestId`),
+        FfiConverterString.lower(`callbackUrl`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Moves an event, all of its series, to another calendar: where it is now. Disk.
+     */
+    @Throws(NimbraException::class)override fun `moveEvent`(`key`: EventKey, `calendarId`: kotlin.String): EventKey {
+            return FfiConverterTypeEventKey.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_move_event(
+        it,
+        
+        FfiConverterTypeEventKey.lower(`key`),
+        FfiConverterString.lower(`calendarId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * An empty event for the editor, on the clock here, from `start` to `end`
+     * ("2026-12-27T14:00"; for whole days, `end` is on the last one). Memory only.
+     */
+    @Throws(NimbraException::class)override fun `newEventDraft`(`start`: kotlin.String, `end`: kotlin.String, `allDay`: kotlin.Boolean): EventDraft {
+            return FfiConverterTypeEventDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_new_event_draft(
+        it,
+        
+        FfiConverterString.lower(`start`),
+        FfiConverterString.lower(`end`),
+        FfiConverterBoolean.lower(`allDay`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Takes an account or a link off this device, with its calendars. Nothing is deleted on
+     * its server. Disk and Keychain.
+     */
+    @Throws(NimbraException::class)override fun `removeCalendarSource`(`sourceId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_remove_calendar_source(
+        it,
+        
+        FfiConverterString.lower(`sourceId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Takes an event that was called off out of the calendar (`InvitationStand::CalledOff`):
+     * all of it, or the one occurrence that was. Disk.
+     */
+    @Throws(NimbraException::class)override fun `removeCalledOff`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `key`: EventKey)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_remove_called_off(
+        it,
+        
+        FfiConverterByteArray.lower(`file`),
+        FfiConverterString.lower(`uid`),
+        FfiConverterTypeEventKey.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The events with every word of `query` in them: those to come first, then the past ones
+     * from the latest, at most `most`. Disk the first time.
+     */
+    @Throws(NimbraException::class)override fun `searchEvents`(`query`: kotlin.String, `most`: kotlin.UInt): List<EventRow> {
+            return FfiConverterSequenceTypeEventRow.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_search_events(
+        it,
+        
+        FfiConverterString.lower(`query`),
+        FfiConverterUInt.lower(`most`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The changes a server would not take were shown to the user. Memory only.
+     */override fun `seenRefusedEventChanges`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_seen_refused_event_changes(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The colour a calendar has here (0xRRGGBB), whatever its server says. Disk.
+     */
+    @Throws(NimbraException::class)override fun `setCalendarColor`(`calendarId`: kotlin.String, `color`: kotlin.UInt)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_calendar_color(
+        it,
+        
+        FfiConverterString.lower(`calendarId`),
+        FfiConverterUInt.lower(`color`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The name a calendar has here, whatever its server says. Disk.
+     */
+    @Throws(NimbraException::class)override fun `setCalendarName`(`calendarId`: kotlin.String, `name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_calendar_name(
+        it,
+        
+        FfiConverterString.lower(`calendarId`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Signs in to a calendar account with this password from now on. Keychain and disk.
+     */
+    @Throws(NimbraException::class)override fun `setCalendarPassword`(`sourceId`: kotlin.String, `password`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_calendar_password(
+        it,
+        
+        FfiConverterString.lower(`sourceId`),
+        FfiConverterString.lower(`password`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The clock the device is on ("America/New_York"), for events and their days: call it
+     * at start and when it changes. Whether the name is known; until one is, the system's
+     * is used. Memory only.
+     */override fun `setCalendarTimeZone`(`name`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_calendar_time_zone(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether a calendar's events show. Disk.
+     */
+    @Throws(NimbraException::class)override fun `showCalendar`(`calendarId`: kotlin.String, `shown`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_show_calendar(
+        it,
+        
+        FfiConverterString.lower(`calendarId`),
+        FfiConverterBoolean.lower(`shown`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sends the changes made here and brings what is new, for one source or all of them, one
+     * after another. What went wrong is on each source (`calendars`), and what a server
+     * would not take in `CalendarList::refused`. Asked while one runs, that one goes once
+     * more and this returns at once. Network, Keychain and disk.
+     */
+    @Throws(NimbraException::class)override fun `syncCalendars`(`sourceId`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_sync_calendars(
+        it,
+        
+        FfiConverterOptionalString.lower(`sourceId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Takes over this newer copy of an event in the calendar (`InvitationStand::There`).
+     * Disk.
+     */
+    @Throws(NimbraException::class)override fun `updateFromInvitation`(`file`: kotlin.ByteArray, `uid`: kotlin.String, `key`: EventKey)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_update_from_invitation(
+        it,
+        
+        FfiConverterByteArray.lower(`file`),
+        FfiConverterString.lower(`uid`),
+        FfiConverterTypeEventKey.lower(`key`),_status)
+}
+    }
+    
     
 
     
@@ -14002,6 +15241,55 @@ public object FfiConverterTypeBackupReview: FfiConverterRustBuffer<BackupReview>
 
 
 /**
+ * An account to look for calendars with.
+ */
+data class CalendarAccount (
+    /**
+     * The server's address as typed, or empty to find it from `user` (an email address).
+     */
+    var `server`: kotlin.String
+    , 
+    var `user`: kotlin.String
+    , 
+    var `password`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCalendarAccount: FfiConverterRustBuffer<CalendarAccount> {
+    override fun read(buf: ByteBuffer): CalendarAccount {
+        return CalendarAccount(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CalendarAccount) = (
+            FfiConverterString.allocationSize(value.`server`) +
+            FfiConverterString.allocationSize(value.`user`) +
+            FfiConverterString.allocationSize(value.`password`)
+    )
+
+    override fun write(value: CalendarAccount, buf: ByteBuffer) {
+            FfiConverterString.write(value.`server`, buf)
+            FfiConverterString.write(value.`user`, buf)
+            FfiConverterString.write(value.`password`, buf)
+    }
+}
+
+
+
+/**
  * A day, in the device's calendar.
  */
 data class CalendarDay (
@@ -14042,6 +15330,190 @@ public object FfiConverterTypeCalendarDay: FfiConverterRustBuffer<CalendarDay> {
             FfiConverterInt.write(value.`year`, buf)
             FfiConverterUInt.write(value.`month`, buf)
             FfiConverterUInt.write(value.`day`, buf)
+    }
+}
+
+
+
+/**
+ * Every calendar there is.
+ */
+data class CalendarList (
+    /**
+     * This device first, then in the order they were added.
+     */
+    var `sources`: List<CalendarSource>
+    , 
+    /**
+     * In the order to list them, beside those of the same source.
+     */
+    var `calendars`: List<EventCalendar>
+    , 
+    /**
+     * Until `Engine::seen_refused_event_changes`.
+     */
+    var `refused`: List<RefusedEventChange>
+    , 
+    /**
+     * When a server last answered, all of it.
+     */
+    var `updatedMs`: kotlin.Long?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCalendarList: FfiConverterRustBuffer<CalendarList> {
+    override fun read(buf: ByteBuffer): CalendarList {
+        return CalendarList(
+            FfiConverterSequenceTypeCalendarSource.read(buf),
+            FfiConverterSequenceTypeEventCalendar.read(buf),
+            FfiConverterSequenceTypeRefusedEventChange.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CalendarList) = (
+            FfiConverterSequenceTypeCalendarSource.allocationSize(value.`sources`) +
+            FfiConverterSequenceTypeEventCalendar.allocationSize(value.`calendars`) +
+            FfiConverterSequenceTypeRefusedEventChange.allocationSize(value.`refused`) +
+            FfiConverterOptionalLong.allocationSize(value.`updatedMs`)
+    )
+
+    override fun write(value: CalendarList, buf: ByteBuffer) {
+            FfiConverterSequenceTypeCalendarSource.write(value.`sources`, buf)
+            FfiConverterSequenceTypeEventCalendar.write(value.`calendars`, buf)
+            FfiConverterSequenceTypeRefusedEventChange.write(value.`refused`, buf)
+            FfiConverterOptionalLong.write(value.`updatedMs`, buf)
+    }
+}
+
+
+
+/**
+ * A mail account whose provider may have calendars for it.
+ */
+data class CalendarMailLogin (
+    var `accountId`: kotlin.String
+    , 
+    var `email`: kotlin.String
+    , 
+    /**
+     * Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
+     * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+     */
+    var `provider`: CalendarProvider?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCalendarMailLogin: FfiConverterRustBuffer<CalendarMailLogin> {
+    override fun read(buf: ByteBuffer): CalendarMailLogin {
+        return CalendarMailLogin(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeCalendarProvider.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CalendarMailLogin) = (
+            FfiConverterString.allocationSize(value.`accountId`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterOptionalTypeCalendarProvider.allocationSize(value.`provider`)
+    )
+
+    override fun write(value: CalendarMailLogin, buf: ByteBuffer) {
+            FfiConverterString.write(value.`accountId`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterOptionalTypeCalendarProvider.write(value.`provider`, buf)
+    }
+}
+
+
+
+/**
+ * An account, a link, or this device: what calendars come from.
+ */
+data class CalendarSource (
+    var `id`: kotlin.String
+    , 
+    var `origin`: CalendarOrigin
+    , 
+    var `name`: kotlin.String
+    , 
+    /**
+     * The server sends invitations and answers itself: say that guests are told before an
+     * event with some is changed.
+     */
+    var `sendsInvitations`: kotlin.Boolean
+    , 
+    /**
+     * Its events have one reminder at most, and none after they began.
+     */
+    var `oneReminder`: kotlin.Boolean
+    , 
+    /**
+     * What went wrong with its last sync.
+     */
+    var `problem`: CalendarProblem?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCalendarSource: FfiConverterRustBuffer<CalendarSource> {
+    override fun read(buf: ByteBuffer): CalendarSource {
+        return CalendarSource(
+            FfiConverterString.read(buf),
+            FfiConverterTypeCalendarOrigin.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalTypeCalendarProblem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CalendarSource) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterTypeCalendarOrigin.allocationSize(value.`origin`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`sendsInvitations`) +
+            FfiConverterBoolean.allocationSize(value.`oneReminder`) +
+            FfiConverterOptionalTypeCalendarProblem.allocationSize(value.`problem`)
+    )
+
+    override fun write(value: CalendarSource, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterTypeCalendarOrigin.write(value.`origin`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterBoolean.write(value.`sendsInvitations`, buf)
+            FfiConverterBoolean.write(value.`oneReminder`, buf)
+            FfiConverterOptionalTypeCalendarProblem.write(value.`problem`, buf)
     }
 }
 
@@ -14720,6 +16192,854 @@ public object FfiConverterTypeEngineConfig: FfiConverterRustBuffer<EngineConfig>
             FfiConverterOptionalString.write(value.`microsoftClientId`, buf)
             FfiConverterBoolean.write(value.`push`, buf)
             FfiConverterBoolean.write(value.`inboxCategories`, buf)
+    }
+}
+
+
+
+data class EventCalendar (
+    var `id`: kotlin.String
+    , 
+    var `sourceId`: kotlin.String
+    , 
+    var `name`: kotlin.String
+    , 
+    /**
+     * 0xRRGGBB.
+     */
+    var `color`: kotlin.UInt
+    , 
+    var `writable`: kotlin.Boolean
+    , 
+    /**
+     * Whether its events show.
+     */
+    var `shown`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventCalendar: FfiConverterRustBuffer<EventCalendar> {
+    override fun read(buf: ByteBuffer): EventCalendar {
+        return EventCalendar(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventCalendar) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`sourceId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterUInt.allocationSize(value.`color`) +
+            FfiConverterBoolean.allocationSize(value.`writable`) +
+            FfiConverterBoolean.allocationSize(value.`shown`)
+    )
+
+    override fun write(value: EventCalendar, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`sourceId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterUInt.write(value.`color`, buf)
+            FfiConverterBoolean.write(value.`writable`, buf)
+            FfiConverterBoolean.write(value.`shown`, buf)
+    }
+}
+
+
+
+/**
+ * Everything about one time an event takes place.
+ */
+data class EventDetails (
+    var `row`: EventRow
+    , 
+    var `notes`: kotlin.String
+    , 
+    var `link`: kotlin.String
+    , 
+    /**
+     * The address to join its call at, found in its link, place or notes.
+     */
+    var `join`: kotlin.String?
+    , 
+    var `rule`: EventRule?
+    , 
+    /**
+     * The clock it is on, when it is not the one here.
+     */
+    var `zone`: kotlin.String?
+    , 
+    var `organizer`: EventPerson?
+    , 
+    var `guests`: List<EventGuest>
+    , 
+    /**
+     * Reminders, in minutes before the start.
+     */
+    var `reminders`: List<kotlin.Long>
+    , 
+    var `privacy`: EventPrivacy
+    , 
+    var `categories`: List<kotlin.String>
+    , 
+    /**
+     * The calendar's server tells the organizer an answer given here; else
+     * `Engine::answer_event` gives an email to send.
+     */
+    var `serverTells`: kotlin.Boolean
+    , 
+    /**
+     * The calendar's server tells the guests when this event is changed or removed.
+     */
+    var `guestsTold`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventDetails: FfiConverterRustBuffer<EventDetails> {
+    override fun read(buf: ByteBuffer): EventDetails {
+        return EventDetails(
+            FfiConverterTypeEventRow.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeEventRule.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeEventPerson.read(buf),
+            FfiConverterSequenceTypeEventGuest.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterTypeEventPrivacy.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventDetails) = (
+            FfiConverterTypeEventRow.allocationSize(value.`row`) +
+            FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterString.allocationSize(value.`link`) +
+            FfiConverterOptionalString.allocationSize(value.`join`) +
+            FfiConverterOptionalTypeEventRule.allocationSize(value.`rule`) +
+            FfiConverterOptionalString.allocationSize(value.`zone`) +
+            FfiConverterOptionalTypeEventPerson.allocationSize(value.`organizer`) +
+            FfiConverterSequenceTypeEventGuest.allocationSize(value.`guests`) +
+            FfiConverterSequenceLong.allocationSize(value.`reminders`) +
+            FfiConverterTypeEventPrivacy.allocationSize(value.`privacy`) +
+            FfiConverterSequenceString.allocationSize(value.`categories`) +
+            FfiConverterBoolean.allocationSize(value.`serverTells`) +
+            FfiConverterBoolean.allocationSize(value.`guestsTold`)
+    )
+
+    override fun write(value: EventDetails, buf: ByteBuffer) {
+            FfiConverterTypeEventRow.write(value.`row`, buf)
+            FfiConverterString.write(value.`notes`, buf)
+            FfiConverterString.write(value.`link`, buf)
+            FfiConverterOptionalString.write(value.`join`, buf)
+            FfiConverterOptionalTypeEventRule.write(value.`rule`, buf)
+            FfiConverterOptionalString.write(value.`zone`, buf)
+            FfiConverterOptionalTypeEventPerson.write(value.`organizer`, buf)
+            FfiConverterSequenceTypeEventGuest.write(value.`guests`, buf)
+            FfiConverterSequenceLong.write(value.`reminders`, buf)
+            FfiConverterTypeEventPrivacy.write(value.`privacy`, buf)
+            FfiConverterSequenceString.write(value.`categories`, buf)
+            FfiConverterBoolean.write(value.`serverTells`, buf)
+            FfiConverterBoolean.write(value.`guestsTold`, buf)
+    }
+}
+
+
+
+/**
+ * An event as its editor has it: get one (`Engine::new_event_draft`,
+ * `Engine::event_draft`), change its fields, and hand it back whole.
+ */
+data class EventDraft (
+    var `title`: kotlin.String
+    , 
+    var `place`: kotlin.String
+    , 
+    var `notes`: kotlin.String
+    , 
+    var `link`: kotlin.String
+    , 
+    var `allDay`: kotlin.Boolean
+    , 
+    /**
+     * Its first day and clock time. An event of whole days keeps a time for when it is no
+     * longer one.
+     */
+    var `start`: kotlin.String
+    , 
+    /**
+     * Where it ends: for an event of whole days, on its last day.
+     */
+    var `end`: kotlin.String
+    , 
+    /**
+     * The clock `start` is on ("America/New_York"); `None` is the same time wherever one
+     * is.
+     */
+    var `zone`: kotlin.String?
+    , 
+    /**
+     * The end can have a clock of its own (a flight's).
+     */
+    var `endZone`: kotlin.String?
+    , 
+    var `rule`: EventRule?
+    , 
+    /**
+     * Reminders, in minutes before the start (of an event of whole days, before midnight:
+     * -540 is nine that morning).
+     */
+    var `reminders`: List<kotlin.Long>
+    , 
+    var `guests`: List<EventPerson>
+    , 
+    var `free`: kotlin.Boolean
+    , 
+    var `privacy`: EventPrivacy
+    , 
+    var `categories`: List<kotlin.String>
+    , 
+    /**
+     * The event as it was when the editor opened, for the engine. Hand it back as it came.
+     */
+    var `was`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventDraft: FfiConverterRustBuffer<EventDraft> {
+    override fun read(buf: ByteBuffer): EventDraft {
+        return EventDraft(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeEventRule.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterSequenceTypeEventPerson.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterTypeEventPrivacy.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventDraft) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`place`) +
+            FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterString.allocationSize(value.`link`) +
+            FfiConverterBoolean.allocationSize(value.`allDay`) +
+            FfiConverterString.allocationSize(value.`start`) +
+            FfiConverterString.allocationSize(value.`end`) +
+            FfiConverterOptionalString.allocationSize(value.`zone`) +
+            FfiConverterOptionalString.allocationSize(value.`endZone`) +
+            FfiConverterOptionalTypeEventRule.allocationSize(value.`rule`) +
+            FfiConverterSequenceLong.allocationSize(value.`reminders`) +
+            FfiConverterSequenceTypeEventPerson.allocationSize(value.`guests`) +
+            FfiConverterBoolean.allocationSize(value.`free`) +
+            FfiConverterTypeEventPrivacy.allocationSize(value.`privacy`) +
+            FfiConverterSequenceString.allocationSize(value.`categories`) +
+            FfiConverterString.allocationSize(value.`was`)
+    )
+
+    override fun write(value: EventDraft, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`place`, buf)
+            FfiConverterString.write(value.`notes`, buf)
+            FfiConverterString.write(value.`link`, buf)
+            FfiConverterBoolean.write(value.`allDay`, buf)
+            FfiConverterString.write(value.`start`, buf)
+            FfiConverterString.write(value.`end`, buf)
+            FfiConverterOptionalString.write(value.`zone`, buf)
+            FfiConverterOptionalString.write(value.`endZone`, buf)
+            FfiConverterOptionalTypeEventRule.write(value.`rule`, buf)
+            FfiConverterSequenceLong.write(value.`reminders`, buf)
+            FfiConverterSequenceTypeEventPerson.write(value.`guests`, buf)
+            FfiConverterBoolean.write(value.`free`, buf)
+            FfiConverterTypeEventPrivacy.write(value.`privacy`, buf)
+            FfiConverterSequenceString.write(value.`categories`, buf)
+            FfiConverterString.write(value.`was`, buf)
+    }
+}
+
+
+
+data class EventGuest (
+    var `person`: EventPerson
+    , 
+    var `answer`: EventAnswer
+    , 
+    var `optional`: kotlin.Boolean
+    , 
+    /**
+     * One of the user's own addresses.
+     */
+    var `isMe`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventGuest: FfiConverterRustBuffer<EventGuest> {
+    override fun read(buf: ByteBuffer): EventGuest {
+        return EventGuest(
+            FfiConverterTypeEventPerson.read(buf),
+            FfiConverterTypeEventAnswer.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventGuest) = (
+            FfiConverterTypeEventPerson.allocationSize(value.`person`) +
+            FfiConverterTypeEventAnswer.allocationSize(value.`answer`) +
+            FfiConverterBoolean.allocationSize(value.`optional`) +
+            FfiConverterBoolean.allocationSize(value.`isMe`)
+    )
+
+    override fun write(value: EventGuest, buf: ByteBuffer) {
+            FfiConverterTypeEventPerson.write(value.`person`, buf)
+            FfiConverterTypeEventAnswer.write(value.`answer`, buf)
+            FfiConverterBoolean.write(value.`optional`, buf)
+            FfiConverterBoolean.write(value.`isMe`, buf)
+    }
+}
+
+
+
+/**
+ * An event of a calendar file in an email.
+ */
+data class EventInvitation (
+    var `uid`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `place`: kotlin.String
+    , 
+    var `startsAtMs`: kotlin.Long
+    , 
+    var `endsAtMs`: kotlin.Long
+    , 
+    var `firstDay`: kotlin.String?
+    , 
+    var `lastDay`: kotlin.String?
+    , 
+    var `repeats`: kotlin.Boolean
+    , 
+    var `cancelled`: kotlin.Boolean
+    , 
+    var `organizer`: EventPerson?
+    , 
+    var `stand`: InvitationStand
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventInvitation: FfiConverterRustBuffer<EventInvitation> {
+    override fun read(buf: ByteBuffer): EventInvitation {
+        return EventInvitation(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalTypeEventPerson.read(buf),
+            FfiConverterTypeInvitationStand.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventInvitation) = (
+            FfiConverterString.allocationSize(value.`uid`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`place`) +
+            FfiConverterLong.allocationSize(value.`startsAtMs`) +
+            FfiConverterLong.allocationSize(value.`endsAtMs`) +
+            FfiConverterOptionalString.allocationSize(value.`firstDay`) +
+            FfiConverterOptionalString.allocationSize(value.`lastDay`) +
+            FfiConverterBoolean.allocationSize(value.`repeats`) +
+            FfiConverterBoolean.allocationSize(value.`cancelled`) +
+            FfiConverterOptionalTypeEventPerson.allocationSize(value.`organizer`) +
+            FfiConverterTypeInvitationStand.allocationSize(value.`stand`)
+    )
+
+    override fun write(value: EventInvitation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`uid`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`place`, buf)
+            FfiConverterLong.write(value.`startsAtMs`, buf)
+            FfiConverterLong.write(value.`endsAtMs`, buf)
+            FfiConverterOptionalString.write(value.`firstDay`, buf)
+            FfiConverterOptionalString.write(value.`lastDay`, buf)
+            FfiConverterBoolean.write(value.`repeats`, buf)
+            FfiConverterBoolean.write(value.`cancelled`, buf)
+            FfiConverterOptionalTypeEventPerson.write(value.`organizer`, buf)
+            FfiConverterTypeInvitationStand.write(value.`stand`, buf)
+    }
+}
+
+
+
+/**
+ * An event: its calendar, and its address there.
+ */
+data class EventKey (
+    var `calendarId`: kotlin.String
+    , 
+    var `address`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventKey: FfiConverterRustBuffer<EventKey> {
+    override fun read(buf: ByteBuffer): EventKey {
+        return EventKey(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventKey) = (
+            FfiConverterString.allocationSize(value.`calendarId`) +
+            FfiConverterString.allocationSize(value.`address`)
+    )
+
+    override fun write(value: EventKey, buf: ByteBuffer) {
+            FfiConverterString.write(value.`calendarId`, buf)
+            FfiConverterString.write(value.`address`, buf)
+    }
+}
+
+
+
+data class EventPerson (
+    var `name`: kotlin.String?
+    , 
+    var `email`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventPerson: FfiConverterRustBuffer<EventPerson> {
+    override fun read(buf: ByteBuffer): EventPerson {
+        return EventPerson(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventPerson) = (
+            FfiConverterOptionalString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`email`)
+    )
+
+    override fun write(value: EventPerson, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`name`, buf)
+            FfiConverterString.write(value.`email`, buf)
+    }
+}
+
+
+
+/**
+ * The moment a reminder is due, and what of.
+ */
+data class EventReminder (
+    var `atMs`: kotlin.Long
+    , 
+    var `event`: EventRow
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventReminder: FfiConverterRustBuffer<EventReminder> {
+    override fun read(buf: ByteBuffer): EventReminder {
+        return EventReminder(
+            FfiConverterLong.read(buf),
+            FfiConverterTypeEventRow.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventReminder) = (
+            FfiConverterLong.allocationSize(value.`atMs`) +
+            FfiConverterTypeEventRow.allocationSize(value.`event`)
+    )
+
+    override fun write(value: EventReminder, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`atMs`, buf)
+            FfiConverterTypeEventRow.write(value.`event`, buf)
+    }
+}
+
+
+
+/**
+ * The email that answers an invitation, for the user to look at and send.
+ */
+data class EventReply (
+    var `to`: EventPerson
+    , 
+    /**
+     * The event's title, for the subject in the user's language.
+     */
+    var `title`: kotlin.String
+    , 
+    var `answer`: EventAnswer
+    , 
+    /**
+     * The account to send it from, and which of its addresses was invited.
+     */
+    var `accountId`: kotlin.String?
+    , 
+    var `from`: kotlin.String
+    , 
+    /**
+     * The file that says it to the organizer's calendar: attach it as `invite.ics`, of type
+     * `text/calendar`.
+     */
+    var `file`: kotlin.ByteArray
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventReply: FfiConverterRustBuffer<EventReply> {
+    override fun read(buf: ByteBuffer): EventReply {
+        return EventReply(
+            FfiConverterTypeEventPerson.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeEventAnswer.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventReply) = (
+            FfiConverterTypeEventPerson.allocationSize(value.`to`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterTypeEventAnswer.allocationSize(value.`answer`) +
+            FfiConverterOptionalString.allocationSize(value.`accountId`) +
+            FfiConverterString.allocationSize(value.`from`) +
+            FfiConverterByteArray.allocationSize(value.`file`)
+    )
+
+    override fun write(value: EventReply, buf: ByteBuffer) {
+            FfiConverterTypeEventPerson.write(value.`to`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterTypeEventAnswer.write(value.`answer`, buf)
+            FfiConverterOptionalString.write(value.`accountId`, buf)
+            FfiConverterString.write(value.`from`, buf)
+            FfiConverterByteArray.write(value.`file`, buf)
+    }
+}
+
+
+
+/**
+ * One time an event takes place, as a list or a grid shows it.
+ */
+data class EventRow (
+    var `key`: EventKey
+    , 
+    /**
+     * Which of its series it is, for the methods that ask; `None` for an event that does
+     * not repeat.
+     */
+    var `occurrence`: kotlin.String?
+    , 
+    var `title`: kotlin.String
+    , 
+    var `place`: kotlin.String
+    , 
+    var `startsAtMs`: kotlin.Long
+    , 
+    var `endsAtMs`: kotlin.Long
+    , 
+    /**
+     * For an event of whole days, its first and last day (the same for one day). `None`
+     * for one with times.
+     */
+    var `firstDay`: kotlin.String?
+    , 
+    var `lastDay`: kotlin.String?
+    , 
+    /**
+     * Its calendar's, 0xRRGGBB.
+     */
+    var `color`: kotlin.UInt
+    , 
+    /**
+     * Its calendar takes changes.
+     */
+    var `writable`: kotlin.Boolean
+    , 
+    var `cancelled`: kotlin.Boolean
+    , 
+    /**
+     * It takes no time.
+     */
+    var `free`: kotlin.Boolean
+    , 
+    /**
+     * The user's answer, when they are invited.
+     */
+    var `answer`: EventAnswer?
+    , 
+    /**
+     * A change made here waits to be sent.
+     */
+    var `waits`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventRow: FfiConverterRustBuffer<EventRow> {
+    override fun read(buf: ByteBuffer): EventRow {
+        return EventRow(
+            FfiConverterTypeEventKey.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalTypeEventAnswer.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventRow) = (
+            FfiConverterTypeEventKey.allocationSize(value.`key`) +
+            FfiConverterOptionalString.allocationSize(value.`occurrence`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`place`) +
+            FfiConverterLong.allocationSize(value.`startsAtMs`) +
+            FfiConverterLong.allocationSize(value.`endsAtMs`) +
+            FfiConverterOptionalString.allocationSize(value.`firstDay`) +
+            FfiConverterOptionalString.allocationSize(value.`lastDay`) +
+            FfiConverterUInt.allocationSize(value.`color`) +
+            FfiConverterBoolean.allocationSize(value.`writable`) +
+            FfiConverterBoolean.allocationSize(value.`cancelled`) +
+            FfiConverterBoolean.allocationSize(value.`free`) +
+            FfiConverterOptionalTypeEventAnswer.allocationSize(value.`answer`) +
+            FfiConverterBoolean.allocationSize(value.`waits`)
+    )
+
+    override fun write(value: EventRow, buf: ByteBuffer) {
+            FfiConverterTypeEventKey.write(value.`key`, buf)
+            FfiConverterOptionalString.write(value.`occurrence`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`place`, buf)
+            FfiConverterLong.write(value.`startsAtMs`, buf)
+            FfiConverterLong.write(value.`endsAtMs`, buf)
+            FfiConverterOptionalString.write(value.`firstDay`, buf)
+            FfiConverterOptionalString.write(value.`lastDay`, buf)
+            FfiConverterUInt.write(value.`color`, buf)
+            FfiConverterBoolean.write(value.`writable`, buf)
+            FfiConverterBoolean.write(value.`cancelled`, buf)
+            FfiConverterBoolean.write(value.`free`, buf)
+            FfiConverterOptionalTypeEventAnswer.write(value.`answer`, buf)
+            FfiConverterBoolean.write(value.`waits`, buf)
+    }
+}
+
+
+
+/**
+ * How an event repeats.
+ */
+data class EventRule (
+    var `frequency`: RuleFrequency
+    , 
+    /**
+     * Every how many days, weeks, months or years.
+     */
+    var `interval`: kotlin.UInt
+    , 
+    /**
+     * Weekly: its days (none: the start's own). Monthly: "the first Thursday" (none: the
+     * day of the month it starts on).
+     */
+    var `weekdays`: List<RuleWeekday>
+    , 
+    /**
+     * The last day it may fall on. Not with `count`.
+     */
+    var `until`: kotlin.String?
+    , 
+    /**
+     * How many times. Not with `until`.
+     */
+    var `count`: kotlin.UInt?
+    , 
+    /**
+     * It repeats in a way the fields above do not say: show only that it repeats, and
+     * change nothing of it but its end.
+     */
+    var `custom`: kotlin.Boolean
+    , 
+    /**
+     * The rule as the calendar has it, for what is not in the fields. Hand it back as it
+     * came; empty for a new one.
+     */
+    var `text`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventRule: FfiConverterRustBuffer<EventRule> {
+    override fun read(buf: ByteBuffer): EventRule {
+        return EventRule(
+            FfiConverterTypeRuleFrequency.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeRuleWeekday.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EventRule) = (
+            FfiConverterTypeRuleFrequency.allocationSize(value.`frequency`) +
+            FfiConverterUInt.allocationSize(value.`interval`) +
+            FfiConverterSequenceTypeRuleWeekday.allocationSize(value.`weekdays`) +
+            FfiConverterOptionalString.allocationSize(value.`until`) +
+            FfiConverterOptionalUInt.allocationSize(value.`count`) +
+            FfiConverterBoolean.allocationSize(value.`custom`) +
+            FfiConverterString.allocationSize(value.`text`)
+    )
+
+    override fun write(value: EventRule, buf: ByteBuffer) {
+            FfiConverterTypeRuleFrequency.write(value.`frequency`, buf)
+            FfiConverterUInt.write(value.`interval`, buf)
+            FfiConverterSequenceTypeRuleWeekday.write(value.`weekdays`, buf)
+            FfiConverterOptionalString.write(value.`until`, buf)
+            FfiConverterOptionalUInt.write(value.`count`, buf)
+            FfiConverterBoolean.write(value.`custom`, buf)
+            FfiConverterString.write(value.`text`, buf)
     }
 }
 
@@ -17221,6 +19541,47 @@ public object FfiConverterTypeQuotedHtml: FfiConverterRustBuffer<QuotedHtml> {
 
 
 
+/**
+ * A change a calendar's server would not take. It is undone here.
+ */
+data class RefusedEventChange (
+    var `title`: kotlin.String
+    , 
+    var `problem`: CalendarProblem
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRefusedEventChange: FfiConverterRustBuffer<RefusedEventChange> {
+    override fun read(buf: ByteBuffer): RefusedEventChange {
+        return RefusedEventChange(
+            FfiConverterString.read(buf),
+            FfiConverterTypeCalendarProblem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RefusedEventChange) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterTypeCalendarProblem.allocationSize(value.`problem`)
+    )
+
+    override fun write(value: RefusedEventChange, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterTypeCalendarProblem.write(value.`problem`, buf)
+    }
+}
+
+
+
 data class ReplyRef (
     var `threadId`: kotlin.String
     , 
@@ -17383,6 +19744,53 @@ public object FfiConverterTypeRowCopy: FfiConverterRustBuffer<RowCopy> {
             FfiConverterString.write(value.`threadId`, buf)
             FfiConverterBoolean.write(value.`unread`, buf)
             FfiConverterBoolean.write(value.`starred`, buf)
+    }
+}
+
+
+
+/**
+ * A weekday a rule names.
+ */
+data class RuleWeekday (
+    /**
+     * 1 (Monday) to 7 (Sunday).
+     */
+    var `weekday`: kotlin.UByte
+    , 
+    /**
+     * Which one of the month: 0 every one, 1 the first, -1 the last.
+     */
+    var `which`: kotlin.Int
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleWeekday: FfiConverterRustBuffer<RuleWeekday> {
+    override fun read(buf: ByteBuffer): RuleWeekday {
+        return RuleWeekday(
+            FfiConverterUByte.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RuleWeekday) = (
+            FfiConverterUByte.allocationSize(value.`weekday`) +
+            FfiConverterInt.allocationSize(value.`which`)
+    )
+
+    override fun write(value: RuleWeekday, buf: ByteBuffer) {
+            FfiConverterUByte.write(value.`weekday`, buf)
+            FfiConverterInt.write(value.`which`, buf)
     }
 }
 
@@ -19391,6 +21799,428 @@ public object FfiConverterTypeBlockKind : FfiConverterRustBuffer<BlockKind>{
 
 
 /**
+ * Where a calendar comes from.
+ */
+sealed class CalendarOrigin {
+    
+    /**
+     * Kept on this device only.
+     */
+    object Device : CalendarOrigin()
+    
+    
+    /**
+     * A calendar by link, read only.
+     */
+    data class Link(
+        val `url`: kotlin.String) : CalendarOrigin()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * A Microsoft 365 or Outlook.com account, signed in to on Microsoft's page.
+     */
+    data class Microsoft(
+        val `user`: kotlin.String) : CalendarOrigin()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * A Google account, signed in to on Google's page.
+     */
+    data class Google(
+        val `user`: kotlin.String) : CalendarOrigin()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * An account on a calendar server. `mail_account_id` is the mail account whose password
+     * it signs in with, when it has none of its own.
+     */
+    data class Account(
+        val `address`: kotlin.String, 
+        val `user`: kotlin.String, 
+        val `mailAccountId`: kotlin.String?) : CalendarOrigin()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCalendarOrigin : FfiConverterRustBuffer<CalendarOrigin>{
+    override fun read(buf: ByteBuffer): CalendarOrigin {
+        return when(buf.getInt()) {
+            1 -> CalendarOrigin.Device
+            2 -> CalendarOrigin.Link(
+                FfiConverterString.read(buf),
+                )
+            3 -> CalendarOrigin.Microsoft(
+                FfiConverterString.read(buf),
+                )
+            4 -> CalendarOrigin.Google(
+                FfiConverterString.read(buf),
+                )
+            5 -> CalendarOrigin.Account(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                FfiConverterOptionalString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: CalendarOrigin): ULong = when(value) {
+        is CalendarOrigin.Device -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarOrigin.Link -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`url`)
+            )
+        }
+        is CalendarOrigin.Microsoft -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`user`)
+            )
+        }
+        is CalendarOrigin.Google -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`user`)
+            )
+        }
+        is CalendarOrigin.Account -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`address`)
+                + FfiConverterString.allocationSize(value.`user`)
+                + FfiConverterOptionalString.allocationSize(value.`mailAccountId`)
+            )
+        }
+    }
+
+    override fun write(value: CalendarOrigin, buf: ByteBuffer) {
+        when(value) {
+            is CalendarOrigin.Device -> {
+                buf.putInt(1)
+                Unit
+            }
+            is CalendarOrigin.Link -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`url`, buf)
+                Unit
+            }
+            is CalendarOrigin.Microsoft -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.`user`, buf)
+                Unit
+            }
+            is CalendarOrigin.Google -> {
+                buf.putInt(4)
+                FfiConverterString.write(value.`user`, buf)
+                Unit
+            }
+            is CalendarOrigin.Account -> {
+                buf.putInt(5)
+                FfiConverterString.write(value.`address`, buf)
+                FfiConverterString.write(value.`user`, buf)
+                FfiConverterOptionalString.write(value.`mailAccountId`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
+ * Why a calendar account or link is not up to date.
+ */
+sealed class CalendarProblem {
+    
+    /**
+     * No answer came: no connection, or no such server.
+     */
+    object Offline : CalendarProblem()
+    
+    
+    /**
+     * The server is busy or broken for now.
+     */
+    object Later : CalendarProblem()
+    
+    
+    /**
+     * The user name or password is not right, or there is none.
+     */
+    object SignIn : CalendarProblem()
+    
+    
+    /**
+     * It is not there (any more).
+     */
+    object Gone : CalendarProblem()
+    
+    
+    /**
+     * Someone else changed it in the meantime.
+     */
+    object Changed : CalendarProblem()
+    
+    
+    /**
+     * The server said no, with its own words when it had some.
+     */
+    data class Refused(
+        val `said`: kotlin.String) : CalendarProblem()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * The calendars are on another site's server. Ask before the password goes there, then
+     * find the account again with this address.
+     */
+    data class Elsewhere(
+        val `url`: kotlin.String) : CalendarProblem()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * What answered is no calendar server.
+     */
+    object NoCalendars : CalendarProblem()
+    
+    
+    /**
+     * The server has no way to repeat an event like that.
+     */
+    object Repeat : CalendarProblem()
+    
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCalendarProblem : FfiConverterRustBuffer<CalendarProblem>{
+    override fun read(buf: ByteBuffer): CalendarProblem {
+        return when(buf.getInt()) {
+            1 -> CalendarProblem.Offline
+            2 -> CalendarProblem.Later
+            3 -> CalendarProblem.SignIn
+            4 -> CalendarProblem.Gone
+            5 -> CalendarProblem.Changed
+            6 -> CalendarProblem.Refused(
+                FfiConverterString.read(buf),
+                )
+            7 -> CalendarProblem.Elsewhere(
+                FfiConverterString.read(buf),
+                )
+            8 -> CalendarProblem.NoCalendars
+            9 -> CalendarProblem.Repeat
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: CalendarProblem): ULong = when(value) {
+        is CalendarProblem.Offline -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.Later -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.SignIn -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.Gone -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.Changed -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.Refused -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`said`)
+            )
+        }
+        is CalendarProblem.Elsewhere -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`url`)
+            )
+        }
+        is CalendarProblem.NoCalendars -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.Repeat -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: CalendarProblem, buf: ByteBuffer) {
+        when(value) {
+            is CalendarProblem.Offline -> {
+                buf.putInt(1)
+                Unit
+            }
+            is CalendarProblem.Later -> {
+                buf.putInt(2)
+                Unit
+            }
+            is CalendarProblem.SignIn -> {
+                buf.putInt(3)
+                Unit
+            }
+            is CalendarProblem.Gone -> {
+                buf.putInt(4)
+                Unit
+            }
+            is CalendarProblem.Changed -> {
+                buf.putInt(5)
+                Unit
+            }
+            is CalendarProblem.Refused -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`said`, buf)
+                Unit
+            }
+            is CalendarProblem.Elsewhere -> {
+                buf.putInt(7)
+                FfiConverterString.write(value.`url`, buf)
+                Unit
+            }
+            is CalendarProblem.NoCalendars -> {
+                buf.putInt(8)
+                Unit
+            }
+            is CalendarProblem.Repeat -> {
+                buf.putInt(9)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
+ * Whose page the calendars are signed in to on, that open no other way
+ * (`Engine::begin_calendar_sign_in`).
+ */
+
+enum class CalendarProvider {
+    
+    MICROSOFT,
+    GOOGLE;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCalendarProvider: FfiConverterRustBuffer<CalendarProvider> {
+    override fun read(buf: ByteBuffer) = try {
+        CalendarProvider.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: CalendarProvider) = 4UL
+
+    override fun write(value: CalendarProvider, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
  * What became of a message cancelled while it waited (`Engine::cancel_send`).
  */
 sealed class CancelOutcome {
@@ -19829,6 +22659,130 @@ public object FfiConverterTypeEncryptionState: FfiConverterRustBuffer<Encryption
 
 
 /**
+ * What someone invited said.
+ */
+
+enum class EventAnswer {
+    
+    /**
+     * Nothing yet.
+     */
+    NONE,
+    YES,
+    MAYBE,
+    NO;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventAnswer: FfiConverterRustBuffer<EventAnswer> {
+    override fun read(buf: ByteBuffer) = try {
+        EventAnswer.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: EventAnswer) = 4UL
+
+    override fun write(value: EventAnswer, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * Who may see an event in a shared calendar.
+ */
+
+enum class EventPrivacy {
+    
+    PUBLIC,
+    PRIVATE,
+    /**
+     * Others see that the time is taken, and no more.
+     */
+    CONFIDENTIAL;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventPrivacy: FfiConverterRustBuffer<EventPrivacy> {
+    override fun read(buf: ByteBuffer) = try {
+        EventPrivacy.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: EventPrivacy) = 4UL
+
+    override fun write(value: EventPrivacy, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * How much of a series a change is for.
+ */
+
+enum class EventScope {
+    
+    ONE,
+    /**
+     * This one and those after it.
+     */
+    FOLLOWING,
+    ALL;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEventScope: FfiConverterRustBuffer<EventScope> {
+    override fun read(buf: ByteBuffer) = try {
+        EventScope.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: EventScope) = 4UL
+
+    override fun write(value: EventScope, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
  * Why a filter cannot be saved (`Engine::filter_problem`), for the app to say in its
  * language.
  */
@@ -20047,6 +23001,200 @@ public object FfiConverterTypeInboxCategory: FfiConverterRustBuffer<InboxCategor
 
     override fun write(value: InboxCategory, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * What can be done with an invitation's event.
+ */
+sealed class InvitationStand {
+    
+    /**
+     * No calendar here takes it: offer the system's.
+     */
+    object Elsewhere : InvitationStand()
+    
+    
+    /**
+     * Nothing to do: it was called off, or is somebody's answer.
+     */
+    object Nothing : InvitationStand()
+    
+    
+    /**
+     * It can be put in this calendar.
+     */
+    data class Add(
+        val `calendarId`: kotlin.String) : InvitationStand()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * It is in a calendar. `newer`: this copy is, and can be taken over
+     * (`update_from_invitation`).
+     */
+    data class There(
+        val `key`: com.riangle.nimbra.core.EventKey, 
+        val `newer`: kotlin.Boolean) : InvitationStand()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * The user is asked to come, and said this so far. `key` once it is in a calendar;
+     * `server_tells` when that calendar's server sends the answer.
+     */
+    data class Invited(
+        val `key`: com.riangle.nimbra.core.EventKey?, 
+        val `answer`: com.riangle.nimbra.core.EventAnswer, 
+        val `serverTells`: kotlin.Boolean) : InvitationStand()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * It was called off and is still in the calendar: `remove_called_off`.
+     */
+    data class CalledOff(
+        val `key`: com.riangle.nimbra.core.EventKey) : InvitationStand()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvitationStand : FfiConverterRustBuffer<InvitationStand>{
+    override fun read(buf: ByteBuffer): InvitationStand {
+        return when(buf.getInt()) {
+            1 -> InvitationStand.Elsewhere
+            2 -> InvitationStand.Nothing
+            3 -> InvitationStand.Add(
+                FfiConverterString.read(buf),
+                )
+            4 -> InvitationStand.There(
+                FfiConverterTypeEventKey.read(buf),
+                FfiConverterBoolean.read(buf),
+                )
+            5 -> InvitationStand.Invited(
+                FfiConverterOptionalTypeEventKey.read(buf),
+                FfiConverterTypeEventAnswer.read(buf),
+                FfiConverterBoolean.read(buf),
+                )
+            6 -> InvitationStand.CalledOff(
+                FfiConverterTypeEventKey.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: InvitationStand): ULong = when(value) {
+        is InvitationStand.Elsewhere -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is InvitationStand.Nothing -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is InvitationStand.Add -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`calendarId`)
+            )
+        }
+        is InvitationStand.There -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeEventKey.allocationSize(value.`key`)
+                + FfiConverterBoolean.allocationSize(value.`newer`)
+            )
+        }
+        is InvitationStand.Invited -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterOptionalTypeEventKey.allocationSize(value.`key`)
+                + FfiConverterTypeEventAnswer.allocationSize(value.`answer`)
+                + FfiConverterBoolean.allocationSize(value.`serverTells`)
+            )
+        }
+        is InvitationStand.CalledOff -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeEventKey.allocationSize(value.`key`)
+            )
+        }
+    }
+
+    override fun write(value: InvitationStand, buf: ByteBuffer) {
+        when(value) {
+            is InvitationStand.Elsewhere -> {
+                buf.putInt(1)
+                Unit
+            }
+            is InvitationStand.Nothing -> {
+                buf.putInt(2)
+                Unit
+            }
+            is InvitationStand.Add -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.`calendarId`, buf)
+                Unit
+            }
+            is InvitationStand.There -> {
+                buf.putInt(4)
+                FfiConverterTypeEventKey.write(value.`key`, buf)
+                FfiConverterBoolean.write(value.`newer`, buf)
+                Unit
+            }
+            is InvitationStand.Invited -> {
+                buf.putInt(5)
+                FfiConverterOptionalTypeEventKey.write(value.`key`, buf)
+                FfiConverterTypeEventAnswer.write(value.`answer`, buf)
+                FfiConverterBoolean.write(value.`serverTells`, buf)
+                Unit
+            }
+            is InvitationStand.CalledOff -> {
+                buf.putInt(6)
+                FfiConverterTypeEventKey.write(value.`key`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
 
@@ -20926,6 +24074,18 @@ sealed class NimbraException: kotlin.Exception() {
             get() = "problem=${ `problem` }"
     }
     
+    /**
+     * A calendar's server did not do what was asked (`calendars.rs`): finding an account's
+     * calendars, or its sign-in.
+     */
+    class Calendar(
+        
+        val `problem`: CalendarProblem
+        ) : NimbraException() {
+        override val message
+            get() = "problem=${ `problem` }"
+    }
+    
 
     
 
@@ -20983,6 +24143,9 @@ public object FfiConverterTypeNimbraError : FfiConverterRustBuffer<NimbraExcepti
                 )
             17 -> NimbraException.KeyImport(
                 FfiConverterTypeKeyImportProblem.read(buf),
+                )
+            18 -> NimbraException.Calendar(
+                FfiConverterTypeCalendarProblem.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
@@ -21071,6 +24234,11 @@ public object FfiConverterTypeNimbraError : FfiConverterRustBuffer<NimbraExcepti
                 4UL
                 + FfiConverterTypeKeyImportProblem.allocationSize(value.`problem`)
             )
+            is NimbraException.Calendar -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterTypeCalendarProblem.allocationSize(value.`problem`)
+            )
         }
     }
 
@@ -21155,6 +24323,11 @@ public object FfiConverterTypeNimbraError : FfiConverterRustBuffer<NimbraExcepti
             is NimbraException.KeyImport -> {
                 buf.putInt(17)
                 FfiConverterTypeKeyImportProblem.write(value.`problem`, buf)
+                Unit
+            }
+            is NimbraException.Calendar -> {
+                buf.putInt(18)
+                FfiConverterTypeCalendarProblem.write(value.`problem`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -21669,6 +24842,42 @@ public object FfiConverterTypePushProvider: FfiConverterRustBuffer<PushProvider>
     override fun allocationSize(value: PushProvider) = 4UL
 
     override fun write(value: PushProvider, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class RuleFrequency {
+    
+    DAILY,
+    WEEKLY,
+    MONTHLY,
+    YEARLY;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleFrequency: FfiConverterRustBuffer<RuleFrequency> {
+    override fun read(buf: ByteBuffer) = try {
+        RuleFrequency.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: RuleFrequency) = 4UL
+
+    override fun write(value: RuleFrequency, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -24027,6 +27236,134 @@ public object FfiConverterOptionalTypeDraftQuote: FfiConverterRustBuffer<DraftQu
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeEventKey: FfiConverterRustBuffer<EventKey?> {
+    override fun read(buf: ByteBuffer): EventKey? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeEventKey.read(buf)
+    }
+
+    override fun allocationSize(value: EventKey?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeEventKey.allocationSize(value)
+        }
+    }
+
+    override fun write(value: EventKey?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeEventKey.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeEventPerson: FfiConverterRustBuffer<EventPerson?> {
+    override fun read(buf: ByteBuffer): EventPerson? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeEventPerson.read(buf)
+    }
+
+    override fun allocationSize(value: EventPerson?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeEventPerson.allocationSize(value)
+        }
+    }
+
+    override fun write(value: EventPerson?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeEventPerson.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeEventReply: FfiConverterRustBuffer<EventReply?> {
+    override fun read(buf: ByteBuffer): EventReply? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeEventReply.read(buf)
+    }
+
+    override fun allocationSize(value: EventReply?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeEventReply.allocationSize(value)
+        }
+    }
+
+    override fun write(value: EventReply?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeEventReply.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeEventRule: FfiConverterRustBuffer<EventRule?> {
+    override fun read(buf: ByteBuffer): EventRule? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeEventRule.read(buf)
+    }
+
+    override fun allocationSize(value: EventRule?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeEventRule.allocationSize(value)
+        }
+    }
+
+    override fun write(value: EventRule?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeEventRule.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeJmapDiscovery: FfiConverterRustBuffer<JmapDiscovery?> {
     override fun read(buf: ByteBuffer): JmapDiscovery? {
         if (buf.get().toInt() == 0) {
@@ -24891,6 +28228,70 @@ public object FfiConverterOptionalTypeTimeOfDay: FfiConverterRustBuffer<TimeOfDa
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeCalendarProblem: FfiConverterRustBuffer<CalendarProblem?> {
+    override fun read(buf: ByteBuffer): CalendarProblem? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCalendarProblem.read(buf)
+    }
+
+    override fun allocationSize(value: CalendarProblem?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCalendarProblem.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CalendarProblem?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCalendarProblem.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeCalendarProvider: FfiConverterRustBuffer<CalendarProvider?> {
+    override fun read(buf: ByteBuffer): CalendarProvider? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCalendarProvider.read(buf)
+    }
+
+    override fun allocationSize(value: CalendarProvider?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCalendarProvider.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CalendarProvider?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCalendarProvider.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeDiscovery: FfiConverterRustBuffer<Discovery?> {
     override fun read(buf: ByteBuffer): Discovery? {
         if (buf.get().toInt() == 0) {
@@ -24913,6 +28314,38 @@ public object FfiConverterOptionalTypeDiscovery: FfiConverterRustBuffer<Discover
         } else {
             buf.put(1)
             FfiConverterTypeDiscovery.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeEventAnswer: FfiConverterRustBuffer<EventAnswer?> {
+    override fun read(buf: ByteBuffer): EventAnswer? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeEventAnswer.read(buf)
+    }
+
+    override fun allocationSize(value: EventAnswer?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeEventAnswer.allocationSize(value)
+        }
+    }
+
+    override fun write(value: EventAnswer?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeEventAnswer.write(value, buf)
         }
     }
 }
@@ -25243,6 +28676,34 @@ public object FfiConverterOptionalTypeUnsubscribe: FfiConverterRustBuffer<Unsubs
 /**
  * @suppress
  */
+public object FfiConverterSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>> {
+    override fun read(buf: ByteBuffer): List<kotlin.Long> {
+        val len = buf.getInt()
+        return List<kotlin.Long>(len) {
+            FfiConverterLong.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.Long>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterLong.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.Long>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterLong.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -25467,6 +28928,62 @@ public object FfiConverterSequenceTypeAvatarSource: FfiConverterRustBuffer<List<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCalendarMailLogin: FfiConverterRustBuffer<List<CalendarMailLogin>> {
+    override fun read(buf: ByteBuffer): List<CalendarMailLogin> {
+        val len = buf.getInt()
+        return List<CalendarMailLogin>(len) {
+            FfiConverterTypeCalendarMailLogin.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CalendarMailLogin>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCalendarMailLogin.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CalendarMailLogin>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCalendarMailLogin.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCalendarSource: FfiConverterRustBuffer<List<CalendarSource>> {
+    override fun read(buf: ByteBuffer): List<CalendarSource> {
+        val len = buf.getInt()
+        return List<CalendarSource>(len) {
+            FfiConverterTypeCalendarSource.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CalendarSource>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCalendarSource.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CalendarSource>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCalendarSource.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeContactEmail: FfiConverterRustBuffer<List<ContactEmail>> {
     override fun read(buf: ByteBuffer): List<ContactEmail> {
         val len = buf.getInt()
@@ -25541,6 +29058,202 @@ public object FfiConverterSequenceTypeCopyOutcome: FfiConverterRustBuffer<List<C
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCopyOutcome.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEventCalendar: FfiConverterRustBuffer<List<EventCalendar>> {
+    override fun read(buf: ByteBuffer): List<EventCalendar> {
+        val len = buf.getInt()
+        return List<EventCalendar>(len) {
+            FfiConverterTypeEventCalendar.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EventCalendar>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEventCalendar.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EventCalendar>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEventCalendar.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEventGuest: FfiConverterRustBuffer<List<EventGuest>> {
+    override fun read(buf: ByteBuffer): List<EventGuest> {
+        val len = buf.getInt()
+        return List<EventGuest>(len) {
+            FfiConverterTypeEventGuest.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EventGuest>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEventGuest.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EventGuest>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEventGuest.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEventInvitation: FfiConverterRustBuffer<List<EventInvitation>> {
+    override fun read(buf: ByteBuffer): List<EventInvitation> {
+        val len = buf.getInt()
+        return List<EventInvitation>(len) {
+            FfiConverterTypeEventInvitation.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EventInvitation>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEventInvitation.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EventInvitation>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEventInvitation.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEventPerson: FfiConverterRustBuffer<List<EventPerson>> {
+    override fun read(buf: ByteBuffer): List<EventPerson> {
+        val len = buf.getInt()
+        return List<EventPerson>(len) {
+            FfiConverterTypeEventPerson.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EventPerson>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEventPerson.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EventPerson>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEventPerson.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEventReminder: FfiConverterRustBuffer<List<EventReminder>> {
+    override fun read(buf: ByteBuffer): List<EventReminder> {
+        val len = buf.getInt()
+        return List<EventReminder>(len) {
+            FfiConverterTypeEventReminder.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EventReminder>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEventReminder.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EventReminder>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEventReminder.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEventRow: FfiConverterRustBuffer<List<EventRow>> {
+    override fun read(buf: ByteBuffer): List<EventRow> {
+        val len = buf.getInt()
+        return List<EventRow>(len) {
+            FfiConverterTypeEventRow.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EventRow>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEventRow.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EventRow>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEventRow.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEventRule: FfiConverterRustBuffer<List<EventRule>> {
+    override fun read(buf: ByteBuffer): List<EventRule> {
+        val len = buf.getInt()
+        return List<EventRule>(len) {
+            FfiConverterTypeEventRule.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EventRule>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEventRule.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EventRule>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEventRule.write(it, buf)
         }
     }
 }
@@ -25999,6 +29712,34 @@ public object FfiConverterSequenceTypePushItem: FfiConverterRustBuffer<List<Push
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeRefusedEventChange: FfiConverterRustBuffer<List<RefusedEventChange>> {
+    override fun read(buf: ByteBuffer): List<RefusedEventChange> {
+        val len = buf.getInt()
+        return List<RefusedEventChange>(len) {
+            FfiConverterTypeRefusedEventChange.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RefusedEventChange>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRefusedEventChange.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RefusedEventChange>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRefusedEventChange.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeRoleFolder: FfiConverterRustBuffer<List<RoleFolder>> {
     override fun read(buf: ByteBuffer): List<RoleFolder> {
         val len = buf.getInt()
@@ -26045,6 +29786,34 @@ public object FfiConverterSequenceTypeRowCopy: FfiConverterRustBuffer<List<RowCo
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeRowCopy.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeRuleWeekday: FfiConverterRustBuffer<List<RuleWeekday>> {
+    override fun read(buf: ByteBuffer): List<RuleWeekday> {
+        val len = buf.getInt()
+        return List<RuleWeekday>(len) {
+            FfiConverterTypeRuleWeekday.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RuleWeekday>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRuleWeekday.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RuleWeekday>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRuleWeekday.write(it, buf)
         }
     }
 }
@@ -26409,6 +30178,34 @@ public object FfiConverterSequenceTypeAvatarSourceId: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAvatarSourceId.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCalendarProvider: FfiConverterRustBuffer<List<CalendarProvider>> {
+    override fun read(buf: ByteBuffer): List<CalendarProvider> {
+        val len = buf.getInt()
+        return List<CalendarProvider>(len) {
+            FfiConverterTypeCalendarProvider.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CalendarProvider>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCalendarProvider.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CalendarProvider>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCalendarProvider.write(it, buf)
         }
     }
 }
@@ -26816,6 +30613,73 @@ public object FfiConverterSequenceOptionalTypeThreadRow: FfiConverterRustBuffer<
     UniffiLib.uniffi_nimbra_ffi_fn_func_settings_backup_file_name(
     
         _status)
+}
+    )
+    }
+    
+
+        /**
+         * The draft with its start moved to `start`: its end moves with it, so the event stays as
+         * long, and so do the days its rule names. Memory only.
+         */
+    @Throws(NimbraException::class) fun `eventDraftStarting`(`draft`: EventDraft, `start`: kotlin.String): EventDraft {
+            return FfiConverterTypeEventDraft.lift(
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_event_draft_starting(
+    
+        
+        FfiConverterTypeEventDraft.lower(`draft`),
+        FfiConverterString.lower(`start`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Whether the event ends before it starts, so that it can't be saved. Memory only.
+         */ fun `eventEndsBeforeStart`(`draft`: EventDraft): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_event_ends_before_start(
+    
+        
+        FfiConverterTypeEventDraft.lower(`draft`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The ways an event that starts on `day` can repeat, to pick from: daily, on weekdays,
+         * weekly, every two weeks, monthly on that day, monthly on that weekday ("the first
+         * Thursday", "the last"), yearly. Memory only.
+         */
+    @Throws(NimbraException::class) fun `eventRuleChoices`(`day`: kotlin.String): List<EventRule> {
+            return FfiConverterSequenceTypeEventRule.lift(
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_event_rule_choices(
+    
+        
+        FfiConverterString.lower(`day`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The rule with `weekday` (1 Monday to 7 Sunday) on it, or no longer, for a weekly event
+         * that starts at `start`. The last one stays: a rule with none falls on the start's.
+         * Memory only.
+         */
+    @Throws(NimbraException::class) fun `eventRuleToggling`(`rule`: EventRule, `weekday`: kotlin.UByte, `start`: kotlin.String): EventRule {
+            return FfiConverterTypeEventRule.lift(
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_event_rule_toggling(
+    
+        
+        FfiConverterTypeEventRule.lower(`rule`),
+        FfiConverterUByte.lower(`weekday`),
+        FfiConverterString.lower(`start`),_status)
 }
     )
     }

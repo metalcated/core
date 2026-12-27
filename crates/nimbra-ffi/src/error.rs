@@ -3,6 +3,7 @@
 
 use nimbra_core::{gmail, mail, push, scheduled, smtp};
 
+use crate::calendar_types::CalendarProblem;
 use crate::security::{KeyImportProblem, ProtectionProblem};
 
 #[derive(Debug, uniffi::Error)]
@@ -79,6 +80,9 @@ pub enum NimbraError {
     /// An OpenPGP key or S/MIME certificate was not imported: `problem` says why (on
     /// `needsPassphrase`, ask for the passphrase and import again with it).
     KeyImport { problem: KeyImportProblem },
+    /// A calendar's server did not do what was asked (`calendars.rs`): finding an account's
+    /// calendars, or its sign-in.
+    Calendar { problem: CalendarProblem },
 }
 
 /// Whose servers want an app password (`NimbraError::NeedsAppPassword`).
@@ -142,6 +146,7 @@ impl std::fmt::Display for NimbraError {
             ),
             NimbraError::Protection { problem } => write!(f, "{problem}"),
             NimbraError::KeyImport { problem } => write!(f, "{problem}"),
+            NimbraError::Calendar { problem } => write!(f, "{problem}"),
             NimbraError::Keychain { message }
             | NimbraError::Invalid { message }
             | NimbraError::Failed { message } => f.write_str(message),

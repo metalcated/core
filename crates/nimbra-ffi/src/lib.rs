@@ -11,6 +11,8 @@
 //! - Signed and encrypted mail (`security.rs`): OpenPGP keys and the key book in
 //!   `openpgp.rs`, S/MIME certificates in `smime.rs`.
 //! - Inbox categories for each account (`categories.rs`).
+//! - The calendar (`calendars.rs`): the calendars and events the desktop has, through the same
+//!   engine (`nimbra-calendar`), and invitations in emails.
 //! - Settings backup (`backup.rs`): the file the Mac exports and imports, made and read here.
 //! - The free functions below need no account and do not touch the network.
 
@@ -18,6 +20,8 @@ uniffi::setup_scaffolding!();
 
 mod account_settings;
 mod backup;
+mod calendar_types;
+mod calendars;
 mod categories;
 mod composing;
 mod copies;
@@ -47,6 +51,14 @@ mod watching;
 
 pub use account_settings::{FolderRole, RoleFolder};
 pub use backup::{BackupReview, settings_backup_file_name};
+pub use calendar_types::{
+    CalendarList, CalendarMailLogin, CalendarOrigin, CalendarProblem, CalendarProvider,
+    CalendarSource, EventAnswer, EventCalendar, EventDetails, EventDraft, EventGuest, EventKey,
+    EventPerson, EventPrivacy, EventReminder, EventRow, EventRule, EventScope, RefusedEventChange,
+    RuleFrequency, RuleWeekday, event_draft_starting, event_ends_before_start, event_rule_choices,
+    event_rule_toggling,
+};
+pub use calendars::{CalendarAccount, EventInvitation, EventReply, InvitationStand};
 pub use categories::{CategoryStyle, InboxCategories, InboxCategory};
 pub use composing::{
     draft_parts, message_html, message_html_quoting, split_draft_html, text_to_html,

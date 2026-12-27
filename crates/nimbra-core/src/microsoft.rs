@@ -37,8 +37,8 @@ use crate::gmail::{oauth_setting, pkce_challenge, random_token, respond, respond
 use crate::mail::{Offline, SignedOut, is_account_id, is_address, sanitize};
 use crate::servers::{Security, Server, Servers};
 
-const AUTH_URL: &str = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize";
-const TOKEN_URL: &str = "https://login.microsoftonline.com/common/oauth2/v2.0/token";
+pub(crate) const AUTH_URL: &str = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize";
+pub(crate) const TOKEN_URL: &str = "https://login.microsoftonline.com/common/oauth2/v2.0/token";
 /// IMAP and SMTP for the mailbox, a refresh token, and the address (in the ID token).
 const SCOPE: &str = "https://outlook.office.com/IMAP.AccessAsUser.All \
                      https://outlook.office.com/SMTP.Send offline_access openid email profile";
@@ -132,6 +132,10 @@ impl Config {
     pub fn with_send(mut self) -> Self {
         self.send = true;
         self
+    }
+
+    pub(crate) fn client_id(&self) -> &str {
+        &self.client_id
     }
 
     /// What the sign-in page asks the user to allow.

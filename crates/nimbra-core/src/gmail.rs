@@ -31,8 +31,8 @@ use crate::mailstore::MailStore;
 use crate::settings::{Alias, AliasSource};
 use crate::store::Store;
 
-const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
-const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
+pub(crate) const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
+pub(crate) const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const API: &str = "https://gmail.googleapis.com/gmail/v1/users/me";
 /// `API`'s path, for the calls in a batch request.
 const API_PATH: &str = "/gmail/v1/users/me";
@@ -178,7 +178,7 @@ impl Config {
     }
 
     /// The form fields that say which client this is.
-    fn fields(&self) -> Vec<(&'static str, &str)> {
+    pub(crate) fn fields(&self) -> Vec<(&'static str, &str)> {
         let mut fields = vec![("client_id", self.client_id.as_str())];
         if let Some(secret) = &self.client_secret {
             fields.push(("client_secret", secret.as_str()));

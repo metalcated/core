@@ -4,6 +4,11 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **iOS and Android can have a calendar**, the one of the desktop app: its engine, `nimbra-calendar`, is built from that app's repository. `Engine::calendars` lists the calendars on the device, by link and of accounts, and `add_device_calendar`, `add_calendar_link`, `add_calendar_account`, `add_mail_account_calendars` and `begin_calendar_sign_in` (Microsoft 365, Google) add them. `events`, `search_events`, `event` and `event_reminders` read them; `new_event_draft`, `event_draft`, `add_event`, `change_event`, `move_event`, `delete_event` and `answer_event` change them, one time of a series, those after it or all. `sync_calendars` goes to their servers: nothing runs by itself. `event_invitations` says what can be done with the calendar file of an email, and `answer_invitation` gives the answer to send. Kept encrypted in a store of its own, made with the first calendar. The app says which time zone the device is in (`set_calendar_time_zone`).
+- `servers::stored_calendar_password` and its like keep a calendar account's sign-in, `calendar_signin` signs in on Microsoft's and Google's pages for their calendars, and `calendar_http` sends a calendar server's requests.
+
 ### Fixed
 
 - **Older mail no longer stops short of done, downloading one very large conversation over and over.** The mail database takes no conversation past 1,000,000,000 bytes. One that had grown past that was downloaded whole, refused, and downloaded again at the next try, for as long as the app ran, and the log said the server did not answer. On IMAP a conversation with more than 256 MB of messages is now passed over by its size, before anything of it is downloaded, by the fill and by reading ahead; on any account one the database refuses is passed over for the rest of the run. It is still listed, and opens from the server. The log says why the mail database did not take something.
