@@ -27,7 +27,7 @@ cd "$(dirname "$0")/.."
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 fail() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
-REPO=nimbra-mail/core
+REPO=metalcated/core
 ASSET=NimbraFFI.xcframework.zip
 SWIFT_API=Sources/NimbraCore/NimbraCore.swift
 # The Android app's engine: the shared libraries and the Kotlin API.
