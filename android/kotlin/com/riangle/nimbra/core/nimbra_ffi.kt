@@ -963,6 +963,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins(
@@ -973,7 +975,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_calendars(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_change_calendar_account(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_change_event(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_decline_mail_calendars(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_delete_device_calendar(
     ): Int
@@ -1014,6 +1020,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_nimbra_ffi_checksum_method_engine_set_calendar_time_zone(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_show_calendar(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_show_whole_calendar_account(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_sync_calendars(
     ): Int
@@ -1074,6 +1082,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_nimbra_ffi_checksum_method_engine_begin_google_sign_in(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_begin_microsoft_sign_in(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_begin_microsoft_sign_in_with_calendars(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_block_sender(
     ): Int
@@ -1584,6 +1594,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_begin_calendar_sign_in(`ptr`: Long,`provider`: RustBuffer.ByValue,`redirectUri`: RustBuffer.ByValue,`sourceId`: RustBuffer.ByValue,`hint`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_bring_mail_calendars(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_calendar_for_new_event(`ptr`: Long,`chosen`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_calendar_mail_logins(`ptr`: Long,uniffi_out_err: Pointer, 
@@ -1594,7 +1606,11 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_calendars(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_change_calendar_account(`ptr`: Long,`sourceId`: RustBuffer.ByValue,`account`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_change_event(`ptr`: Long,`key`: RustBuffer.ByValue,`occurrence`: RustBuffer.ByValue,`scope`: RustBuffer.ByValue,`draft`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_decline_mail_calendars(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_delete_device_calendar(`ptr`: Long,`calendarId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
@@ -1635,6 +1651,8 @@ internal object UniffiLib {
     external fun uniffi_nimbra_ffi_fn_method_engine_set_calendar_time_zone(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
     external fun uniffi_nimbra_ffi_fn_method_engine_show_calendar(`ptr`: Long,`calendarId`: RustBuffer.ByValue,`shown`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_show_whole_calendar_account(`ptr`: Long,`sourceId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_sync_calendars(`ptr`: Long,`sourceId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
@@ -1695,6 +1713,8 @@ internal object UniffiLib {
     external fun uniffi_nimbra_ffi_fn_method_engine_begin_google_sign_in(`ptr`: Long,`redirectUri`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,`fullAccess`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_begin_microsoft_sign_in(`ptr`: Long,`redirectUri`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,`hint`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_begin_microsoft_sign_in_with_calendars(`ptr`: Long,`redirectUri`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,`hint`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_block_sender(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,`threadId`: RustBuffer.ByValue,`from`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
@@ -2601,7 +2621,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_from_invitation() and 0xFFFF) != 8836) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_mail_account_calendars() and 0xFFFF) != 39228) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_mail_account_calendars() and 0xFFFF) != 1405) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_answer_event() and 0xFFFF) != 3745) {
@@ -2611,6 +2631,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() and 0xFFFF) != 18904) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() and 0xFFFF) != 37611) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() and 0xFFFF) != 31067) {
@@ -2628,7 +2651,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendars() and 0xFFFF) != 48092) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_change_calendar_account() and 0xFFFF) != 61010) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_change_event() and 0xFFFF) != 17673) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_decline_mail_calendars() and 0xFFFF) != 14622) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_delete_device_calendar() and 0xFFFF) != 31364) {
@@ -2689,6 +2718,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_show_calendar() and 0xFFFF) != 45838) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_show_whole_calendar_account() and 0xFFFF) != 57000) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_sync_calendars() and 0xFFFF) != 55528) {
@@ -2779,6 +2811,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_begin_microsoft_sign_in() and 0xFFFF) != 55953) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_begin_microsoft_sign_in_with_calendars() and 0xFFFF) != 27058) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_block_sender() and 0xFFFF) != 55650) {
@@ -4819,8 +4854,10 @@ public interface EngineInterface {
     
     /**
      * As `add_calendar_account`, with the sign-in of a mail account
-     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
-     * Network, Keychain and disk.
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty. A
+     * Microsoft account whose sign-in was given for its mail alone answers
+     * `CalendarProblem::SignIn`: its page is next (`begin_calendar_sign_in`). Network,
+     * Keychain and disk.
      */
     fun `addMailAccountCalendars`(`accountId`: kotlin.String, `server`: kotlin.String): kotlin.String
     
@@ -4847,6 +4884,15 @@ public interface EngineInterface {
      * browser talks to the provider.
      */
     fun `beginCalendarSignIn`(`provider`: CalendarProvider, `redirectUri`: kotlin.String, `sourceId`: kotlin.String?, `hint`: kotlin.String?): SignInRequest
+    
+    /**
+     * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
+     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
+     * nothing to look for it asks no server. Those it could not reach are looked for the next
+     * time. Network, Keychain and disk.
+     */
+    fun `bringMailCalendars`(): MailCalendars
     
     /**
      * The calendar a new event goes in: `chosen` (the last one used), while it takes events,
@@ -4882,11 +4928,28 @@ public interface EngineInterface {
     fun `calendars`(): CalendarList
     
     /**
+     * Changes the server, the user or the password of an account (`CalendarOrigin::Account`).
+     * An empty password keeps the one there is, where it is for the same server and user, else
+     * `CalendarProblem::NeedsPassword`. At another address its calendars are looked for as for
+     * `add_calendar_account`, `CalendarProblem::Elsewhere` included, and nothing changes when
+     * they are not found. Those that are there too keep their name, colour and events; the
+     * others come and go with `sync_calendars`. Keychain and disk, and Network when it is
+     * another address or user.
+     */
+    fun `changeCalendarAccount`(`sourceId`: kotlin.String, `account`: CalendarAccount)
+    
+    /**
      * Changes an event as its editor left it. For one of a series ask the user for `scope`:
      * this one alone (not when its rule was changed, which is the series'), this one and
      * those after it, or all. `All` for an event that does not repeat. Disk.
      */
     fun `changeEvent`(`key`: EventKey, `occurrence`: kotlin.String?, `scope`: EventScope, `draft`: EventDraft)
+    
+    /**
+     * The calendars of a mail account are not wanted: `bring_mail_calendars` neither adds nor
+     * offers them again. They can still be added (`calendar_mail_logins`). Disk.
+     */
+    fun `declineMailCalendars`(`accountId`: kotlin.String)
     
     /**
      * Deletes a calendar kept on this device only, with its events. Disk.
@@ -5000,6 +5063,13 @@ public interface EngineInterface {
      * Whether a calendar's events show. Disk.
      */
     fun `showCalendar`(`calendarId`: kotlin.String, `shown`: kotlin.Boolean)
+    
+    /**
+     * An account whose address is one calendar's (`CalendarSource::one_calendar`) has all of
+     * its calendars from now on: that one stays as it is, and `sync_calendars` brings the
+     * others. Network, Keychain and disk.
+     */
+    fun `showWholeCalendarAccount`(`sourceId`: kotlin.String)
     
     /**
      * Sends the changes made here and brings what is new, for one source or all of them, one
@@ -5282,6 +5352,15 @@ public interface EngineInterface {
      * again. `hint` is an address to fill in. Memory only: the browser talks to Microsoft.
      */
     fun `beginMicrosoftSignIn`(`redirectUri`: kotlin.String, `accountId`: kotlin.String?, `hint`: kotlin.String?): SignInRequest
+    
+    /**
+     * `begin_microsoft_sign_in`, whose page asks for the account's calendars too: they come
+     * with its mail (`bring_mail_calendars`). An organization may allow only the mail, and
+     * refuse this: offer `begin_microsoft_sign_in` then. For an account signing in again, ask
+     * for them only when calendars here use its sign-in (`CalendarOrigin::Microsoft`). Memory
+     * only: the browser talks to Microsoft.
+     */
+    fun `beginMicrosoftSignInWithCalendars`(`redirectUri`: kotlin.String, `accountId`: kotlin.String?, `hint`: kotlin.String?): SignInRequest
     
     /**
      * Blocks a sender, as the Mac does: on the account's list from now on, their threads
@@ -7384,8 +7463,10 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     
     /**
      * As `add_calendar_account`, with the sign-in of a mail account
-     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
-     * Network, Keychain and disk.
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty. A
+     * Microsoft account whose sign-in was given for its mail alone answers
+     * `CalendarProblem::SignIn`: its page is next (`begin_calendar_sign_in`). Network,
+     * Keychain and disk.
      */
     @Throws(NimbraException::class)override fun `addMailAccountCalendars`(`accountId`: kotlin.String, `server`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
@@ -7468,6 +7549,27 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         FfiConverterString.lower(`redirectUri`),
         FfiConverterOptionalString.lower(`sourceId`),
         FfiConverterOptionalString.lower(`hint`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
+     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
+     * nothing to look for it asks no server. Those it could not reach are looked for the next
+     * time. Network, Keychain and disk.
+     */
+    @Throws(NimbraException::class)override fun `bringMailCalendars`(): MailCalendars {
+            return FfiConverterTypeMailCalendars.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_bring_mail_calendars(
+        it,
+        _status)
 }
     }
     )
@@ -7569,6 +7671,30 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
+     * Changes the server, the user or the password of an account (`CalendarOrigin::Account`).
+     * An empty password keeps the one there is, where it is for the same server and user, else
+     * `CalendarProblem::NeedsPassword`. At another address its calendars are looked for as for
+     * `add_calendar_account`, `CalendarProblem::Elsewhere` included, and nothing changes when
+     * they are not found. Those that are there too keep their name, colour and events; the
+     * others come and go with `sync_calendars`. Keychain and disk, and Network when it is
+     * another address or user.
+     */
+    @Throws(NimbraException::class)override fun `changeCalendarAccount`(`sourceId`: kotlin.String, `account`: CalendarAccount)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_change_calendar_account(
+        it,
+        
+        FfiConverterString.lower(`sourceId`),
+        FfiConverterTypeCalendarAccount.lower(`account`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Changes an event as its editor left it. For one of a series ask the user for `scope`:
      * this one alone (not when its rule was changed, which is the series'), this one and
      * those after it, or all. `All` for an event that does not repeat. Disk.
@@ -7584,6 +7710,24 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         FfiConverterOptionalString.lower(`occurrence`),
         FfiConverterTypeEventScope.lower(`scope`),
         FfiConverterTypeEventDraft.lower(`draft`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The calendars of a mail account are not wanted: `bring_mail_calendars` neither adds nor
+     * offers them again. They can still be added (`calendar_mail_logins`). Disk.
+     */
+    @Throws(NimbraException::class)override fun `declineMailCalendars`(`accountId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_decline_mail_calendars(
+        it,
+        
+        FfiConverterString.lower(`accountId`),_status)
 }
     }
     
@@ -7962,6 +8106,25 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         
         FfiConverterString.lower(`calendarId`),
         FfiConverterBoolean.lower(`shown`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * An account whose address is one calendar's (`CalendarSource::one_calendar`) has all of
+     * its calendars from now on: that one stays as it is, and `sync_calendars` brings the
+     * others. Network, Keychain and disk.
+     */
+    @Throws(NimbraException::class)override fun `showWholeCalendarAccount`(`sourceId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_show_whole_calendar_account(
+        it,
+        
+        FfiConverterString.lower(`sourceId`),_status)
 }
     }
     
@@ -8647,6 +8810,30 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     callWithHandle {
     uniffiRustCallWithError(NimbraException) { _status ->
     UniffiLib.uniffi_nimbra_ffi_fn_method_engine_begin_microsoft_sign_in(
+        it,
+        
+        FfiConverterString.lower(`redirectUri`),
+        FfiConverterOptionalString.lower(`accountId`),
+        FfiConverterOptionalString.lower(`hint`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * `begin_microsoft_sign_in`, whose page asks for the account's calendars too: they come
+     * with its mail (`bring_mail_calendars`). An organization may allow only the mail, and
+     * refuse this: offer `begin_microsoft_sign_in` then. For an account signing in again, ask
+     * for them only when calendars here use its sign-in (`CalendarOrigin::Microsoft`). Memory
+     * only: the browser talks to Microsoft.
+     */
+    @Throws(NimbraException::class)override fun `beginMicrosoftSignInWithCalendars`(`redirectUri`: kotlin.String, `accountId`: kotlin.String?, `hint`: kotlin.String?): SignInRequest {
+            return FfiConverterTypeSignInRequest.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_begin_microsoft_sign_in_with_calendars(
         it,
         
         FfiConverterString.lower(`redirectUri`),
@@ -15408,7 +15595,8 @@ data class CalendarMailLogin (
     , 
     /**
      * Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
-     * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+     * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`). For
+     * Microsoft try that too, before its page: the mail's sign-in may be for both.
      */
     var `provider`: CalendarProvider?
     
@@ -15470,6 +15658,12 @@ data class CalendarSource (
     var `oneReminder`: kotlin.Boolean
     , 
     /**
+     * Its address is that of one calendar, the only one it shows
+     * (`Engine::show_whole_calendar_account`).
+     */
+    var `oneCalendar`: kotlin.Boolean
+    , 
+    /**
      * What went wrong with its last sync.
      */
     var `problem`: CalendarProblem?
@@ -15494,6 +15688,7 @@ public object FfiConverterTypeCalendarSource: FfiConverterRustBuffer<CalendarSou
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterOptionalTypeCalendarProblem.read(buf),
         )
     }
@@ -15504,6 +15699,7 @@ public object FfiConverterTypeCalendarSource: FfiConverterRustBuffer<CalendarSou
             FfiConverterString.allocationSize(value.`name`) +
             FfiConverterBoolean.allocationSize(value.`sendsInvitations`) +
             FfiConverterBoolean.allocationSize(value.`oneReminder`) +
+            FfiConverterBoolean.allocationSize(value.`oneCalendar`) +
             FfiConverterOptionalTypeCalendarProblem.allocationSize(value.`problem`)
     )
 
@@ -15513,6 +15709,7 @@ public object FfiConverterTypeCalendarSource: FfiConverterRustBuffer<CalendarSou
             FfiConverterString.write(value.`name`, buf)
             FfiConverterBoolean.write(value.`sendsInvitations`, buf)
             FfiConverterBoolean.write(value.`oneReminder`, buf)
+            FfiConverterBoolean.write(value.`oneCalendar`, buf)
             FfiConverterOptionalTypeCalendarProblem.write(value.`problem`, buf)
     }
 }
@@ -17519,6 +17716,56 @@ public object FfiConverterTypeLinkedMessage: FfiConverterRustBuffer<LinkedMessag
     override fun write(value: LinkedMessage, buf: ByteBuffer) {
             FfiConverterString.write(value.`accountId`, buf)
             FfiConverterString.write(value.`threadId`, buf)
+    }
+}
+
+
+
+/**
+ * What came of looking for the calendars of the Microsoft accounts of the mail
+ * (`Engine::bring_mail_calendars`).
+ */
+data class MailCalendars (
+    /**
+     * The addresses whose calendars were added, to say so.
+     */
+    var `added`: List<kotlin.String>
+    , 
+    /**
+     * Those whose sign-in was not given for their calendars: offer Microsoft's page
+     * (`Engine::begin_calendar_sign_in`), until it was used or
+     * `Engine::decline_mail_calendars`.
+     */
+    var `offers`: List<CalendarMailLogin>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMailCalendars: FfiConverterRustBuffer<MailCalendars> {
+    override fun read(buf: ByteBuffer): MailCalendars {
+        return MailCalendars(
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceTypeCalendarMailLogin.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MailCalendars) = (
+            FfiConverterSequenceString.allocationSize(value.`added`) +
+            FfiConverterSequenceTypeCalendarMailLogin.allocationSize(value.`offers`)
+    )
+
+    override fun write(value: MailCalendars, buf: ByteBuffer) {
+            FfiConverterSequenceString.write(value.`added`, buf)
+            FfiConverterSequenceTypeCalendarMailLogin.write(value.`offers`, buf)
     }
 }
 
@@ -21823,9 +22070,12 @@ sealed class CalendarOrigin {
     
     /**
      * A Microsoft 365 or Outlook.com account, signed in to on Microsoft's page.
+     * `mail_account_id` is the mail account whose sign-in it uses, when it has none of its
+     * own: it goes when that account is removed.
      */
     data class Microsoft(
-        val `user`: kotlin.String) : CalendarOrigin()
+        val `user`: kotlin.String, 
+        val `mailAccountId`: kotlin.String?) : CalendarOrigin()
         
     {
         
@@ -21846,8 +22096,9 @@ sealed class CalendarOrigin {
     }
     
     /**
-     * An account on a calendar server. `mail_account_id` is the mail account whose password
-     * it signs in with, when it has none of its own.
+     * An account on a calendar server, with its address as a person would type it.
+     * `mail_account_id` is the mail account whose password it signs in with, when it has none
+     * of its own.
      */
     data class Account(
         val `address`: kotlin.String, 
@@ -21882,6 +22133,7 @@ public object FfiConverterTypeCalendarOrigin : FfiConverterRustBuffer<CalendarOr
                 )
             3 -> CalendarOrigin.Microsoft(
                 FfiConverterString.read(buf),
+                FfiConverterOptionalString.read(buf),
                 )
             4 -> CalendarOrigin.Google(
                 FfiConverterString.read(buf),
@@ -21914,6 +22166,7 @@ public object FfiConverterTypeCalendarOrigin : FfiConverterRustBuffer<CalendarOr
             (
                 4UL
                 + FfiConverterString.allocationSize(value.`user`)
+                + FfiConverterOptionalString.allocationSize(value.`mailAccountId`)
             )
         }
         is CalendarOrigin.Google -> {
@@ -21948,6 +22201,7 @@ public object FfiConverterTypeCalendarOrigin : FfiConverterRustBuffer<CalendarOr
             is CalendarOrigin.Microsoft -> {
                 buf.putInt(3)
                 FfiConverterString.write(value.`user`, buf)
+                FfiConverterOptionalString.write(value.`mailAccountId`, buf)
                 Unit
             }
             is CalendarOrigin.Google -> {
@@ -22042,6 +22296,25 @@ sealed class CalendarProblem {
     object Repeat : CalendarProblem()
     
     
+    /**
+     * An account changed to another (`Engine::change_calendar_account`) is here already.
+     */
+    object AlreadyHere : CalendarProblem()
+    
+    
+    /**
+     * It cannot go to another server while changes made here wait for the one it has: sync
+     * first.
+     */
+    object ChangesWait : CalendarProblem()
+    
+    
+    /**
+     * The password there is, is for another server or another user: ask for theirs.
+     */
+    object NeedsPassword : CalendarProblem()
+    
+    
 
     
 
@@ -22071,6 +22344,9 @@ public object FfiConverterTypeCalendarProblem : FfiConverterRustBuffer<CalendarP
                 )
             8 -> CalendarProblem.NoCalendars
             9 -> CalendarProblem.Repeat
+            10 -> CalendarProblem.AlreadyHere
+            11 -> CalendarProblem.ChangesWait
+            12 -> CalendarProblem.NeedsPassword
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
     }
@@ -22132,6 +22408,24 @@ public object FfiConverterTypeCalendarProblem : FfiConverterRustBuffer<CalendarP
                 4UL
             )
         }
+        is CalendarProblem.AlreadyHere -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.ChangesWait -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is CalendarProblem.NeedsPassword -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
     }
 
     override fun write(value: CalendarProblem, buf: ByteBuffer) {
@@ -22172,6 +22466,18 @@ public object FfiConverterTypeCalendarProblem : FfiConverterRustBuffer<CalendarP
             }
             is CalendarProblem.Repeat -> {
                 buf.putInt(9)
+                Unit
+            }
+            is CalendarProblem.AlreadyHere -> {
+                buf.putInt(10)
+                Unit
+            }
+            is CalendarProblem.ChangesWait -> {
+                buf.putInt(11)
+                Unit
+            }
+            is CalendarProblem.NeedsPassword -> {
+                buf.putInt(12)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }

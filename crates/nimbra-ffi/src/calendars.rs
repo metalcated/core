@@ -15,9 +15,9 @@ use std::sync::{Arc, MutexGuard};
 
 use nimbra_calendar::Url;
 use nimbra_calendar::book::{self, Book, Dirty, Files, Index, Key, Kind, Refused, Seen, Source};
-use nimbra_calendar::dav::{self, Auth, Failure, Place, Request, Response, Transport};
+use nimbra_calendar::dav::{self, Auth, Dav, Failure, Place, Request, Response, Transport};
 use nimbra_calendar::event::{Answer, Draft, Event};
-use nimbra_calendar::graph::Graph;
+use nimbra_calendar::graph::{self, Graph};
 use nimbra_calendar::ics;
 use nimbra_calendar::jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use nimbra_calendar::object::{Change, Object, Scope};
@@ -27,7 +27,7 @@ use nimbra_core::calendar_http;
 use nimbra_core::calendar_signin::{Authorization, Client, Tokens, Trouble};
 use nimbra_core::settings::AccountRef;
 use nimbra_core::store::Store;
-use nimbra_core::{dns, mail, paths, servers};
+use nimbra_core::{dns, mail, microsoft, paths, servers};
 
 use crate::calendar_types::*;
 use crate::engine::{self, Engine, locked};
@@ -36,6 +36,9 @@ use crate::types::SignInRequest;
 
 const STORE: &str = "calendar";
 const INDEX: &str = "calendars";
+/// The mail accounts, by id, whose calendars came with them once, or were not wanted: they do
+/// not come again by themselves.
+const CAME: &str = "came-with-mail";
 
 /// The record of a calendar's events.
 fn record(calendar: &str) -> String {
@@ -57,6 +60,10 @@ fn refused(failure: &Failure) -> NimbraError {
     NimbraError::Calendar {
         problem: failure.into(),
     }
+}
+
+fn problem(problem: CalendarProblem) -> NimbraError {
+    NimbraError::Calendar { problem }
 }
 
 struct Net(calendar_http::Client);
@@ -101,6 +108,11 @@ pub(crate) struct Desk {
     problems: HashMap<String, Failure>,
     refused: Vec<Refused>,
     updated: Option<Timestamp>,
+    /// The mail accounts of `CAME`.
+    came: Vec<String>,
+    /// Those whose sign-in was not given for their calendars. Not asked again until they sign
+    /// in again, or the app starts again.
+    unasked: HashSet<String>,
 }
 
 impl Desk {
@@ -121,10 +133,43 @@ impl Desk {
             let index = store.load::<Index>(INDEX).unwrap_or_default();
             let files = |id: &str| store.load::<Files>(&record(id));
             self.book = Book::new(index, files, &self.here());
+            self.came = store.load(CAME).unwrap_or_default();
             self.store = Some(store);
         }
         self.opened = true;
         Ok(())
+    }
+
+    /// Where they are kept, made when there is none yet.
+    fn store(&mut self) -> Result<Arc<Store>> {
+        if let Some(store) = &self.store {
+            return Ok(store.clone());
+        }
+        let store = Arc::new(Store::open_shared(STORE)?);
+        self.store = Some(store.clone());
+        Ok(store)
+    }
+
+    /// The calendars of the mail account `account` are here, or were not wanted: they do not
+    /// come with its mail again.
+    fn came_with_mail(&mut self, account: &str) -> Result<()> {
+        self.unasked.remove(account);
+        if self.came.iter().any(|a| a == account) {
+            return Ok(());
+        }
+        self.came.push(account.to_string());
+        let came = self.came.clone();
+        self.store()?.save_soon(CAME, came);
+        Ok(())
+    }
+
+    /// The Microsoft accounts here that use a mail account's sign-in.
+    fn with_mail(&self, account: &str) -> Vec<String> {
+        let theirs = |s: &&Source| {
+            matches!(s.kind, Kind::Microsoft { .. }) && s.kind.mail() == Some(account)
+        };
+        let sources = self.book.sources().iter().filter(theirs);
+        sources.map(|s| s.id.clone()).collect()
     }
 
     /// Writes what changed. The events first: an index that names a calendar finds its
@@ -133,14 +178,7 @@ impl Desk {
         if dirty.is_empty() {
             return Ok(());
         }
-        let store = match &self.store {
-            Some(store) => store.clone(),
-            None => {
-                let store = Arc::new(Store::open_shared(STORE)?);
-                self.store = Some(store.clone());
-                store
-            }
-        };
+        let store = self.store()?;
         for id in &dirty.files {
             match self.book.files(id) {
                 Some(files) => store.save_soon(&record(id), files.clone()),
@@ -227,7 +265,7 @@ impl Desk {
                 .book
                 .sources()
                 .iter()
-                .map(|s| source(s, self.problems.get(&s.id)))
+                .map(|s| source(&self.book, s, self.problems.get(&s.id)))
                 .collect(),
             calendars: self.book.calendars().iter().map(calendar).collect(),
             refused: self
@@ -267,6 +305,24 @@ fn kept(source: &str, mail: Option<&str>) -> std::result::Result<String, Failure
             Err(Failure::SignIn)
         }
     }
+}
+
+/// The sign-in of a mail account that signed in on Microsoft's page. Only read: its mail
+/// renews it. Keychain.
+fn microsoft_of_mail(account: &str) -> std::result::Result<String, Failure> {
+    match microsoft::stored_refresh_token(account) {
+        Ok(Some(refresh)) => Ok(refresh),
+        Ok(None) => Err(Failure::SignIn),
+        Err(_) => {
+            eprintln!("nimbra: the mail's sign-in could not be read for its calendars");
+            Err(Failure::SignIn)
+        }
+    }
+}
+
+/// The host of an address.
+fn host(url: &str) -> Option<String> {
+    Url::parse(url).ok()?.host_str().map(str::to_string)
 }
 
 impl CalendarProvider {
@@ -349,6 +405,19 @@ fn access(tokens: &Tokens) -> (String, Timestamp) {
     (tokens.access.clone(), until.unwrap_or(now))
 }
 
+/// Who it is that `token` was given to at Microsoft. An account without a mailbox has no
+/// calendars either: better known now. Network.
+fn microsoft_account(
+    transport: Arc<dyn Transport>,
+    token: String,
+    here: TimeZone,
+) -> Result<graph::Account> {
+    let graph = Graph::new(transport, Auth::Token(token), Vec::new(), here);
+    let account = graph.account().map_err(|f| refused(&f))?;
+    graph.calendars().map_err(|f| refused(&f))?;
+    Ok(account)
+}
+
 /// Finds an account's calendars: at the address typed, what its provider is known to use,
 /// what its domain says (RFC 6764's SRV and TXT records), and the usual place on its mail
 /// servers. Network.
@@ -414,11 +483,17 @@ impl Engine {
             return Ok(Auth::Token(token));
         }
         let client = self.calendar_client(provider).ok_or(Failure::SignIn)?;
-        let refresh = kept(&source.id, None)?;
+        let mail = source.kind.mail();
+        let refresh = match mail {
+            Some(account) => microsoft_of_mail(account)?,
+            None => kept(&source.id, None)?,
+        };
         let tokens = client
             .renew(&refresh, &|url, form| post(transport, url, form))
             .map_err(failure)?;
-        if let Some(new) = tokens.refresh.as_ref().filter(|new| **new != refresh)
+        // A mail account's is renewed and kept by its mail: the one there stays good.
+        let new = tokens.refresh.as_ref().filter(|_| mail.is_none());
+        if let Some(new) = new.filter(|new| **new != refresh)
             && servers::store_calendar_password(&source.id, new).is_err()
         {
             // The one there is stays good for weeks.
@@ -428,6 +503,102 @@ impl Engine {
         let mut desk = locked(&self.calendars);
         desk.access.insert(source.id.clone(), given);
         Ok(Auth::Token(tokens.access))
+    }
+
+    /// Adds the calendars of the Microsoft account `account_id` of the mail, with its sign-in:
+    /// their source's id. `Failure::SignIn` when that was not given for them. Network, Keychain
+    /// and disk.
+    fn use_mail_sign_in(&self, account_id: &str) -> Result<String> {
+        let client = self.calendar_client(CalendarProvider::Microsoft);
+        let client = client.ok_or(NimbraError::Unsupported)?;
+        let refresh = microsoft_of_mail(account_id).map_err(|f| refused(&f))?;
+        let (transport, here) = {
+            let mut desk = self.desk()?;
+            (desk.transport(), desk.here())
+        };
+        let tokens = client
+            .renew(&refresh, &|url, form| post(&*transport, url, form))
+            .map_err(|t| refused(&failure(t)))?;
+        let account = microsoft_account(transport, tokens.access.clone(), here)?;
+        // Signed out meanwhile.
+        if self.account(account_id)?.is_none() {
+            return Err(NimbraError::NotFound);
+        }
+        let mut desk = self.desk()?;
+        // One that had a sign-in of its own uses its mail account's from now on.
+        let own = desk.book.microsoft(&account.emails);
+        let unused = own
+            .filter(|s| s.kind.mail().is_none())
+            .map(|s| s.id.clone());
+        let (id, dirty) = desk.book.add_microsoft(&account, Some(account_id));
+        desk.keep(&dirty)?;
+        desk.access.insert(id.clone(), access(&tokens));
+        desk.problems.remove(&id);
+        desk.came_with_mail(account_id)?;
+        drop(desk);
+        if let Some(id) = unused {
+            servers::forget_calendar_password(&id);
+        }
+        Ok(id)
+    }
+
+    /// A mail account signed in at Microsoft again: so did its calendars. Disk the first time.
+    pub(crate) fn mail_signed_in(&self, account: &str) {
+        let Ok(mut desk) = self.desk() else { return };
+        desk.unasked.remove(account);
+        for id in desk.with_mail(account) {
+            desk.access.remove(&id);
+            desk.problems.remove(&id);
+        }
+    }
+
+    /// A mail account was removed and its sign-in is gone: the calendars that used it at
+    /// Microsoft go too. Those with a sign-in of their own stay. Disk.
+    pub(crate) fn mail_gone(&self, account: &str) {
+        let gone = {
+            let Ok(mut desk) = self.desk() else { return };
+            desk.unasked.remove(account);
+            if desk.came.iter().any(|a| a == account) {
+                desk.came.retain(|a| a != account);
+                let came = desk.came.clone();
+                if let Ok(store) = desk.store() {
+                    store.save_soon(CAME, came);
+                }
+            }
+            desk.with_mail(account)
+        };
+        for id in gone {
+            if let Err(why) = self.remove_calendar_source(id) {
+                eprintln!("nimbra: a removed account's calendars are still here: {why}");
+            }
+        }
+    }
+
+    /// The account `source_id` is at `address` from now on, with `password` as its own when
+    /// it is given one. Keychain and disk.
+    fn move_calendar_account(
+        &self,
+        source_id: &str,
+        (address, place): (Url, Place),
+        user: &str,
+        password: Option<&str>,
+        mail: Option<&str>,
+    ) -> Result<()> {
+        let mut desk = self.desk()?;
+        let moved = desk.book.move_dav(source_id, &address, &place, user, mail);
+        let Some(dirty) = moved else {
+            return Err(match desk.book.source(source_id) {
+                Some(_) => problem(CalendarProblem::AlreadyHere),
+                None => NimbraError::NotFound,
+            });
+        };
+        desk.problems.remove(source_id);
+        desk.keep(&dirty)?;
+        drop(desk);
+        if let Some(password) = password {
+            servers::store_calendar_password(source_id, password)?;
+        }
+        Ok(())
     }
 
     /// The calendars, read from disk if they were not yet. Disk and Keychain the first time.
@@ -561,7 +732,8 @@ impl Engine {
                 return None;
             }
             let used = desk.book.sources().iter().any(|source| match &source.kind {
-                Kind::Dav { mail, .. } => mail.as_ref() == Some(&account.id),
+                kind if kind.mail() == Some(account.id.as_str()) => true,
+                Kind::Dav { .. } => false,
                 kind => {
                     let user = kind
                         .user()
@@ -660,7 +832,6 @@ impl Engine {
             .authorization
             .exchange(client, &code, &ask)
             .map_err(|t| refused(&failure(t)))?;
-        let auth = Auth::Token(tokens.access.clone());
         let expected = pending.again.map(|(_, own)| own);
         let same = |user: &str| match &expected {
             Some(own) if !own.eq_ignore_ascii_case(user) => Err(NimbraError::invalid(format!(
@@ -672,16 +843,14 @@ impl Engine {
         type Add = Box<dyn FnOnce(&mut Book) -> (String, Dirty)>;
         let add: Add = match pending.provider {
             CalendarProvider::Microsoft => {
-                let graph = Graph::new(transport.clone(), auth, Vec::new(), here);
-                let account = graph.account().map_err(|f| refused(&f))?;
+                let account = microsoft_account(transport.clone(), tokens.access.clone(), here)?;
                 same(account.emails.first().map_or("", |email| email.as_str()))?;
-                // An account without a mailbox has no calendars either: better known now.
-                graph.calendars().map_err(|f| refused(&f))?;
-                Box::new(move |book| book.add_microsoft(&account))
+                Box::new(move |book| book.add_microsoft(&account, None))
             }
             CalendarProvider::Google => {
                 let user = tokens.email.clone().unwrap_or_default();
                 same(&user)?;
+                let auth = Auth::Token(tokens.access.clone());
                 let place = book::google_place(transport.clone(), auth, &user);
                 let place = place.map_err(|f| refused(&f))?;
                 Box::new(move |book| book.add_google(&user, &place))
@@ -733,9 +902,15 @@ impl Engine {
     }
 
     /// As `add_calendar_account`, with the sign-in of a mail account
-    /// (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
-    /// Network, Keychain and disk.
+    /// (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty. A
+    /// Microsoft account whose sign-in was given for its mail alone answers
+    /// `CalendarProblem::SignIn`: its page is next (`begin_calendar_sign_in`). Network,
+    /// Keychain and disk.
     pub fn add_mail_account_calendars(&self, account_id: String, server: String) -> Result<String> {
+        let account = self.account(&account_id)?;
+        if account.is_some_and(|a| a.kind() == AccountKind::Microsoft) {
+            return self.use_mail_sign_in(&account_id);
+        }
         let (email, user, hosts) = {
             let settings = locked(&self.settings);
             let account = settings.accounts.iter().find(|a| a.id == account_id);
@@ -759,6 +934,157 @@ impl Engine {
         self.change_calendars(|book| {
             book.add_dav(&address, &place, &user, &email, Some(&account_id))
         })
+    }
+
+    /// Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
+    /// sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
+    /// added or signed in again, and when the calendar is shown; then `sync_calendars`. With
+    /// nothing to look for it asks no server. Those it could not reach are looked for the next
+    /// time. Network, Keychain and disk.
+    pub fn bring_mail_calendars(&self) -> Result<MailCalendars> {
+        let mut found = MailCalendars::default();
+        if self.calendar_client(CalendarProvider::Microsoft).is_none() {
+            return Ok(found);
+        }
+        let mail: Vec<(String, String)> = {
+            let settings = locked(&self.settings);
+            let microsoft = |a: &&AccountRef| a.kind() == AccountKind::Microsoft;
+            let accounts = settings.accounts.iter().filter(microsoft);
+            accounts.map(|a| (a.id.clone(), a.email.clone())).collect()
+        };
+        for (account_id, email) in mail {
+            let asked = {
+                let mut desk = self.desk()?;
+                if desk.came.contains(&account_id) {
+                    continue;
+                }
+                // Added by hand before: they are not to come again once they are removed.
+                if desk.book.microsoft(std::slice::from_ref(&email)).is_some() {
+                    desk.came_with_mail(&account_id)?;
+                    continue;
+                }
+                !desk.unasked.contains(&account_id)
+            };
+            if asked {
+                match self.use_mail_sign_in(&account_id) {
+                    Ok(_) => {
+                        found.added.push(email);
+                        continue;
+                    }
+                    Err(NimbraError::NotFound) => continue,
+                    Err(NimbraError::Calendar {
+                        problem: CalendarProblem::Offline | CalendarProblem::Later,
+                    }) => continue,
+                    Err(_) => {
+                        locked(&self.calendars).unasked.insert(account_id.clone());
+                    }
+                }
+            }
+            found.offers.push(CalendarMailLogin {
+                account_id,
+                email,
+                provider: Some(CalendarProvider::Microsoft),
+            });
+        }
+        Ok(found)
+    }
+
+    /// The calendars of a mail account are not wanted: `bring_mail_calendars` neither adds nor
+    /// offers them again. They can still be added (`calendar_mail_logins`). Disk.
+    pub fn decline_mail_calendars(&self, account_id: String) -> Result<()> {
+        self.desk()?.came_with_mail(&account_id)
+    }
+
+    /// Changes the server, the user or the password of an account (`CalendarOrigin::Account`).
+    /// An empty password keeps the one there is, where it is for the same server and user, else
+    /// `CalendarProblem::NeedsPassword`. At another address its calendars are looked for as for
+    /// `add_calendar_account`, `CalendarProblem::Elsewhere` included, and nothing changes when
+    /// they are not found. Those that are there too keep their name, colour and events; the
+    /// others come and go with `sync_calendars`. Keychain and disk, and Network when it is
+    /// another address or user.
+    pub fn change_calendar_account(
+        &self,
+        source_id: String,
+        account: CalendarAccount,
+    ) -> Result<()> {
+        let (kind, waiting, transport) = {
+            let mut desk = self.desk()?;
+            let source = desk.book.source(&source_id).ok_or(NimbraError::NotFound)?;
+            let kind = source.kind.clone();
+            (kind, desk.book.has_waiting(&source_id), desk.transport())
+        };
+        let Kind::Dav {
+            address,
+            home,
+            user: was,
+            mail,
+        } = kind
+        else {
+            return Err(NimbraError::Unsupported);
+        };
+        let (user, server) = (account.user.trim(), account.server.trim());
+        if user.is_empty() {
+            return Err(NimbraError::invalid("Enter a user name."));
+        }
+        if server.is_empty() && !user.contains('@') {
+            return Err(NimbraError::invalid("Enter the calendar server's address."));
+        }
+        let given = Some(account.password).filter(|p| !p.is_empty());
+        if server == typed_address(&address) && user == was {
+            return match given {
+                Some(password) => self.set_calendar_password(source_id, password),
+                None => Ok(()),
+            };
+        }
+        let typed = if server.is_empty() { user } else { server };
+        let to = dav::addresses(typed, &[]);
+        let to = to.first().and_then(|url| host(url.as_str()));
+        let same = to.is_some() && (to == host(&address) || to == host(&home));
+        if !same && waiting {
+            return Err(problem(CalendarProblem::ChangesWait));
+        }
+        // The password there is, is for that server and that user.
+        if given.is_none() && (!same || user != was) {
+            return Err(problem(CalendarProblem::NeedsPassword));
+        }
+        let mail = mail.filter(|_| given.is_none());
+        let password = match &given {
+            Some(password) => password.clone(),
+            None => kept(&source_id, mail.as_deref()).map_err(|f| refused(&f))?,
+        };
+        let auth = Auth::Password {
+            user: user.to_string(),
+            password,
+        };
+        let there = look(&transport, typed, &[], &auth).map_err(|f| refused(&f))?;
+        self.move_calendar_account(&source_id, there, user, given.as_deref(), mail.as_deref())
+    }
+
+    /// An account whose address is one calendar's (`CalendarSource::one_calendar`) has all of
+    /// its calendars from now on: that one stays as it is, and `sync_calendars` brings the
+    /// others. Network, Keychain and disk.
+    pub fn show_whole_calendar_account(&self, source_id: String) -> Result<()> {
+        let (kind, transport) = {
+            let mut desk = self.desk()?;
+            let source = desk.book.source(&source_id).ok_or(NimbraError::NotFound)?;
+            (source.kind.clone(), desk.transport())
+        };
+        let Kind::Dav {
+            home, user, mail, ..
+        } = kind
+        else {
+            return Err(NimbraError::Unsupported);
+        };
+        let auth = Auth::Password {
+            user: user.clone(),
+            password: kept(&source_id, mail.as_deref()).map_err(|f| refused(&f))?,
+        };
+        let none = |_| refused(&Failure::NoCalendars);
+        let one = Url::parse(&home).map_err(none)?;
+        let place = Dav::new(transport, auth, &one).whole_place(&one);
+        let place = place.map_err(|f| refused(&f))?;
+        let all = Url::parse(&place.home).map_err(none)?;
+        self.move_calendar_account(&source_id, (all, place), &user, None, mail.as_deref())
     }
 
     /// Signs in to a calendar account with this password from now on. Keychain and disk.
@@ -2132,6 +2458,134 @@ DTEND;TZID=Asia/Tokyo:20270108T060000\r\nRRULE:FREQ=MONTHLY;BYDAY=TH;BYSETPOS=1;
         assert_eq!(servers::stored_calendar_password(&id).unwrap(), None);
     }
 
+    const MAIL: &str = "ca1e000000000002";
+
+    impl Phone {
+        /// As `registered`, with Ann's mail at Microsoft here and its sign-in.
+        fn with_microsoft_mail(graph: Arc<FakeGraph>) -> (Self, Arc<Provided>) {
+            let (phone, provided) = Phone::registered(graph, fake_graph::TOKEN, 3600);
+            let mut account = imap_account(MAIL, "ann@example.com");
+            account.oauth = Some(microsoft::PROVIDER.into());
+            locked(&phone.engine.settings).accounts.push(account);
+            let config = phone.engine.microsoft.clone().unwrap();
+            let tokens = microsoft::Tokens::new(config, "mail-refresh".into(), String::new());
+            tokens.saved_as(MAIL).unwrap();
+            (phone, provided)
+        }
+
+        fn allows(&self, provided: &Provided, allows: bool) {
+            let ended = &provided.ended;
+            ended.store(!allows, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+
+    #[test]
+    fn a_microsoft_account_s_calendars_come_with_its_mail_once_and_go_with_it() {
+        let graph = Arc::new(FakeGraph::default());
+        let (phone, provided) = Phone::with_microsoft_mail(graph);
+        let asks = |request: Result<SignInRequest>| asked(&request.unwrap().url)["scope"].clone();
+        let mail = phone.begin_microsoft_sign_in(BACK.into(), None, None);
+        let both = phone.begin_microsoft_sign_in_with_calendars(BACK.into(), None, None);
+        let (mail, both) = (asks(mail), asks(both));
+        assert!(!mail.contains("Calendars"));
+        assert_eq!(
+            both,
+            format!("{mail} https://graph.microsoft.com/Calendars.ReadWrite")
+        );
+
+        let nothing = MailCalendars::default();
+        let came = phone.bring_mail_calendars().unwrap();
+        assert_eq!(came.added, ["ann@example.com"]);
+        assert_eq!(came.offers, []);
+        let form = locked(&provided.forms)[0].clone();
+        assert_eq!(form["refresh_token"], "mail-refresh");
+        phone.sync();
+        let source = phone.calendars().unwrap().sources[0].clone();
+        assert_eq!(
+            source.origin,
+            CalendarOrigin::Microsoft {
+                user: "ann@example.com".into(),
+                mail_account_id: Some(MAIL.into()),
+            }
+        );
+        // Its mail's sign-in is only read, and is no password of the calendar's own.
+        assert_eq!(servers::stored_calendar_password(&source.id).unwrap(), None);
+        let kept = microsoft::stored_refresh_token(MAIL).unwrap();
+        assert_eq!(kept.as_deref(), Some("mail-refresh"));
+        locked(&phone.engine.calendars).access.clear();
+        phone.sync();
+        let form = locked(&provided.forms)[1].clone();
+        assert_eq!(form["refresh_token"], "mail-refresh");
+        assert_eq!(phone.calendar_mail_logins().unwrap().len(), 1);
+
+        // Once: neither again, nor after they were removed, until they are asked for.
+        assert_eq!(phone.bring_mail_calendars().unwrap(), nothing);
+        phone.remove_calendar_source(source.id).unwrap();
+        assert_eq!(phone.bring_mail_calendars().unwrap(), nothing);
+        assert_eq!(phone.calendars().unwrap().sources, []);
+        phone
+            .add_mail_account_calendars(MAIL.into(), String::new())
+            .unwrap();
+        assert_eq!(phone.calendars().unwrap().sources.len(), 1);
+
+        phone.remove_account(MAIL.into()).unwrap();
+        assert_eq!(phone.calendars().unwrap().sources, []);
+        assert!(!locked(&phone.engine.calendars).came.contains(&MAIL.into()));
+    }
+
+    #[test]
+    fn a_sign_in_for_the_mail_alone_offers_the_calendars_until_they_are_not_wanted() {
+        let graph = Arc::new(FakeGraph::default());
+        let (phone, provided) = Phone::with_microsoft_mail(graph);
+        phone.allows(&provided, false);
+        let offers = || {
+            let came = phone.bring_mail_calendars().unwrap();
+            assert_eq!(came.added, Vec::<String>::new());
+            came.offers.into_iter().map(|o| o.email).collect::<Vec<_>>()
+        };
+        assert_eq!(offers(), ["ann@example.com"]);
+        // Offered again without another question to Microsoft.
+        assert_eq!(offers(), ["ann@example.com"]);
+        assert_eq!(locked(&provided.forms).len(), 1);
+        let by_hand = phone.add_mail_account_calendars(MAIL.into(), String::new());
+        assert!(matches!(
+            by_hand,
+            Err(NimbraError::Calendar {
+                problem: CalendarProblem::SignIn
+            })
+        ));
+
+        // On the page, with a sign-in of their own: nothing is offered any more.
+        phone.allows(&provided, true);
+        let id = phone.sign_in(CalendarProvider::Microsoft, None).unwrap();
+        assert_eq!(offers(), Vec::<String>::new());
+        assert!(servers::stored_calendar_password(&id).unwrap().is_some());
+        // The mail's sign-in does for them from now on, once it is asked to.
+        let same = phone.add_mail_account_calendars(MAIL.into(), String::new());
+        assert_eq!(same.unwrap(), id);
+        assert_eq!(servers::stored_calendar_password(&id).unwrap(), None);
+        phone.sync();
+
+        // Signed in again, the old access is not used any more.
+        phone.mail_signed_in(MAIL);
+        assert!(locked(&phone.engine.calendars).access.is_empty());
+
+        let (phone, provided) = {
+            drop(phone);
+            Phone::with_microsoft_mail(Arc::new(FakeGraph::default()))
+        };
+        phone.allows(&provided, false);
+        assert_eq!(phone.bring_mail_calendars().unwrap().offers.len(), 1);
+        phone.decline_mail_calendars(MAIL.into()).unwrap();
+        assert_eq!(
+            phone.bring_mail_calendars().unwrap(),
+            MailCalendars::default()
+        );
+        // They can still be added.
+        let logins = phone.calendar_mail_logins().unwrap();
+        assert!(logins.iter().any(|l| l.account_id == MAIL));
+    }
+
     #[test]
     fn a_google_account_signs_in_on_its_page_and_renews_its_access() {
         let google = Arc::new(Fake::new(Ways::default()));
@@ -2173,6 +2627,105 @@ DTEND;TZID=Asia/Tokyo:20270108T060000\r\nRRULE:FREQ=MONTHLY;BYDAY=TH;BYSETPOS=1;
         );
         assert_eq!(known("ann@example.com"), None);
         assert_eq!(known("ann@notgmail.com"), None);
+    }
+
+    // ------------------------------------------------------------------ an account changed
+
+    #[test]
+    fn an_account_of_one_calendar_can_have_them_all_and_be_changed() {
+        let phone = Phone::new();
+        let one = CalendarAccount {
+            server: format!("https://cal.example.com{WORK}"),
+            ..ann("secret")
+        };
+        let id = phone.add_calendar_account(one.clone()).unwrap();
+        phone.sync();
+        let source = || phone.calendars().unwrap().sources[0].clone();
+        let problem = |done: Result<()>| match done {
+            Err(NimbraError::Calendar { problem }) => problem,
+            other => panic!("{other:?}"),
+        };
+        assert!(source().one_calendar);
+        let had = phone.calendars().unwrap().calendars[0].id.clone();
+        phone.set_calendar_color(had.clone(), 0x12_3456).unwrap();
+        phone.show_whole_calendar_account(id.clone()).unwrap();
+        phone.sync();
+        assert!(!source().one_calendar);
+        let list = phone.calendars().unwrap();
+        assert_eq!(list.calendars.len(), 2);
+        let kept = list.calendars.iter().find(|c| c.id == had).unwrap();
+        assert_eq!(kept.color, 0x12_3456);
+
+        // Back to one calendar, with the password there is: the same server and user.
+        let keeps = |account: CalendarAccount| CalendarAccount {
+            password: String::new(),
+            ..account
+        };
+        phone
+            .change_calendar_account(id.clone(), keeps(one.clone()))
+            .unwrap();
+        phone.sync();
+        assert!(source().one_calendar);
+        assert_eq!(phone.calendars().unwrap().calendars.len(), 1);
+
+        // Only the password: nothing is looked for, and the next sync says whether it is right.
+        phone
+            .change_calendar_account(id.clone(), ann_at(&source(), "wrong"))
+            .unwrap();
+        phone.sync_calendars(None).unwrap();
+        assert_eq!(source().problem, Some(CalendarProblem::SignIn));
+        phone
+            .change_calendar_account(id.clone(), ann_at(&source(), "secret"))
+            .unwrap();
+        phone.sync();
+
+        // Another user or another server needs its own password.
+        let bob = CalendarAccount {
+            user: "bob".into(),
+            ..keeps(one.clone())
+        };
+        let done = phone.change_calendar_account(id.clone(), bob);
+        assert_eq!(problem(done), CalendarProblem::NeedsPassword);
+        let away = CalendarAccount {
+            server: "https://dav.example.org/".into(),
+            ..keeps(one.clone())
+        };
+        let done = phone.change_calendar_account(id.clone(), away.clone());
+        assert_eq!(problem(done), CalendarProblem::NeedsPassword);
+        // A wrong one leaves the account as it was.
+        let done = phone.change_calendar_account(id.clone(), ann("wrong"));
+        assert_eq!(problem(done), CalendarProblem::SignIn);
+        assert!(source().one_calendar);
+
+        // What waits for this server is not taken to another.
+        let lunch = phone.draft("Lunch", "2027-01-07T12:00", "2027-01-07T13:00");
+        phone.add_event(phone.work(), lunch).unwrap();
+        let away = CalendarAccount {
+            password: "theirs".into(),
+            ..away
+        };
+        let done = phone.change_calendar_account(id.clone(), away);
+        assert_eq!(problem(done), CalendarProblem::ChangesWait);
+        phone.sync();
+
+        // The same account twice is once.
+        phone.add_calendar_account(ann("secret")).unwrap();
+        let done = phone.change_calendar_account(id.clone(), ann("secret"));
+        assert_eq!(problem(done), CalendarProblem::AlreadyHere);
+        let link = phone.add_calendar_link("https://example.com/a.ics".into(), "A".into());
+        let done = phone.change_calendar_account(link.unwrap(), ann("secret"));
+        assert!(matches!(done, Err(NimbraError::Unsupported)));
+    }
+
+    /// Ann at the server `source` is at.
+    fn ann_at(source: &CalendarSource, password: &str) -> CalendarAccount {
+        let CalendarOrigin::Account { address, .. } = &source.origin else {
+            panic!("{source:?}");
+        };
+        CalendarAccount {
+            server: address.clone(),
+            ..ann(password)
+        }
     }
 
     // ----------------------------------------------------------------------- invitations

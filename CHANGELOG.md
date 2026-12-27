@@ -4,6 +4,19 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **A Microsoft account's calendars come with its mail on iOS and Android**, as on the desktop. `Engine::begin_microsoft_sign_in_with_calendars` asks for both on one page, and `Engine::bring_mail_calendars` then adds the calendars with that sign-in, each account's once. It also says which accounts signed in for their mail alone, to offer Microsoft's page for them until `Engine::decline_mail_calendars`. They go when the account is removed. `microsoft::Config::with_calendars` is what asks.
+- **A calendar account can be changed on iOS and Android.** `Engine::change_calendar_account` moves it to another server, user or password and keeps what is known of the calendars that are there too; `Engine::show_whole_calendar_account` shows all the calendars of an account that was added by one calendar's address (`CalendarSource::one_calendar`).
+
+### Changed
+
+- **The browser page after a sign-in is flat**, without the glow behind it, and shows the app's envelope icon.
+
+### Breaking
+
+- `CalendarOrigin::Microsoft` has `mail_account_id`, `CalendarSource` has `one_calendar`, and `CalendarProblem` has `AlreadyHere`, `ChangesWait` and `NeedsPassword`, so code that makes or matches them must take them in.
+
 ## [0.1.132001] - 2026-12-27
 
 ### Added

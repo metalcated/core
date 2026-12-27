@@ -25,7 +25,7 @@ bindgen = ["uniffi/cli"]
 nimbra-core = { path = "../nimbra-core" }
 # The calendar engine the desktop app runs, a crate of its repository without any UI, network
 # or disk. Raise `rev` to take a newer one; the tests below name the same.
-nimbra-calendar = { git = "https://github.com/metalcated/desktop", rev = "1da95d7e1c57f345c95bae0b564f6e5345bf1572" }
+nimbra-calendar = { git = "https://github.com/metalcated/desktop", rev = "35057f554821bb9777f2e1786a65dc58cab712b7" }
 # The time zones the calendar reads: the system's, and these where it gives an app none.
 jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
 anyhow = "1.0.105"
@@ -35,6 +35,6 @@ serde_json = "1.0.154"
 uniffi = "0.33"
 
 [dev-dependencies]
-nimbra-calendar = { git = "https://github.com/metalcated/desktop", rev = "1da95d7e1c57f345c95bae0b564f6e5345bf1572", features = ["testing"] }
+nimbra-calendar = { git = "https://github.com/metalcated/desktop", rev = "35057f554821bb9777f2e1786a65dc58cab712b7", features = ["testing"] }
 nimbra-core = { path = "../nimbra-core", features = ["test-support"] }
 url = "2.5.9"
