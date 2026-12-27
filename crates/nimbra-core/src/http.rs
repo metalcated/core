@@ -321,6 +321,15 @@ impl Response {
         values.filter_map(|value| value.to_str().ok())
     }
 
+    /// Every header whose value is text, in the order they came.
+    pub(crate) fn headers(&self) -> Vec<(String, String)> {
+        let all = self.0.headers().iter();
+        all.filter_map(|(name, value)| {
+            Some((name.as_str().to_string(), value.to_str().ok()?.to_string()))
+        })
+        .collect()
+    }
+
     /// The URL answered, after any redirects.
     pub(crate) fn get_url(&self) -> String {
         use ureq::ResponseExt as _;

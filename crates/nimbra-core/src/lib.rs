@@ -32,6 +32,8 @@
 //! - `codes`, `quoted`: read from a message's own text on the device, the sign-in code it
 //!   gives and where its quoted history starts. `attachment_words`: whether what was
 //!   written speaks of a file that is not attached.
+//! - `calendar_http`: what the calendar engine of the apps (`nimbra-calendar`, not in this
+//!   repository) asks its servers through.
 //! - `notes`: the user's private notes on conversations, kept encrypted on this device.
 //! - `sending`, `outbox`, `scheduled`, `snooze`, `leaving`: a message from Send until the
 //!   server has it, the offline queue and the decisions about a send, send later, snooze and
@@ -60,6 +62,7 @@ pub mod avatars;
 pub mod backup;
 pub mod bimi;
 pub mod blocking;
+pub mod calendar_http;
 pub mod codes;
 pub mod composing;
 pub mod contacts;

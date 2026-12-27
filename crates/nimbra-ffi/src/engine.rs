@@ -103,6 +103,8 @@ pub struct Engine {
     /// Answers given to senders who waited (`let_sender_in`, `block_waiting_sender`), newest
     /// last, to undo.
     pub(crate) answers: Mutex<Vec<crate::screener::SenderAnswer>>,
+    /// The calendars (`calendars`), read from disk on first use.
+    pub(crate) calendars: Mutex<crate::calendars::Desk>,
 }
 
 #[uniffi::export]
@@ -152,6 +154,7 @@ impl Engine {
             avatars: Mutex::new(None),
             system: Mutex::new(None),
             answers: Default::default(),
+            calendars: Default::default(),
         }))
     }
 
@@ -2807,6 +2810,7 @@ pub(crate) mod tests {
             avatars: Mutex::new(None),
             system: Mutex::new(None),
             answers: Default::default(),
+            calendars: Default::default(),
         }
     }
 
