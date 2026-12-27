@@ -25,11 +25,17 @@ pub enum CalendarOrigin {
     /// A calendar by link, read only.
     Link { url: String },
     /// A Microsoft 365 or Outlook.com account, signed in to on Microsoft's page.
-    Microsoft { user: String },
+    /// `mail_account_id` is the mail account whose sign-in it uses, when it has none of its
+    /// own: it goes when that account is removed.
+    Microsoft {
+        user: String,
+        mail_account_id: Option<String>,
+    },
     /// A Google account, signed in to on Google's page.
     Google { user: String },
-    /// An account on a calendar server. `mail_account_id` is the mail account whose password
-    /// it signs in with, when it has none of its own.
+    /// An account on a calendar server, with its address as a person would type it.
+    /// `mail_account_id` is the mail account whose password it signs in with, when it has none
+    /// of its own.
     Account {
         address: String,
         user: String,
@@ -67,6 +73,13 @@ pub enum CalendarProblem {
     NoCalendars,
     /// The server has no way to repeat an event like that.
     Repeat,
+    /// An account changed to another (`Engine::change_calendar_account`) is here already.
+    AlreadyHere,
+    /// It cannot go to another server while changes made here wait for the one it has: sync
+    /// first.
+    ChangesWait,
+    /// The password there is, is for another server or another user: ask for theirs.
+    NeedsPassword,
 }
 
 impl From<&Failure> for CalendarProblem {
@@ -106,6 +119,13 @@ impl std::fmt::Display for CalendarProblem {
             CalendarProblem::Repeat => {
                 f.write_str("The calendar server can't repeat an event like that.")
             }
+            CalendarProblem::AlreadyHere => f.write_str("That account is here already."),
+            CalendarProblem::ChangesWait => {
+                f.write_str("Some changes have not reached this calendar server yet.")
+            }
+            CalendarProblem::NeedsPassword => {
+                f.write_str("Enter the password for that calendar server.")
+            }
         }
     }
 }
@@ -121,6 +141,9 @@ pub struct CalendarSource {
     pub sends_invitations: bool,
     /// Its events have one reminder at most, and none after they began.
     pub one_reminder: bool,
+    /// Its address is that of one calendar, the only one it shows
+    /// (`Engine::show_whole_calendar_account`).
+    pub one_calendar: bool,
     /// What went wrong with its last sync.
     pub problem: Option<CalendarProblem>,
 }
@@ -163,17 +186,40 @@ pub struct CalendarMailLogin {
     pub account_id: String,
     pub email: String,
     /// Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
-    /// `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+    /// `None`, the mail account's password may do (`Engine::add_mail_account_calendars`). For
+    /// Microsoft try that too, before its page: the mail's sign-in may be for both.
     pub provider: Option<CalendarProvider>,
 }
 
-pub(crate) fn source(book: &book::Source, problem: Option<&Failure>) -> CalendarSource {
+/// What came of looking for the calendars of the Microsoft accounts of the mail
+/// (`Engine::bring_mail_calendars`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
+pub struct MailCalendars {
+    /// The addresses whose calendars were added, to say so.
+    pub added: Vec<String>,
+    /// Those whose sign-in was not given for their calendars: offer Microsoft's page
+    /// (`Engine::begin_calendar_sign_in`), until it was used or
+    /// `Engine::decline_mail_calendars`.
+    pub offers: Vec<CalendarMailLogin>,
+}
+
+/// An account's address as a person would type it: without the place every server is asked at.
+pub(crate) fn typed_address(address: &str) -> &str {
+    address
+        .strip_suffix("/.well-known/caldav")
+        .unwrap_or(address)
+}
+
+pub(crate) fn source(all: &Book, book: &book::Source, problem: Option<&Failure>) -> CalendarSource {
     CalendarSource {
         id: book.id.clone(),
         origin: match &book.kind {
             Kind::Here => CalendarOrigin::Device,
             Kind::Link { url } => CalendarOrigin::Link { url: url.clone() },
-            Kind::Microsoft { user } => CalendarOrigin::Microsoft { user: user.clone() },
+            Kind::Microsoft { user, mail } => CalendarOrigin::Microsoft {
+                user: user.clone(),
+                mail_account_id: mail.clone(),
+            },
             Kind::Google { user, .. } => CalendarOrigin::Google { user: user.clone() },
             Kind::Dav {
                 address,
@@ -181,7 +227,7 @@ pub(crate) fn source(book: &book::Source, problem: Option<&Failure>) -> Calendar
                 mail,
                 ..
             } => CalendarOrigin::Account {
-                address: address.clone(),
+                address: typed_address(address).to_string(),
                 user: user.clone(),
                 mail_account_id: mail.clone(),
             },
@@ -189,6 +235,7 @@ pub(crate) fn source(book: &book::Source, problem: Option<&Failure>) -> Calendar
         name: book.name.clone(),
         sends_invitations: book.invites,
         one_reminder: book.kind.one_alarm(),
+        one_calendar: all.is_one_calendar(&book.id),
         problem: problem.map(CalendarProblem::from),
     }
 }

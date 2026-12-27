@@ -1301,8 +1301,10 @@ public protocol EngineProtocol: AnyObject, Sendable {
     
     /**
      * As `add_calendar_account`, with the sign-in of a mail account
-     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
-     * Network, Keychain and disk.
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty. A
+     * Microsoft account whose sign-in was given for its mail alone answers
+     * `CalendarProblem::SignIn`: its page is next (`begin_calendar_sign_in`). Network,
+     * Keychain and disk.
      */
     func addMailAccountCalendars(accountId: String, server: String) throws  -> String
     
@@ -1329,6 +1331,15 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * browser talks to the provider.
      */
     func beginCalendarSignIn(provider: CalendarProvider, redirectUri: String, sourceId: String?, hint: String?) throws  -> SignInRequest
+    
+    /**
+     * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
+     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
+     * nothing to look for it asks no server. Those it could not reach are looked for the next
+     * time. Network, Keychain and disk.
+     */
+    func bringMailCalendars() throws  -> MailCalendars
     
     /**
      * The calendar a new event goes in: `chosen` (the last one used), while it takes events,
@@ -1364,11 +1375,28 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func calendars() throws  -> CalendarList
     
     /**
+     * Changes the server, the user or the password of an account (`CalendarOrigin::Account`).
+     * An empty password keeps the one there is, where it is for the same server and user, else
+     * `CalendarProblem::NeedsPassword`. At another address its calendars are looked for as for
+     * `add_calendar_account`, `CalendarProblem::Elsewhere` included, and nothing changes when
+     * they are not found. Those that are there too keep their name, colour and events; the
+     * others come and go with `sync_calendars`. Keychain and disk, and Network when it is
+     * another address or user.
+     */
+    func changeCalendarAccount(sourceId: String, account: CalendarAccount) throws 
+    
+    /**
      * Changes an event as its editor left it. For one of a series ask the user for `scope`:
      * this one alone (not when its rule was changed, which is the series'), this one and
      * those after it, or all. `All` for an event that does not repeat. Disk.
      */
     func changeEvent(key: EventKey, occurrence: String?, scope: EventScope, draft: EventDraft) throws 
+    
+    /**
+     * The calendars of a mail account are not wanted: `bring_mail_calendars` neither adds nor
+     * offers them again. They can still be added (`calendar_mail_logins`). Disk.
+     */
+    func declineMailCalendars(accountId: String) throws 
     
     /**
      * Deletes a calendar kept on this device only, with its events. Disk.
@@ -1482,6 +1510,13 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * Whether a calendar's events show. Disk.
      */
     func showCalendar(calendarId: String, shown: Bool) throws 
+    
+    /**
+     * An account whose address is one calendar's (`CalendarSource::one_calendar`) has all of
+     * its calendars from now on: that one stays as it is, and `sync_calendars` brings the
+     * others. Network, Keychain and disk.
+     */
+    func showWholeCalendarAccount(sourceId: String) throws 
     
     /**
      * Sends the changes made here and brings what is new, for one source or all of them, one
@@ -1764,6 +1799,15 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * again. `hint` is an address to fill in. Memory only: the browser talks to Microsoft.
      */
     func beginMicrosoftSignIn(redirectUri: String, accountId: String?, hint: String?) throws  -> SignInRequest
+    
+    /**
+     * `begin_microsoft_sign_in`, whose page asks for the account's calendars too: they come
+     * with its mail (`bring_mail_calendars`). An organization may allow only the mail, and
+     * refuse this: offer `begin_microsoft_sign_in` then. For an account signing in again, ask
+     * for them only when calendars here use its sign-in (`CalendarOrigin::Microsoft`). Memory
+     * only: the browser talks to Microsoft.
+     */
+    func beginMicrosoftSignInWithCalendars(redirectUri: String, accountId: String?, hint: String?) throws  -> SignInRequest
     
     /**
      * Blocks a sender, as the Mac does: on the account's list from now on, their threads
@@ -3692,8 +3736,10 @@ open func addFromInvitation(file: Data, uid: String, calendarId: String)throws  
     
     /**
      * As `add_calendar_account`, with the sign-in of a mail account
-     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
-     * Network, Keychain and disk.
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty. A
+     * Microsoft account whose sign-in was given for its mail alone answers
+     * `CalendarProblem::SignIn`: its page is next (`begin_calendar_sign_in`). Network,
+     * Keychain and disk.
      */
 open func addMailAccountCalendars(accountId: String, server: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -3759,6 +3805,22 @@ open func beginCalendarSignIn(provider: CalendarProvider, redirectUri: String, s
         FfiConverterString.lower(redirectUri),
         FfiConverterOptionString.lower(sourceId),
         FfiConverterOptionString.lower(hint),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
+     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
+     * nothing to look for it asks no server. Those it could not reach are looked for the next
+     * time. Network, Keychain and disk.
+     */
+open func bringMailCalendars()throws  -> MailCalendars  {
+    return try  FfiConverterTypeMailCalendars_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_bring_mail_calendars(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -3834,6 +3896,25 @@ open func calendars()throws  -> CalendarList  {
 }
     
     /**
+     * Changes the server, the user or the password of an account (`CalendarOrigin::Account`).
+     * An empty password keeps the one there is, where it is for the same server and user, else
+     * `CalendarProblem::NeedsPassword`. At another address its calendars are looked for as for
+     * `add_calendar_account`, `CalendarProblem::Elsewhere` included, and nothing changes when
+     * they are not found. Those that are there too keep their name, colour and events; the
+     * others come and go with `sync_calendars`. Keychain and disk, and Network when it is
+     * another address or user.
+     */
+open func changeCalendarAccount(sourceId: String, account: CalendarAccount)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_change_calendar_account(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(sourceId),
+        FfiConverterTypeCalendarAccount_lower(account),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Changes an event as its editor left it. For one of a series ask the user for `scope`:
      * this one alone (not when its rule was changed, which is the series'), this one and
      * those after it, or all. `All` for an event that does not repeat. Disk.
@@ -3846,6 +3927,19 @@ open func changeEvent(key: EventKey, occurrence: String?, scope: EventScope, dra
         FfiConverterOptionString.lower(occurrence),
         FfiConverterTypeEventScope_lower(scope),
         FfiConverterTypeEventDraft_lower(draft),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The calendars of a mail account are not wanted: `bring_mail_calendars` neither adds nor
+     * offers them again. They can still be added (`calendar_mail_logins`). Disk.
+     */
+open func declineMailCalendars(accountId: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_decline_mail_calendars(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),uniffiCallStatus
     )
 }
 }
@@ -4126,6 +4220,20 @@ open func showCalendar(calendarId: String, shown: Bool)throws   {try rustCallWit
             self.uniffiCloneHandle(),
         FfiConverterString.lower(calendarId),
         FfiConverterBool.lower(shown),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * An account whose address is one calendar's (`CalendarSource::one_calendar`) has all of
+     * its calendars from now on: that one stays as it is, and `sync_calendars` brings the
+     * others. Network, Keychain and disk.
+     */
+open func showWholeCalendarAccount(sourceId: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_show_whole_calendar_account(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(sourceId),uniffiCallStatus
     )
 }
 }
@@ -4671,6 +4779,25 @@ open func beginMicrosoftSignIn(redirectUri: String, accountId: String?, hint: St
     return try  FfiConverterTypeSignInRequest_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
         uniffiCallStatus in
     uniffi_nimbra_ffi_fn_method_engine_begin_microsoft_sign_in(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(redirectUri),
+        FfiConverterOptionString.lower(accountId),
+        FfiConverterOptionString.lower(hint),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * `begin_microsoft_sign_in`, whose page asks for the account's calendars too: they come
+     * with its mail (`bring_mail_calendars`). An organization may allow only the mail, and
+     * refuse this: offer `begin_microsoft_sign_in` then. For an account signing in again, ask
+     * for them only when calendars here use its sign-in (`CalendarOrigin::Microsoft`). Memory
+     * only: the browser talks to Microsoft.
+     */
+open func beginMicrosoftSignInWithCalendars(redirectUri: String, accountId: String?, hint: String?)throws  -> SignInRequest  {
+    return try  FfiConverterTypeSignInRequest_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_begin_microsoft_sign_in_with_calendars(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(redirectUri),
         FfiConverterOptionString.lower(accountId),
@@ -10182,7 +10309,8 @@ public struct CalendarMailLogin: Equatable, Hashable {
     public var email: String
     /**
      * Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
-     * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+     * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`). For
+     * Microsoft try that too, before its page: the mail's sign-in may be for both.
      */
     public var provider: CalendarProvider?
 
@@ -10191,7 +10319,8 @@ public struct CalendarMailLogin: Equatable, Hashable {
     public init(accountId: String, email: String, 
         /**
          * Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
-         * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+         * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`). For
+         * Microsoft try that too, before its page: the mail's sign-in may be for both.
          */provider: CalendarProvider?) {
         self.accountId = accountId
         self.email = email
@@ -10260,6 +10389,11 @@ public struct CalendarSource: Equatable, Hashable {
      */
     public var oneReminder: Bool
     /**
+     * Its address is that of one calendar, the only one it shows
+     * (`Engine::show_whole_calendar_account`).
+     */
+    public var oneCalendar: Bool
+    /**
      * What went wrong with its last sync.
      */
     public var problem: CalendarProblem?
@@ -10275,6 +10409,10 @@ public struct CalendarSource: Equatable, Hashable {
          * Its events have one reminder at most, and none after they began.
          */oneReminder: Bool, 
         /**
+         * Its address is that of one calendar, the only one it shows
+         * (`Engine::show_whole_calendar_account`).
+         */oneCalendar: Bool, 
+        /**
          * What went wrong with its last sync.
          */problem: CalendarProblem?) {
         self.id = id
@@ -10282,6 +10420,7 @@ public struct CalendarSource: Equatable, Hashable {
         self.name = name
         self.sendsInvitations = sendsInvitations
         self.oneReminder = oneReminder
+        self.oneCalendar = oneCalendar
         self.problem = problem
     }
 
@@ -10306,6 +10445,7 @@ public struct FfiConverterTypeCalendarSource: FfiConverterRustBuffer {
                 name: FfiConverterString.read(from: &buf), 
                 sendsInvitations: FfiConverterBool.read(from: &buf), 
                 oneReminder: FfiConverterBool.read(from: &buf), 
+                oneCalendar: FfiConverterBool.read(from: &buf), 
                 problem: FfiConverterOptionTypeCalendarProblem.read(from: &buf)
         )
     }
@@ -10316,6 +10456,7 @@ public struct FfiConverterTypeCalendarSource: FfiConverterRustBuffer {
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterBool.write(value.sendsInvitations, into: &buf)
         FfiConverterBool.write(value.oneReminder, into: &buf)
+        FfiConverterBool.write(value.oneCalendar, into: &buf)
         FfiConverterOptionTypeCalendarProblem.write(value.problem, into: &buf)
     }
 }
@@ -12967,6 +13108,80 @@ public func FfiConverterTypeLinkedMessage_lift(_ buf: RustBuffer) throws -> Link
 #endif
 @Sendable public func FfiConverterTypeLinkedMessage_lower(_ value: LinkedMessage) -> RustBuffer {
     return FfiConverterTypeLinkedMessage.lower(value)
+}
+
+
+/**
+ * What came of looking for the calendars of the Microsoft accounts of the mail
+ * (`Engine::bring_mail_calendars`).
+ */
+public struct MailCalendars: Equatable, Hashable {
+    /**
+     * The addresses whose calendars were added, to say so.
+     */
+    public var added: [String]
+    /**
+     * Those whose sign-in was not given for their calendars: offer Microsoft's page
+     * (`Engine::begin_calendar_sign_in`), until it was used or
+     * `Engine::decline_mail_calendars`.
+     */
+    public var offers: [CalendarMailLogin]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The addresses whose calendars were added, to say so.
+         */added: [String], 
+        /**
+         * Those whose sign-in was not given for their calendars: offer Microsoft's page
+         * (`Engine::begin_calendar_sign_in`), until it was used or
+         * `Engine::decline_mail_calendars`.
+         */offers: [CalendarMailLogin]) {
+        self.added = added
+        self.offers = offers
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MailCalendars: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMailCalendars: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MailCalendars {
+        return
+            try MailCalendars(
+                added: FfiConverterSequenceString.read(from: &buf), 
+                offers: FfiConverterSequenceTypeCalendarMailLogin.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MailCalendars, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.added, into: &buf)
+        FfiConverterSequenceTypeCalendarMailLogin.write(value.offers, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMailCalendars_lift(_ buf: RustBuffer) throws -> MailCalendars {
+    return try FfiConverterTypeMailCalendars.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMailCalendars_lower(_ value: MailCalendars) -> RustBuffer {
+    return FfiConverterTypeMailCalendars.lower(value)
 }
 
 
@@ -18738,8 +18953,10 @@ public enum CalendarOrigin: Equatable, Hashable {
     )
     /**
      * A Microsoft 365 or Outlook.com account, signed in to on Microsoft's page.
+     * `mail_account_id` is the mail account whose sign-in it uses, when it has none of its
+     * own: it goes when that account is removed.
      */
-    case microsoft(user: String
+    case microsoft(user: String, mailAccountId: String?
     )
     /**
      * A Google account, signed in to on Google's page.
@@ -18747,8 +18964,9 @@ public enum CalendarOrigin: Equatable, Hashable {
     case google(user: String
     )
     /**
-     * An account on a calendar server. `mail_account_id` is the mail account whose password
-     * it signs in with, when it has none of its own.
+     * An account on a calendar server, with its address as a person would type it.
+     * `mail_account_id` is the mail account whose password it signs in with, when it has none
+     * of its own.
      */
     case account(address: String, user: String, mailAccountId: String?
     )
@@ -18778,7 +18996,7 @@ public struct FfiConverterTypeCalendarOrigin: FfiConverterRustBuffer {
         case 2: return .link(url: try FfiConverterString.read(from: &buf)
         )
         
-        case 3: return .microsoft(user: try FfiConverterString.read(from: &buf)
+        case 3: return .microsoft(user: try FfiConverterString.read(from: &buf), mailAccountId: try FfiConverterOptionString.read(from: &buf)
         )
         
         case 4: return .google(user: try FfiConverterString.read(from: &buf)
@@ -18804,9 +19022,10 @@ public struct FfiConverterTypeCalendarOrigin: FfiConverterRustBuffer {
             FfiConverterString.write(url, into: &buf)
             
         
-        case let .microsoft(user):
+        case let .microsoft(user,mailAccountId):
             writeInt(&buf, Int32(3))
             FfiConverterString.write(user, into: &buf)
+            FfiConverterOptionString.write(mailAccountId, into: &buf)
             
         
         case let .google(user):
@@ -18886,6 +19105,19 @@ public enum CalendarProblem: Equatable, Hashable {
      * The server has no way to repeat an event like that.
      */
     case `repeat`
+    /**
+     * An account changed to another (`Engine::change_calendar_account`) is here already.
+     */
+    case alreadyHere
+    /**
+     * It cannot go to another server while changes made here wait for the one it has: sync
+     * first.
+     */
+    case changesWait
+    /**
+     * The password there is, is for another server or another user: ask for theirs.
+     */
+    case needsPassword
 
 
 
@@ -18926,6 +19158,12 @@ public struct FfiConverterTypeCalendarProblem: FfiConverterRustBuffer {
         case 8: return .noCalendars
         
         case 9: return .`repeat`
+        
+        case 10: return .alreadyHere
+        
+        case 11: return .changesWait
+        
+        case 12: return .needsPassword
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -18971,6 +19209,18 @@ public struct FfiConverterTypeCalendarProblem: FfiConverterRustBuffer {
         
         case .`repeat`:
             writeInt(&buf, Int32(9))
+        
+        
+        case .alreadyHere:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .changesWait:
+            writeInt(&buf, Int32(11))
+        
+        
+        case .needsPassword:
+            writeInt(&buf, Int32(12))
         
         }
     }
@@ -28320,7 +28570,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_add_from_invitation() != 8836) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_add_mail_account_calendars() != 39228) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_mail_account_calendars() != 1405) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_answer_event() != 3745) {
@@ -28330,6 +28580,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() != 18904) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() != 37611) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() != 31067) {
@@ -28347,7 +28600,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_calendars() != 48092) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_change_calendar_account() != 61010) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_change_event() != 17673) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_decline_mail_calendars() != 14622) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_delete_device_calendar() != 31364) {
@@ -28408,6 +28667,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_show_calendar() != 45838) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_show_whole_calendar_account() != 57000) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_sync_calendars() != 55528) {
@@ -28498,6 +28760,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_begin_microsoft_sign_in() != 55953) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_begin_microsoft_sign_in_with_calendars() != 27058) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_block_sender() != 55650) {

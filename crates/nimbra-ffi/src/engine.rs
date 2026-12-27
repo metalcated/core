@@ -487,25 +487,22 @@ impl Engine {
         account_id: Option<String>,
         hint: Option<String>,
     ) -> Result<SignInRequest> {
-        let config = self.microsoft()?;
-        let hint = match &account_id {
-            Some(id) => Some(
-                self.account(id)?
-                    .filter(|a| kind_of(a) == AccountKind::Microsoft)
-                    .map(|a| a.email)
-                    .ok_or_else(|| NimbraError::invalid("That is not a Microsoft account here."))?,
-            ),
-            None => hint,
-        };
-        let (authorization, url) =
-            microsoft::Authorization::start(config, &redirect_uri, hint.as_deref())?;
-        self.pend(
-            url,
-            Pending::Microsoft {
-                existing: account_id,
-                authorization,
-            },
-        )
+        self.ask_microsoft(self.microsoft()?, redirect_uri, account_id, hint)
+    }
+
+    /// `begin_microsoft_sign_in`, whose page asks for the account's calendars too: they come
+    /// with its mail (`bring_mail_calendars`). An organization may allow only the mail, and
+    /// refuse this: offer `begin_microsoft_sign_in` then. For an account signing in again, ask
+    /// for them only when calendars here use its sign-in (`CalendarOrigin::Microsoft`). Memory
+    /// only: the browser talks to Microsoft.
+    pub fn begin_microsoft_sign_in_with_calendars(
+        &self,
+        redirect_uri: String,
+        account_id: Option<String>,
+        hint: Option<String>,
+    ) -> Result<SignInRequest> {
+        let config = self.microsoft()?.clone().with_calendars();
+        self.ask_microsoft(&config, redirect_uri, account_id, hint)
     }
 
     /// Finishes a Microsoft sign-in, checks that the mailbox lets Nimbra in over IMAP, and
@@ -550,6 +547,7 @@ impl Engine {
         tokens.saved_as(&id)?;
         if self.account(&id)?.is_some() {
             locked(&self.open).remove(&id);
+            self.mail_signed_in(&id);
             return self
                 .accounts()
                 .into_iter()
@@ -865,6 +863,7 @@ impl Engine {
             job.forget();
         }
         accounts::sign_out(&account_id);
+        self.mail_gone(&account_id);
         notes::forget_account(self, &account_id);
         self.change_settings(|settings| {
             accounts::remove(settings, &account_id);
@@ -2485,6 +2484,34 @@ impl Engine {
         self.google
             .as_ref()
             .ok_or_else(|| NimbraError::invalid("Google sign-in is not set up in this app."))
+    }
+
+    /// The page of a Microsoft sign-in, which asks for what `config` says.
+    fn ask_microsoft(
+        &self,
+        config: &microsoft::Config,
+        redirect_uri: String,
+        account_id: Option<String>,
+        hint: Option<String>,
+    ) -> Result<SignInRequest> {
+        let hint = match &account_id {
+            Some(id) => Some(
+                self.account(id)?
+                    .filter(|a| kind_of(a) == AccountKind::Microsoft)
+                    .map(|a| a.email)
+                    .ok_or_else(|| NimbraError::invalid("That is not a Microsoft account here."))?,
+            ),
+            None => hint,
+        };
+        let (authorization, url) =
+            microsoft::Authorization::start(config, &redirect_uri, hint.as_deref())?;
+        self.pend(
+            url,
+            Pending::Microsoft {
+                existing: account_id,
+                authorization,
+            },
+        )
     }
 
     pub(crate) fn microsoft(&self) -> Result<&microsoft::Config> {
