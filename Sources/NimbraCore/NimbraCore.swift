@@ -10916,6 +10916,89 @@ public func FfiConverterTypeDeletedTemplate_lift(_ buf: RustBuffer) throws -> De
 }
 
 
+/**
+ * A public resolver encrypted DNS can ask (`Preferences::dns_server`).
+ */
+public struct DnsServer: Equatable, Hashable {
+    public var id: String
+    /**
+     * Its own name, the same in every language.
+     */
+    public var name: String
+    /**
+     * The IP address people know it by, to show beside the name.
+     */
+    public var knownAs: String
+    /**
+     * Where it is asked, for `check_dns_server`.
+     */
+    public var address: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * Its own name, the same in every language.
+         */name: String, 
+        /**
+         * The IP address people know it by, to show beside the name.
+         */knownAs: String, 
+        /**
+         * Where it is asked, for `check_dns_server`.
+         */address: String) {
+        self.id = id
+        self.name = name
+        self.knownAs = knownAs
+        self.address = address
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DnsServer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDnsServer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DnsServer {
+        return
+            try DnsServer(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                knownAs: FfiConverterString.read(from: &buf), 
+                address: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DnsServer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.knownAs, into: &buf)
+        FfiConverterString.write(value.address, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDnsServer_lift(_ buf: RustBuffer) throws -> DnsServer {
+    return try FfiConverterTypeDnsServer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDnsServer_lower(_ value: DnsServer) -> RustBuffer {
+    return FfiConverterTypeDnsServer.lower(value)
+}
+
+
 public struct DraftMessage: Equatable, Hashable {
     /**
      * Stays the same across saves: open it again with `draft(draft_id:)`.
@@ -15145,9 +15228,19 @@ public struct Preferences: Equatable, Hashable {
      */
     public var textSize: TextSize
     /**
-     * Picture lookups ask 1.1.1.1 over HTTPS.
+     * Picture lookups ask a resolver over an encrypted connection (`dns_server`).
      */
     public var secureDns: Bool
+    /**
+     * Which one: a `DnsServer`'s id (`dns_servers`), or "custom" for the one at
+     * `dns_custom`. Set to neither, it stays as it was.
+     */
+    public var dnsServer: String
+    /**
+     * The address of the user's own server, as `dns_server_address` gives it; kept while
+     * another is picked, "" for none.
+     */
+    public var dnsCustom: String
     /**
      * The app icon's count also counts unread mail in the user's own folders and labels,
      * not only the inboxes' (`badge_count`, kept up with `count_unread_elsewhere`).
@@ -15240,8 +15333,16 @@ public struct Preferences: Equatable, Hashable {
          * The size of mail text in the reader.
          */textSize: TextSize, 
         /**
-         * Picture lookups ask 1.1.1.1 over HTTPS.
+         * Picture lookups ask a resolver over an encrypted connection (`dns_server`).
          */secureDns: Bool, 
+        /**
+         * Which one: a `DnsServer`'s id (`dns_servers`), or "custom" for the one at
+         * `dns_custom`. Set to neither, it stays as it was.
+         */dnsServer: String = "cloudflare", 
+        /**
+         * The address of the user's own server, as `dns_server_address` gives it; kept while
+         * another is picked, "" for none.
+         */dnsCustom: String = "", 
         /**
          * The app icon's count also counts unread mail in the user's own folders and labels,
          * not only the inboxes' (`badge_count`, kept up with `count_unread_elsewhere`).
@@ -15292,6 +15393,8 @@ public struct Preferences: Equatable, Hashable {
         self.subjectOwnLine = subjectOwnLine
         self.textSize = textSize
         self.secureDns = secureDns
+        self.dnsServer = dnsServer
+        self.dnsCustom = dnsCustom
         self.badgeAllFolders = badgeAllFolders
         self.notifyAllFolders = notifyAllFolders
         self.readerImages = readerImages
@@ -15335,6 +15438,8 @@ public struct FfiConverterTypePreferences: FfiConverterRustBuffer {
                 subjectOwnLine: FfiConverterBool.read(from: &buf), 
                 textSize: FfiConverterTypeTextSize.read(from: &buf), 
                 secureDns: FfiConverterBool.read(from: &buf), 
+                dnsServer: FfiConverterString.read(from: &buf), 
+                dnsCustom: FfiConverterString.read(from: &buf), 
                 badgeAllFolders: FfiConverterBool.read(from: &buf), 
                 notifyAllFolders: FfiConverterBool.read(from: &buf), 
                 readerImages: FfiConverterBool.read(from: &buf), 
@@ -15364,6 +15469,8 @@ public struct FfiConverterTypePreferences: FfiConverterRustBuffer {
         FfiConverterBool.write(value.subjectOwnLine, into: &buf)
         FfiConverterTypeTextSize.write(value.textSize, into: &buf)
         FfiConverterBool.write(value.secureDns, into: &buf)
+        FfiConverterString.write(value.dnsServer, into: &buf)
+        FfiConverterString.write(value.dnsCustom, into: &buf)
         FfiConverterBool.write(value.badgeAllFolders, into: &buf)
         FfiConverterBool.write(value.notifyAllFolders, into: &buf)
         FfiConverterBool.write(value.readerImages, into: &buf)
@@ -19590,6 +19697,104 @@ public func FfiConverterTypeDiscovery_lift(_ buf: RustBuffer) throws -> Discover
 
 
 
+/**
+ * Why an address typed for the user's own server cannot be used.
+ */
+public 
+enum DnsAddressError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
+
+    
+    
+    case Empty
+    /**
+     * It asks for a connection anyone on the way could read (`http://`).
+     */
+    case NotEncrypted
+    /**
+     * Encrypted, in a way the engine does not have (`quic://`, `sdns://`).
+     */
+    case NotSupported
+    case Invalid
+
+    
+
+    
+
+    
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+    
+}
+
+#if compiler(>=6)
+extension DnsAddressError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDnsAddressError: FfiConverterRustBuffer {
+    typealias SwiftType = DnsAddressError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DnsAddressError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+        
+
+        
+        case 1: return .Empty
+        case 2: return .NotEncrypted
+        case 3: return .NotSupported
+        case 4: return .Invalid
+
+         default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: DnsAddressError, into buf: inout [UInt8]) {
+        switch value {
+
+        
+
+        
+        
+        case .Empty:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .NotEncrypted:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .NotSupported:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .Invalid:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDnsAddressError_lift(_ buf: RustBuffer) throws -> DnsAddressError {
+    return try FfiConverterTypeDnsAddressError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDnsAddressError_lower(_ value: DnsAddressError) -> RustBuffer {
+    return FfiConverterTypeDnsAddressError.lower(value)
+}
+
+
 public 
 enum DnsError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
 
@@ -19666,6 +19871,99 @@ public func FfiConverterTypeDnsError_lift(_ buf: RustBuffer) throws -> DnsError 
 @Sendable public func FfiConverterTypeDnsError_lower(_ value: DnsError) -> RustBuffer {
     return FfiConverterTypeDnsError.lower(value)
 }
+
+
+/**
+ * What came of asking a server something (`check_dns_server`).
+ */
+
+public enum DnsServerCheck: Equatable, Hashable {
+    
+    case answers
+    /**
+     * No connection could be made.
+     */
+    case unreachable
+    /**
+     * Its certificate is not one for its name that this device trusts.
+     */
+    case badCertificate
+    /**
+     * Something is there, and gave no DNS answer: another path, or a server that takes
+     * HTTP/2 alone, whose `tls://` address works.
+     */
+    case notDns
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension DnsServerCheck: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDnsServerCheck: FfiConverterRustBuffer {
+    typealias SwiftType = DnsServerCheck
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DnsServerCheck {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .answers
+        
+        case 2: return .unreachable
+        
+        case 3: return .badCertificate
+        
+        case 4: return .notDns
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: DnsServerCheck, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .answers:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .unreachable:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .badCertificate:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .notDns:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDnsServerCheck_lift(_ buf: RustBuffer) throws -> DnsServerCheck {
+    return try FfiConverterTypeDnsServerCheck.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDnsServerCheck_lower(_ value: DnsServerCheck) -> RustBuffer {
+    return FfiConverterTypeDnsServerCheck.lower(value)
+}
+
 
 
 /**
@@ -26451,6 +26749,31 @@ fileprivate struct FfiConverterSequenceTypeCopyOutcome: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeDnsServer: FfiConverterRustBuffer {
+    typealias SwiftType = [DnsServer]
+
+    public static func write(_ value: [DnsServer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDnsServer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DnsServer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DnsServer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDnsServer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeEventCalendar: FfiConverterRustBuffer {
     typealias SwiftType = [EventCalendar]
 
@@ -27937,6 +28260,43 @@ public func textToHtml(text: String) -> String  {
 })
 }
 /**
+ * Asks the server at `address` for a name every resolver knows, to say beside it whether
+ * it can be used here. While the one picked does not answer, sender pictures are not
+ * found; nothing is ever looked up in the clear instead. Network, up to fifteen seconds.
+ */
+public func checkDnsServer(address: String)throws  -> DnsServerCheck  {
+    return try  FfiConverterTypeDnsServerCheck_lift(try rustCallWithError(FfiConverterTypeDnsAddressError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_check_dns_server(
+        FfiConverterString.lower(address),uniffiCallStatus
+    )
+})
+}
+/**
+ * The address the user typed for a server of their own, as `Preferences::dns_custom` keeps
+ * it: `https://…` for DNS over HTTPS, `tls://…` for DNS over TLS. Without either, one with
+ * a path is taken for HTTPS and a name alone for TLS. Memory only.
+ */
+public func dnsServerAddress(typed: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDnsAddressError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_dns_server_address(
+        FfiConverterString.lower(typed),uniffiCallStatus
+    )
+})
+}
+/**
+ * The resolvers to list in Settings, in this order, before the user's own. The first is
+ * asked unless another was picked. Memory only.
+ */
+public func dnsServers() -> [DnsServer]  {
+    return try!  FfiConverterSequenceTypeDnsServer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_dns_servers(uniffiCallStatus
+    )
+})
+}
+/**
  * From now on, the engine's MX and TXT lookups go to `resolver`. Once per process, before
  * the first `discover_servers` or `brand_logo`; the Mac's resolver is used when this is
  * never called.
@@ -28406,6 +28766,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_func_text_to_html() != 625) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_func_check_dns_server() != 35995) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_func_dns_server_address() != 56380) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_func_dns_servers() != 5450) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_func_use_dns_resolver() != 43950) {

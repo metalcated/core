@@ -374,6 +374,24 @@ impl Error {
             Error::Transport(error) => never_left(error),
         }
     }
+
+    /// Whether a connection was made and no TLS session on it.
+    pub(crate) fn is_handshake(&self) -> bool {
+        self.handshake().is_some()
+    }
+
+    /// Whether that was over the server's certificate.
+    pub(crate) fn is_certificate(&self) -> bool {
+        self.handshake()
+            .is_some_and(|Handshake(error)| crate::tls::is_certificate(error))
+    }
+
+    fn handshake(&self) -> Option<&Handshake> {
+        match self {
+            Error::Transport(ureq::Error::Other(other)) => other.downcast_ref(),
+            _ => None,
+        }
+    }
 }
 
 /// `Error::never_left` for what ureq says.

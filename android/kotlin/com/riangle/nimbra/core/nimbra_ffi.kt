@@ -847,6 +847,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_text_to_html(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_check_dns_server(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_dns_server_address(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_dns_servers(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_func_use_dns_resolver(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_fetch_remote_image(
@@ -2206,6 +2212,12 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_text_to_html(`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_check_dns_server(`address`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_dns_server_address(`typed`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_dns_servers(uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_use_dns_resolver(`resolver`: Long,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_func_fetch_remote_image(`url`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2457,6 +2469,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_func_text_to_html() and 0xFFFF) != 625) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_check_dns_server() and 0xFFFF) != 35995) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_dns_server_address() and 0xFFFF) != 56380) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_dns_servers() and 0xFFFF) != 5450) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_func_use_dns_resolver() and 0xFFFF) != 43950) {
@@ -16035,6 +16056,66 @@ public object FfiConverterTypeDeletedTemplate: FfiConverterRustBuffer<DeletedTem
 
 
 
+/**
+ * A public resolver encrypted DNS can ask (`Preferences::dns_server`).
+ */
+data class DnsServer (
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its own name, the same in every language.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * The IP address people know it by, to show beside the name.
+     */
+    var `knownAs`: kotlin.String
+    , 
+    /**
+     * Where it is asked, for `check_dns_server`.
+     */
+    var `address`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDnsServer: FfiConverterRustBuffer<DnsServer> {
+    override fun read(buf: ByteBuffer): DnsServer {
+        return DnsServer(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DnsServer) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`knownAs`) +
+            FfiConverterString.allocationSize(value.`address`)
+    )
+
+    override fun write(value: DnsServer, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`knownAs`, buf)
+            FfiConverterString.write(value.`address`, buf)
+    }
+}
+
+
+
 data class DraftMessage (
     /**
      * Stays the same across saves: open it again with `draft(draft_id:)`.
@@ -19258,9 +19339,21 @@ data class Preferences (
     var `textSize`: TextSize
     , 
     /**
-     * Picture lookups ask 1.1.1.1 over HTTPS.
+     * Picture lookups ask a resolver over an encrypted connection (`dns_server`).
      */
     var `secureDns`: kotlin.Boolean
+    , 
+    /**
+     * Which one: a `DnsServer`'s id (`dns_servers`), or "custom" for the one at
+     * `dns_custom`. Set to neither, it stays as it was.
+     */
+    var `dnsServer`: kotlin.String = "cloudflare" 
+    , 
+    /**
+     * The address of the user's own server, as `dns_server_address` gives it; kept while
+     * another is picked, "" for none.
+     */
+    var `dnsCustom`: kotlin.String = "" 
     , 
     /**
      * The app icon's count also counts unread mail in the user's own folders and labels,
@@ -19343,6 +19436,8 @@ public object FfiConverterTypePreferences: FfiConverterRustBuffer<Preferences> {
             FfiConverterBoolean.read(buf),
             FfiConverterTypeTextSize.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
@@ -19372,6 +19467,8 @@ public object FfiConverterTypePreferences: FfiConverterRustBuffer<Preferences> {
             FfiConverterBoolean.allocationSize(value.`subjectOwnLine`) +
             FfiConverterTypeTextSize.allocationSize(value.`textSize`) +
             FfiConverterBoolean.allocationSize(value.`secureDns`) +
+            FfiConverterString.allocationSize(value.`dnsServer`) +
+            FfiConverterString.allocationSize(value.`dnsCustom`) +
             FfiConverterBoolean.allocationSize(value.`badgeAllFolders`) +
             FfiConverterBoolean.allocationSize(value.`notifyAllFolders`) +
             FfiConverterBoolean.allocationSize(value.`readerImages`) +
@@ -19400,6 +19497,8 @@ public object FfiConverterTypePreferences: FfiConverterRustBuffer<Preferences> {
             FfiConverterBoolean.write(value.`subjectOwnLine`, buf)
             FfiConverterTypeTextSize.write(value.`textSize`, buf)
             FfiConverterBoolean.write(value.`secureDns`, buf)
+            FfiConverterString.write(value.`dnsServer`, buf)
+            FfiConverterString.write(value.`dnsCustom`, buf)
             FfiConverterBoolean.write(value.`badgeAllFolders`, buf)
             FfiConverterBoolean.write(value.`notifyAllFolders`, buf)
             FfiConverterBoolean.write(value.`readerImages`, buf)
@@ -22810,6 +22909,116 @@ public object FfiConverterTypeDiscovery : FfiConverterRustBuffer<Discovery>{
 
 
 
+/**
+ * Why an address typed for the user's own server cannot be used.
+ */
+sealed class DnsAddressException: kotlin.Exception() {
+    
+    class Empty(
+        ) : DnsAddressException() {
+        override val message
+            get() = ""
+    }
+    
+    /**
+     * It asks for a connection anyone on the way could read (`http://`).
+     */
+    class NotEncrypted(
+        ) : DnsAddressException() {
+        override val message
+            get() = ""
+    }
+    
+    /**
+     * Encrypted, in a way the engine does not have (`quic://`, `sdns://`).
+     */
+    class NotSupported(
+        ) : DnsAddressException() {
+        override val message
+            get() = ""
+    }
+    
+    class Invalid(
+        ) : DnsAddressException() {
+        override val message
+            get() = ""
+    }
+    
+
+    
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<DnsAddressException> {
+        override fun lift(error_buf: RustBuffer.ByValue): DnsAddressException = FfiConverterTypeDnsAddressError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDnsAddressError : FfiConverterRustBuffer<DnsAddressException> {
+    override fun read(buf: ByteBuffer): DnsAddressException {
+        
+
+        return when(buf.getInt()) {
+            1 -> DnsAddressException.Empty()
+            2 -> DnsAddressException.NotEncrypted()
+            3 -> DnsAddressException.NotSupported()
+            4 -> DnsAddressException.Invalid()
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: DnsAddressException): ULong {
+        return when(value) {
+            is DnsAddressException.Empty -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is DnsAddressException.NotEncrypted -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is DnsAddressException.NotSupported -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is DnsAddressException.Invalid -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: DnsAddressException, buf: ByteBuffer) {
+        when(value) {
+            is DnsAddressException.Empty -> {
+                buf.putInt(1)
+                Unit
+            }
+            is DnsAddressException.NotEncrypted -> {
+                buf.putInt(2)
+                Unit
+            }
+            is DnsAddressException.NotSupported -> {
+                buf.putInt(3)
+                Unit
+            }
+            is DnsAddressException.Invalid -> {
+                buf.putInt(4)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+
+
 sealed class DnsException: kotlin.Exception() {
     
     /**
@@ -22870,6 +23079,55 @@ public object FfiConverterTypeDnsError : FfiConverterRustBuffer<DnsException> {
     }
 
 }
+
+
+
+/**
+ * What came of asking a server something (`check_dns_server`).
+ */
+
+enum class DnsServerCheck {
+    
+    ANSWERS,
+    /**
+     * No connection could be made.
+     */
+    UNREACHABLE,
+    /**
+     * Its certificate is not one for its name that this device trusts.
+     */
+    BAD_CERTIFICATE,
+    /**
+     * Something is there, and gave no DNS answer: another path, or a server that takes
+     * HTTP/2 alone, whose `tls://` address works.
+     */
+    NOT_DNS;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDnsServerCheck: FfiConverterRustBuffer<DnsServerCheck> {
+    override fun read(buf: ByteBuffer) = try {
+        DnsServerCheck.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: DnsServerCheck) = 4UL
+
+    override fun write(value: DnsServerCheck, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
 
 
 
@@ -29374,6 +29632,34 @@ public object FfiConverterSequenceTypeCopyOutcome: FfiConverterRustBuffer<List<C
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeDnsServer: FfiConverterRustBuffer<List<DnsServer>> {
+    override fun read(buf: ByteBuffer): List<DnsServer> {
+        val len = buf.getInt()
+        return List<DnsServer>(len) {
+            FfiConverterTypeDnsServer.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DnsServer>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDnsServer.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DnsServer>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDnsServer.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeEventCalendar: FfiConverterRustBuffer<List<EventCalendar>> {
     override fun read(buf: ByteBuffer): List<EventCalendar> {
         val len = buf.getInt()
@@ -31070,6 +31356,54 @@ public object FfiConverterSequenceOptionalTypeThreadRow: FfiConverterRustBuffer<
     
         
         FfiConverterString.lower(`text`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Asks the server at `address` for a name every resolver knows, to say beside it whether
+         * it can be used here. While the one picked does not answer, sender pictures are not
+         * found; nothing is ever looked up in the clear instead. Network, up to fifteen seconds.
+         */
+    @Throws(DnsAddressException::class) fun `checkDnsServer`(`address`: kotlin.String): DnsServerCheck {
+            return FfiConverterTypeDnsServerCheck.lift(
+    uniffiRustCallWithError(DnsAddressException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_check_dns_server(
+    
+        
+        FfiConverterString.lower(`address`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The address the user typed for a server of their own, as `Preferences::dns_custom` keeps
+         * it: `https://…` for DNS over HTTPS, `tls://…` for DNS over TLS. Without either, one with
+         * a path is taken for HTTPS and a name alone for TLS. Memory only.
+         */
+    @Throws(DnsAddressException::class) fun `dnsServerAddress`(`typed`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(DnsAddressException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_dns_server_address(
+    
+        
+        FfiConverterString.lower(`typed`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The resolvers to list in Settings, in this order, before the user's own. The first is
+         * asked unless another was picked. Memory only.
+         */ fun `dnsServers`(): List<DnsServer> {
+            return FfiConverterSequenceTypeDnsServer.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_dns_servers(
+    
+        _status)
 }
     )
     }

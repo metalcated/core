@@ -64,7 +64,10 @@ pub use composing::{
     draft_parts, message_html, message_html_quoting, split_draft_html, text_to_html,
 };
 pub use copies::{CombinedRows, CopyOutcome, RowCopy};
-pub use dns::{DnsError, DnsResolver, MxRecord, use_dns_resolver};
+pub use dns::{
+    DnsAddressError, DnsError, DnsResolver, DnsServer, DnsServerCheck, MxRecord, check_dns_server,
+    dns_server_address, dns_servers, use_dns_resolver,
+};
 pub use engine::Engine;
 pub use error::{AppPasswordProvider, NimbraError};
 pub use links::{

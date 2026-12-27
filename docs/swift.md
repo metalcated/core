@@ -123,8 +123,13 @@ sender's site the reader's IP address; `google` shows Google the sender's domain
 bitmaps (`SenderPicture.kind`, an SVG already drawn into a PNG of the size asked) and are kept on the device for
 every account, so ask by the size drawn in pixels.
 
-How they are asked is in `Preferences`: with `secureDns` (on by default) the DNS behind pictures is asked of
-1.1.1.1 over HTTPS, so the network's resolver does not see which senders are looked up.
+How they are asked is in `Preferences`: with `secureDns` (on by default) the DNS behind pictures is asked of a
+resolver over an encrypted connection, so the network's resolver does not see which senders are looked up. Which one is
+`dnsServer`: an `id` of `dnsServers()` (list them in that order, each as its `name` and `knownAs`; Cloudflare, the first,
+unless the user picks another), or `"custom"` for the user's own at `dnsCustom`. Take what they type through
+`dnsServerAddress(typed:)`, which gives the address as it is kept or throws why it cannot be used, and only then set
+both. `checkDnsServer(address:)` goes to the network and says whether a server answers: call it after a pick and show
+what it says, because while the server does not answer no picture is found (nothing is looked up in the clear instead).
 
 To fill a list without waiting: show initials, call `cachedSenderPictures` for the visible rows (no network),
 then `senderPicture` for the misses, a few at a time (at most 4 at once) and once per address. A `nil` from

@@ -578,6 +578,20 @@ pub fn secure_trusting(
     })
 }
 
+/// `secure`, with what failed as it is: for a server that is not one of the user's mail
+/// (`private_net`), whose failures are told in other words.
+pub(crate) fn secured(
+    host: &str,
+    open: impl FnMut() -> Result<TcpStream>,
+) -> Result<TlsStream, Failure> {
+    let name = ServerName::try_from(host.to_string())
+        .context("unexpected server name")
+        .map_err(Failure::Open)?;
+    with_fallback(&host.to_ascii_lowercase(), open, |tcp, post_quantum| {
+        handshake(tcp, name.clone(), config(post_quantum))
+    })
+}
+
 /// TLS from the first byte.
 pub fn connect(host: &str, port: u16) -> Result<TlsStream> {
     secure(host, || tcp(host, port))
@@ -589,7 +603,8 @@ pub fn connect_trusting(host: &str, port: u16, trusted: Option<&str>) -> Result<
     secure_trusting(host, trusted, || tcp(host, port))
 }
 
-enum Failure {
+/// Which part of making a secure connection failed.
+pub(crate) enum Failure {
     /// The connection could not be opened (or STARTTLS agreed) for a try.
     Open(anyhow::Error),
     Handshake(io::Error),
@@ -648,7 +663,8 @@ fn rustls_error(error: &io::Error) -> Option<&rustls::Error> {
         .and_then(|inner| inner.downcast_ref::<rustls::Error>())
 }
 
-fn is_certificate(error: &io::Error) -> bool {
+/// Whether a handshake failed over the server's certificate.
+pub(crate) fn is_certificate(error: &io::Error) -> bool {
     matches!(
         rustls_error(error),
         Some(rustls::Error::InvalidCertificate(_))

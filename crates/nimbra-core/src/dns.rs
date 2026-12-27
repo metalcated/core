@@ -1,5 +1,6 @@
 //! A small DNS client that asks the system's resolvers for a domain's MX records (its mail
-//! servers), so a custom domain can be matched to the provider that hosts its mail.
+//! servers), so a custom domain can be matched to the provider that hosts its mail. Its
+//! packets also go to the encrypted resolvers picture lookups ask (`private_net`).
 //!
 //! Security notes:
 //! - Only the domain is sent, and only to the resolvers the system itself uses (from
@@ -43,9 +44,11 @@ const MAX_LABEL: usize = 63;
 /// Resolvers tried, as the system's own resolver does (`MAXNS`).
 const MAX_RESOLVERS: usize = 3;
 
+pub(crate) const TYPE_A: u16 = 1;
 const TYPE_CNAME: u16 = 5;
 const TYPE_MX: u16 = 15;
-const TYPE_TXT: u16 = 16;
+pub(crate) const TYPE_TXT: u16 = 16;
+pub(crate) const TYPE_AAAA: u16 = 28;
 const TYPE_SRV: u16 = 33;
 const CLASS_IN: u16 = 1;
 const RCODE_NXDOMAIN: u16 = 3;
@@ -146,15 +149,14 @@ fn mx_hosts(answers: Vec<Answer>) -> Vec<String> {
 
 /// The TXT records of `domain` (names may have `_` labels, as `_dmarc.example.com`), each
 /// one's strings joined, asked the way picture requests go (`private_net::route`). Empty
-/// when it has none. Blocks for up to six seconds (fifteen through 1.1.1.1).
+/// when it has none. Blocks for up to six seconds (fifteen at an encrypted resolver).
 pub fn txt(domain: &str) -> Result<Vec<String>> {
     #[cfg(test)]
     if let Some(answer) = answers::txt(domain) {
         return answer;
     }
-    let route = crate::private_net::route();
-    if route.secure_dns {
-        return crate::private_net::doh_txt(domain.trim_end_matches('.'));
+    if let Some(server) = crate::private_net::route().dns {
+        return crate::private_net::txt(&server, domain.trim_end_matches('.'));
     }
     if let Some(resolver) = resolver() {
         return resolver.txt(domain.trim_end_matches('.'));
@@ -254,7 +256,9 @@ pub(crate) mod answers {
 
 /// What a reply answers.
 #[derive(Debug, PartialEq)]
-enum Answer {
+pub(crate) enum Answer {
+    /// An A or AAAA record.
+    Address(IpAddr),
     Mx(u16, String),
     Txt(String),
     /// Priority, weight, port and target.
@@ -352,7 +356,7 @@ fn askable(domain: &str) -> bool {
 
 /// The query packet: header with recursion desired, then one question for `domain`'s
 /// records of `kind`.
-fn query(id: u16, domain: &str, kind: u16) -> Result<Vec<u8>> {
+pub(crate) fn query(id: u16, domain: &str, kind: u16) -> Result<Vec<u8>> {
     let domain = domain.trim_end_matches('.');
     ensure!(askable(domain), "not a domain name");
     let mut packet = Vec::with_capacity(18 + domain.len());
@@ -372,7 +376,7 @@ fn query(id: u16, domain: &str, kind: u16) -> Result<Vec<u8>> {
 
 /// The records in a reply to `query(id, domain, kind)`. Records for other names are
 /// ignored, except along a CNAME chain from `domain`.
-fn parse(reply: &[u8], id: u16, domain: &str, kind: u16) -> Result<Vec<Answer>> {
+pub(crate) fn parse(reply: &[u8], id: u16, domain: &str, kind: u16) -> Result<Vec<Answer>> {
     let mut reader = Reader { data: reply, at: 0 };
     ensure!(reader.u16()? == id, "the DNS reply is for another query");
     let flags = reader.u16()?;
@@ -451,6 +455,15 @@ fn record(
         let target = reader.name()?;
         ensure!(reader.at == end, "a DNS SRV record has the wrong length");
         found.push(Answer::Srv(priority, weight, port, target));
+    } else if ours && kind == wanted && matches!(kind, TYPE_A | TYPE_AAAA) {
+        let bytes = &reader.data[reader.at..end];
+        let address = match kind {
+            TYPE_A => <[u8; 4]>::try_from(bytes).map(IpAddr::from),
+            _ => <[u8; 16]>::try_from(bytes).map(IpAddr::from),
+        };
+        found.push(Answer::Address(
+            address.context("a DNS address has the wrong length")?,
+        ));
     } else if ours && kind == TYPE_CNAME {
         let target = reader.name()?;
         ensure!(reader.at == end, "a DNS CNAME record has the wrong length");
@@ -572,6 +585,34 @@ mod tests {
         );
         // An MX reply read for TXT gives nothing.
         assert!(parse(&reply(), 0xbeef, "example.com", TYPE_TXT).is_err());
+    }
+
+    #[test]
+    fn addresses_are_read_along_a_cname_and_a_wrong_length_is_an_error() {
+        let reply = |kind: u16, address: &[u8]| {
+            let mut packet = query(0, "a.org", kind).unwrap();
+            packet[2] = 0x81;
+            packet[3] = 0x80;
+            packet[7] = 2;
+            // a.org CNAME b.org, and b.org's address.
+            packet.extend_from_slice(&[0xc0, 12, 0, 5, 0, 1, 0, 0, 0, 1, 0, 7]);
+            packet.extend_from_slice(b"\x01b\x03org\x00");
+            packet.extend_from_slice(&[0xc0, 35, 0, kind as u8, 0, 1, 0, 0, 0, 1]);
+            packet.extend_from_slice(&[0, address.len() as u8]);
+            packet.extend_from_slice(address);
+            parse(&packet, 0, "a.org", kind)
+        };
+        let v6 = "2606:2800:220:1::1".parse::<Ipv6Addr>().unwrap();
+        assert_eq!(
+            reply(TYPE_A, &[93, 184, 215, 14]).unwrap(),
+            [Answer::Address("93.184.215.14".parse().unwrap())]
+        );
+        assert_eq!(
+            reply(TYPE_AAAA, &v6.octets()).unwrap(),
+            [Answer::Address(v6.into())]
+        );
+        assert!(reply(TYPE_A, &[93, 184, 215]).is_err());
+        assert!(reply(TYPE_AAAA, &[93, 184, 215, 14]).is_err());
     }
 
     #[test]
