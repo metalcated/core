@@ -1077,6 +1077,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_alias_signature(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_app_password_provider(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_apply(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_apply_many(
@@ -1337,6 +1339,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_verify_openpgp_key(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_keep_phone_sign_ins(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_disable_push(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_enable_push(
@@ -1455,9 +1459,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_watch(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_phonesetup_calendars(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_phonesetup_cancel(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_phonesetup_number(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_phonesetup_receive(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_phonesetup_signed_in(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_pushpeek_peek_gmail(
     ): Int
@@ -1707,6 +1717,8 @@ internal object UniffiLib {
     external fun uniffi_nimbra_ffi_fn_method_engine_add_signature(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_alias_signature(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_app_password_provider(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_apply(`ptr`: Long,`accountId`: RustBuffer.ByValue,`threadId`: RustBuffer.ByValue,`action`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1968,6 +1980,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_verify_openpgp_key(`ptr`: Long,`fingerprint`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_keep_phone_sign_ins(`ptr`: Long,`setup`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_disable_push(`ptr`: Long,`accountId`: RustBuffer.ByValue,`server`: RustBuffer.ByValue,`registration`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_enable_push(`ptr`: Long,`accountId`: RustBuffer.ByValue,`target`: RustBuffer.ByValue,`existing`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2092,9 +2106,15 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_nimbra_ffi_fn_constructor_phonesetup_new(uniffi_out_err: Pointer, 
     ): Long
+    external fun uniffi_nimbra_ffi_fn_method_phonesetup_calendars(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_phonesetup_cancel(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_phonesetup_number(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_phonesetup_receive(`ptr`: Long,`code`: RustBuffer.ByValue,`deviceName`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_phonesetup_signed_in(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_clone_pushpeek(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
@@ -2816,6 +2836,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_alias_signature() and 0xFFFF) != 57237) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_app_password_provider() and 0xFFFF) != 912) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_apply() and 0xFFFF) != 29992) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3206,6 +3229,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_verify_openpgp_key() and 0xFFFF) != 16952) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_keep_phone_sign_ins() and 0xFFFF) != 63637) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_disable_push() and 0xFFFF) != 43053) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3383,10 +3409,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_watch() and 0xFFFF) != 41545) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_calendars() and 0xFFFF) != 11159) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_cancel() and 0xFFFF) != 11312) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_receive() and 0xFFFF) != 54964) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_number() and 0xFFFF) != 52144) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_receive() and 0xFFFF) != 40913) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_signed_in() and 0xFFFF) != 7374) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_pushpeek_peek_gmail() and 0xFFFF) != 23684) {
@@ -5324,6 +5359,13 @@ public interface EngineInterface {
     fun `aliasSignature`(`accountId`: kotlin.String, `address`: kotlin.String): AliasSignatureChoice
     
     /**
+     * Whose app password an account signs in with, to say so and where to make one when it
+     * needs signing in to: Gmail's, Yahoo's, AOL's and iCloud's servers take no other. `None`
+     * for any other account, and for one that signs in on its provider's page. Memory only.
+     */
+    fun `appPasswordProvider`(`accountId`: kotlin.String): AppPasswordProvider?
+    
+    /**
      * Done, star, read and the like. Offline, it waits in the account's queue and is made
      * once the server can be reached (`catch_up`), as on the Mac. So does one on a thread
      * that has a change waiting already, also online: an Undo is made after what it undoes
@@ -6375,6 +6417,19 @@ public interface EngineInterface {
      * mail to its addresses is encrypted to it from now on. Disk.
      */
     fun `verifyOpenpgpKey`(`fingerprint`: kotlin.String)
+    
+    /**
+     * Keeps the sign-ins that came with a computer's settings in the Keychain, after
+     * `import_settings_backup` with what `setup` received, and adds its calendar accounts. A
+     * mail account that had a sign-in here keeps it, and one that is reached another way here
+     * than on the computer gets none; a calendar account that is here already stays as it is.
+     * A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
+     * calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
+     * sign-in, and `sync_calendars`, which gives the calendars the names and colours they
+     * have on the computer. Each is kept once: `setup` has none left after. Keychain and
+     * disk.
+     */
+    fun `keepPhoneSignIns`(`setup`: PhoneSetup): PhoneSignIns
     
     /**
      * Stops pushing the account to this device: call it before `remove_account` and when
@@ -8702,6 +8757,25 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         
         FfiConverterString.lower(`accountId`),
         FfiConverterString.lower(`address`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whose app password an account signs in with, to say so and where to make one when it
+     * needs signing in to: Gmail's, Yahoo's, AOL's and iCloud's servers take no other. `None`
+     * for any other account, and for one that signs in on its provider's page. Memory only.
+     */override fun `appPasswordProvider`(`accountId`: kotlin.String): AppPasswordProvider? {
+            return FfiConverterOptionalTypeAppPasswordProvider.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_app_password_provider(
+        it,
+        
+        FfiConverterString.lower(`accountId`),_status)
 }
     }
     )
@@ -11514,6 +11588,31 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
+     * Keeps the sign-ins that came with a computer's settings in the Keychain, after
+     * `import_settings_backup` with what `setup` received, and adds its calendar accounts. A
+     * mail account that had a sign-in here keeps it, and one that is reached another way here
+     * than on the computer gets none; a calendar account that is here already stays as it is.
+     * A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
+     * calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
+     * sign-in, and `sync_calendars`, which gives the calendars the names and colours they
+     * have on the computer. Each is kept once: `setup` has none left after. Keychain and
+     * disk.
+     */override fun `keepPhoneSignIns`(`setup`: PhoneSetup): PhoneSignIns {
+            return FfiConverterTypePhoneSignIns.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_keep_phone_sign_ins(
+        it,
+        
+        FfiConverterTypePhoneSetup.lower(`setup`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Stops pushing the account to this device: call it before `remove_account` and when
      * the user turns its notifications off. The server forgets it first (that needs no
      * sign-in); then Gmail stops watching when no device is left for the address, or the
@@ -13397,9 +13496,23 @@ public object FfiConverterTypeOutgoingSend: FfiConverter<OutgoingSend, Long> {
 public interface PhoneSetupInterface {
     
     /**
+     * Once `receive` is done: the calendar accounts and links that came too, by what the
+     * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
+     * only.
+     */
+    fun `calendars`(): List<kotlin.String>
+    
+    /**
      * Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
      */
     fun `cancel`()
+    
+    /**
+     * While `receive` waits for the computer's user: the number both screens show ("482
+     * 913"), for them to compare. `None` before and after, and for a computer that does not
+     * ask. Look again a few times a second. Memory only.
+     */
+    fun `number`(): kotlin.String?
     
     /**
      * The settings of the computer showing `code`, as a backup's bytes for
@@ -13407,9 +13520,16 @@ public interface PhoneSetupInterface {
      * the computer shows this phone as. Changes nothing here. Local network: it blocks for
      * over half a minute while the computer does not answer (the first time, iOS asks
      * whether the app may use the local network meanwhile), and as long again on a slow
-     * network: never on the main thread.
+     * network: never on the main thread. A computer that gives the sign-ins too asks its user
+     * first, which can take a minute and a half more: show `number` meanwhile.
      */
     fun `receive`(`code`: kotlin.String, `deviceName`: kotlin.String): kotlin.ByteArray
+    
+    /**
+     * Once `receive` is done: the addresses whose sign-ins came with the settings. Memory
+     * only.
+     */
+    fun `signedIn`(): List<kotlin.String>
     
     companion object
 }
@@ -13533,6 +13653,24 @@ open class PhoneSetup: Disposable, AutoCloseable, PhoneSetupInterface
 
     
     /**
+     * Once `receive` is done: the calendar accounts and links that came too, by what the
+     * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
+     * only.
+     */override fun `calendars`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_phonesetup_calendars(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
      */override fun `cancel`()
         = 
@@ -13548,12 +13686,31 @@ open class PhoneSetup: Disposable, AutoCloseable, PhoneSetupInterface
 
     
     /**
+     * While `receive` waits for the computer's user: the number both screens show ("482
+     * 913"), for them to compare. `None` before and after, and for a computer that does not
+     * ask. Look again a few times a second. Memory only.
+     */override fun `number`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_phonesetup_number(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The settings of the computer showing `code`, as a backup's bytes for
      * `Engine::review_settings_backup` and `import_settings_backup`. `device_name` is what
      * the computer shows this phone as. Changes nothing here. Local network: it blocks for
      * over half a minute while the computer does not answer (the first time, iOS asks
      * whether the app may use the local network meanwhile), and as long again on a slow
-     * network: never on the main thread.
+     * network: never on the main thread. A computer that gives the sign-ins too asks its user
+     * first, which can take a minute and a half more: show `number` meanwhile.
      */
     @Throws(PhoneSetupException::class)override fun `receive`(`code`: kotlin.String, `deviceName`: kotlin.String): kotlin.ByteArray {
             return FfiConverterByteArray.lift(
@@ -13564,6 +13721,23 @@ open class PhoneSetup: Disposable, AutoCloseable, PhoneSetupInterface
         
         FfiConverterString.lower(`code`),
         FfiConverterString.lower(`deviceName`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Once `receive` is done: the addresses whose sign-ins came with the settings. Memory
+     * only.
+     */override fun `signedIn`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_phonesetup_signed_in(
+        it,
+        _status)
 }
     }
     )
@@ -15347,8 +15521,11 @@ data class BackupReview (
     var `added`: List<kotlin.String>
     , 
     /**
-     * The file's accounts that are not here and that it cannot add (it has no connection
-     * for them, as a file from before connections were kept): add them, then import again.
+     * The file's accounts that are not here and that it cannot add: it has no connection for
+     * them (a file from before those were kept), or they sign in on Microsoft's page and this
+     * app has no client id for it (`EngineConfig`). Add them, then import again. One that
+     * signs in on Google's page, in an app with no client id for that, is among `added`, with
+     * Gmail's servers: it takes an app password.
      */
     var `missing`: List<kotlin.String>
     , 
@@ -19251,6 +19428,73 @@ public object FfiConverterTypePerson: FfiConverterRustBuffer<Person> {
     override fun write(value: Person, buf: ByteBuffer) {
             FfiConverterString.write(value.`name`, buf)
             FfiConverterString.write(value.`address`, buf)
+    }
+}
+
+
+
+/**
+ * What `Engine::keep_phone_sign_ins` did.
+ */
+data class PhoneSignIns (
+    /**
+     * The mail accounts that can be read now, by id.
+     */
+    var `accounts`: List<kotlin.String>
+    , 
+    /**
+     * The calendar accounts and links added, by their source's id.
+     */
+    var `calendars`: List<kotlin.String>
+    , 
+    /**
+     * Calendar accounts added too, that need signing in to again first: Google's
+     * (`begin_calendar_sign_in`), and any whose sign-in the computer could not read
+     * (`set_calendar_password`, for `CalendarOrigin::Account`).
+     */
+    var `calendarsToSignIn`: List<kotlin.String>
+    , 
+    /**
+     * Google's calendar accounts that were not added, by address: this app has no client id
+     * for Google's page (`EngineConfig`), and Google takes no password for calendars. Each
+     * can be added by its secret link.
+     */
+    var `calendarsLeftOut`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePhoneSignIns: FfiConverterRustBuffer<PhoneSignIns> {
+    override fun read(buf: ByteBuffer): PhoneSignIns {
+        return PhoneSignIns(
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PhoneSignIns) = (
+            FfiConverterSequenceString.allocationSize(value.`accounts`) +
+            FfiConverterSequenceString.allocationSize(value.`calendars`) +
+            FfiConverterSequenceString.allocationSize(value.`calendarsToSignIn`) +
+            FfiConverterSequenceString.allocationSize(value.`calendarsLeftOut`)
+    )
+
+    override fun write(value: PhoneSignIns, buf: ByteBuffer) {
+            FfiConverterSequenceString.write(value.`accounts`, buf)
+            FfiConverterSequenceString.write(value.`calendars`, buf)
+            FfiConverterSequenceString.write(value.`calendarsToSignIn`, buf)
+            FfiConverterSequenceString.write(value.`calendarsLeftOut`, buf)
     }
 }
 
@@ -25046,8 +25290,9 @@ sealed class PhoneSetupException: kotlin.Exception() {
     }
     
     /**
-     * The computer answered but the settings did not come: the code was already used, or the
-     * connection was lost. A new code is needed if this one was used.
+     * The computer answered but the settings did not come: its user said no or did not
+     * answer, the code was already used, or the connection was lost. A new code is needed,
+     * unless it still shows this one.
      */
     class Interrupted(
         ) : PhoneSetupException() {
@@ -28782,6 +29027,38 @@ public object FfiConverterOptionalTypeTimeOfDay: FfiConverterRustBuffer<TimeOfDa
         } else {
             buf.put(1)
             FfiConverterTypeTimeOfDay.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeAppPasswordProvider: FfiConverterRustBuffer<AppPasswordProvider?> {
+    override fun read(buf: ByteBuffer): AppPasswordProvider? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeAppPasswordProvider.read(buf)
+    }
+
+    override fun allocationSize(value: AppPasswordProvider?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeAppPasswordProvider.allocationSize(value)
+        }
+    }
+
+    override fun write(value: AppPasswordProvider?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeAppPasswordProvider.write(value, buf)
         }
     }
 }

@@ -22,7 +22,7 @@ use nimbra_core::{
     microsoft, paths, sending, servers, settings, signature, snooze, store,
 };
 
-use crate::error::{NimbraError, Result};
+use crate::error::{AppPasswordProvider, NimbraError, Result};
 use crate::notes::{self, ByNotes};
 use crate::secrets::{self, SecretStore};
 use crate::types::*;
@@ -778,6 +778,17 @@ impl Engine {
                 jmap::forget_token(&account_id);
                 NimbraError::invalid("That account was removed meanwhile.")
             })
+    }
+
+    /// Whose app password an account signs in with, to say so and where to make one when it
+    /// needs signing in to: Gmail's, Yahoo's, AOL's and iCloud's servers take no other. `None`
+    /// for any other account, and for one that signs in on its provider's page. Memory only.
+    pub fn app_password_provider(&self, account_id: String) -> Option<AppPasswordProvider> {
+        let account = self.account(&account_id).ok()??;
+        let servers = account.servers.as_ref()?;
+        (kind_of(&account) == AccountKind::Imap)
+            .then(|| servers.app_password_provider())?
+            .map(Into::into)
     }
 
     /// Signs in to an account with its own servers again, with a new password (it was

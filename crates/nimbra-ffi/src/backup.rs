@@ -96,8 +96,11 @@ pub struct BackupReview {
     /// for them: each needs signing in to (`Account` with that address, then the sign-in
     /// for its kind).
     pub added: Vec<String>,
-    /// The file's accounts that are not here and that it cannot add (it has no connection
-    /// for them, as a file from before connections were kept): add them, then import again.
+    /// The file's accounts that are not here and that it cannot add: it has no connection for
+    /// them (a file from before those were kept), or they sign in on Microsoft's page and this
+    /// app has no client id for it (`EngineConfig`). Add them, then import again. One that
+    /// signs in on Google's page, in an app with no client id for that, is among `added`, with
+    /// Gmail's servers: it takes an app password.
     pub missing: Vec<String>,
     /// How many Spaces the file brings, replacing the device's ("Its 3 Spaces replace
     /// yours."); 0 when it has fewer than two, and the device's are left as they are.
@@ -168,16 +171,20 @@ impl Engine {
         }
     }
 
+    /// A file to import, read and checked: why it is not one, in words to show. Its accounts
+    /// are as this app can sign in to them (`Backup::with_ways_in`).
+    fn read_backup(&self, bytes: &[u8]) -> Result<Backup> {
+        let read = Backup::read(bytes);
+        let mut backup = read.map_err(|why| NimbraError::invalid(why.to_string()))?;
+        backup.with_ways_in(self.google.is_some(), self.microsoft.is_some());
+        Ok(backup)
+    }
+
     fn kept_filters(&self, account_id: &str) -> Vec<filters::Filter> {
         self.store_of(account_id)
             .map(|store| filters::list(&store))
             .unwrap_or_default()
     }
-}
-
-/// A file to import, read and checked: why it is not one, in words to show.
-fn read(bytes: &[u8]) -> Result<Backup> {
-    Backup::read(bytes).map_err(|why| NimbraError::invalid(why.to_string()))
 }
 
 #[uniffi::export]
@@ -247,7 +254,7 @@ impl Engine {
     /// not a backup, too large, damaged or made by a newer version is `invalid`, with
     /// words to show. Disk and Keychain (each account's filters).
     pub fn review_settings_backup(&self, bytes: Vec<u8>) -> Result<BackupReview> {
-        let backup = read(&bytes)?;
+        let backup = self.read_backup(&bytes)?;
         let settings = locked(&self.settings).clone();
         Ok(BackupReview::of(
             backup.plan_with(&settings, |id| self.kept_filters(id)),
@@ -265,7 +272,7 @@ impl Engine {
     /// What it did, as `review_settings_backup` said. Read `accounts` and
     /// `preferences` again after. Disk and Keychain.
     pub fn import_settings_backup(&self, bytes: Vec<u8>) -> Result<BackupReview> {
-        let backup = read(&bytes)?;
+        let backup = self.read_backup(&bytes)?;
         // One that cannot be read (`unreadable_notes`): the rest still count.
         let brought = Some(notes_in(&backup).0).filter(|notes| *notes != Notes::default());
         if brought.is_some() {
@@ -451,6 +458,46 @@ mod tests {
         let again = engine.review_settings_backup(file).unwrap();
         assert_eq!(again.accounts, [email]);
         engine.remove_account(added.id).unwrap();
+    }
+
+    #[test]
+    fn an_account_of_a_page_this_app_has_no_client_for_takes_another_way_in_or_is_named() {
+        let mut computer = Settings {
+            accounts: vec![
+                imap_account("p1", "page.google@example.com"),
+                imap_account("p2", "page.microsoft@example.com"),
+                imap_account("p3", "page.none@example.com"),
+            ],
+            ..Settings::default()
+        };
+        computer.accounts[0].servers = None;
+        computer.accounts[1].oauth = Some(nimbra_core::microsoft::PROVIDER.into());
+        let file = backup::export(&computer, Default::default()).unwrap();
+        let mut emails = computer.accounts.into_iter().map(|a| a.email);
+        let [google, microsoft, none] = std::array::from_fn(|_| emails.next().unwrap());
+
+        // With a client id for Google alone.
+        let engine = engine_over(Settings::default());
+        let review = engine.review_settings_backup(file.clone()).unwrap();
+        assert_eq!(review.added, [google.clone(), none.clone()]);
+        assert_eq!(review.missing, std::slice::from_ref(&microsoft));
+
+        // With neither: Google's takes an app password, Microsoft's would be signed out for
+        // good.
+        let mut engine = engine_over(Settings::default());
+        engine.google = None;
+        let done = engine.import_settings_backup(file).unwrap();
+        assert_eq!(done.added, [google.clone(), none.clone()]);
+        assert_eq!(done.missing, [microsoft]);
+        let here = locked(&engine.settings).accounts.clone();
+        let emails: Vec<&str> = here.iter().map(|a| a.email.as_str()).collect();
+        assert_eq!(emails, [google.as_str(), none.as_str()]);
+        let servers = here[0].servers.as_ref().unwrap();
+        assert!(servers.is_gmail());
+        assert_eq!(servers.username, google);
+        let app_password = |n: usize| engine.app_password_provider(here[n].id.clone());
+        assert_eq!(app_password(0), Some(crate::AppPasswordProvider::Google));
+        assert_eq!(app_password(1), None);
     }
 
     #[test]

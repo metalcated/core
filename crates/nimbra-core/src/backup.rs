@@ -951,6 +951,27 @@ impl Backup {
             .map(|a| a.id.as_str())
     }
 
+    /// Every account as this app can sign in to it. In an app that is no client of Google's
+    /// (`google` is false) one signed in to on Google's page is added with Gmail's servers,
+    /// for an app password. In one that is none of Microsoft's, whose servers take no
+    /// password, its accounts have no way in: they are named (`Plan::missing`), not added.
+    pub fn with_ways_in(&mut self, google: bool, microsoft: bool) {
+        for account in &mut self.accounts {
+            match &account.connection {
+                Some(Connection::Gmail) if !google => {
+                    account.connection = Some(Connection::Servers {
+                        servers: Servers::gmail(account.email.trim()),
+                        oauth: None,
+                    });
+                }
+                Some(Connection::Servers { oauth: Some(_), .. }) if !microsoft => {
+                    account.connection = None;
+                }
+                _ => {}
+            }
+        }
+    }
+
     /// `plan`, with what `add_filters` would do (`Plan::filters`). `filters` gives an
     /// account's own, by its id, as for `export_with`.
     pub fn plan_with(&self, settings: &Settings, filters: impl Fn(&str) -> Vec<Filter>) -> Plan {
