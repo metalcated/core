@@ -906,10 +906,12 @@ impl MailStore {
 
     /// Keeps the messages the fill read, together: a write of its own for each thread writes
     /// several times as much to the disk. A thread whose row changed since is left, and so
-    /// is one that has its messages by now. Blocking (disk).
-    fn keep_read(&self, read: Vec<Read>) -> Result<()> {
+    /// is one that has its messages by now. The threads too large for a row of the database
+    /// (`too_big`) are left out, and named: no later try would keep them. Blocking (disk).
+    fn keep_read(&self, read: Vec<Read>) -> Result<Vec<String>> {
+        let mut left_out = Vec::new();
         if read.is_empty() {
-            return Ok(());
+            return Ok(left_out);
         }
         let read = Arc::new(read);
         let all = read.clone();
@@ -917,14 +919,17 @@ impl MailStore {
             .write(move |tx| all.iter().try_for_each(|read| put_read(tx, read)))
             .is_ok()
         {
-            return Ok(());
+            return Ok(left_out);
         }
         // One that cannot be kept does not take the ones before it along.
         for n in 0..read.len() {
-            let read = read.clone();
-            self.write(move |tx| put_read(tx, &read[n]))?;
+            let one = read.clone();
+            match self.write(move |tx| put_read(tx, &one[n])) {
+                Err(error) if too_big(&error) => left_out.push(read[n].id.clone()),
+                kept => kept?,
+            }
         }
-        Ok(())
+        Ok(left_out)
     }
 
     /// `keep_content` without waiting, after what was handed to the writer before. For the
@@ -1187,6 +1192,17 @@ fn relabel_together(connection: &mut Connection, relabels: &[Relabel]) {
             say_failed(&error);
         }
     }
+}
+
+/// Whether a write failed because a row came to more than SQLite takes (SQLITE_TOOBIG, past
+/// 1,000,000,000 bytes): it fails the same way each time.
+fn too_big(error: &anyhow::Error) -> bool {
+    error.chain().any(|cause| {
+        cause
+            .downcast_ref::<rusqlite::Error>()
+            .and_then(rusqlite::Error::sqlite_error_code)
+            == Some(rusqlite::ErrorCode::TooBig)
+    })
 }
 
 /// Says in the log that a write nobody waits for failed, without its data.

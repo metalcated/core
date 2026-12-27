@@ -44,7 +44,7 @@ use crate::listing;
 use crate::mail::{
     Change, Changes, Draft, DraftGone, Errors, HistoryExpired, Label, MayHaveArrived, Message, Met,
     NoAnswer, Offline, OtherMailbox, Outgoing, OutgoingFile, Person, Proton, Provider, RateLimited,
-    SavedDraft, SearchCount, SentCopy, Shared, SignedOut, Summary, View,
+    SavedDraft, SearchCount, SentCopy, Shared, SignedOut, Summary, TooLarge, View,
 };
 use crate::query::{Flag, Place, Query, Term, What};
 use crate::servers::{Secret, Security, Server, Servers};
@@ -128,6 +128,10 @@ const RAW_KEPT_BYTES: usize = 64 * 1024 * 1024;
 /// at most this many bytes of messages each, and threads of this many in all a step.
 const RAWS_AT_ONCE: usize = 4 * 1024 * 1024;
 const RAWS_A_STEP: usize = 32 * 1024 * 1024;
+/// A thread with more bytes of messages than this is not fetched in the background
+/// (`mail::TooLarge`): the mail database takes no row past 1,000,000,000 bytes (SQLite's
+/// SQLITE_MAX_LENGTH), and a thread near that takes several times as much memory to keep.
+const THREAD_MOST: usize = 256 * 1024 * 1024;
 /// The fill's messages larger than this are fetched without their large files
 /// (`Slim`): the app keeps only a file's name and size, and fetches it when opened.
 const SLIM_FROM: usize = 256 * 1024;
@@ -5445,6 +5449,31 @@ impl Client {
         Ok((page, next))
     }
 
+    /// `TooLarge` when the messages of these copies come to more than `THREAD_MOST`: asked
+    /// before work in the background fetches them one by one. Blocking (network).
+    fn fits(&self, copies: &[(Folder, u32, Entry)]) -> Result<()> {
+        let chosen: Vec<(Folder, u32)> = one_copy_each(copies.to_vec())
+            .into_values()
+            .map(|(folder, uid, _)| (folder, uid))
+            .collect();
+        let mut bytes = 0;
+        for (folder, uids) in by_folder(&[chosen]) {
+            let validity = self
+                .state
+                .lock()
+                .unwrap()
+                .folders
+                .get(&folder.name)
+                .map_or(0, |k| k.uid_validity);
+            let sizes = self.with_free(|c| c.fetcher().sizes(&folder.name, validity, &uids))?;
+            bytes += sizes.iter().map(|(_, size)| size).sum::<usize>();
+        }
+        if bytes > THREAD_MOST {
+            bail!(TooLarge { bytes });
+        }
+        Ok(())
+    }
+
     /// The messages of these copies (a thread's, or one message's), oldest first: one for
     /// each Message-ID, read from the copy that ranks highest (`copy_rank`). Blocking
     /// (network, for what is not kept in memory).
@@ -8347,14 +8376,18 @@ impl Provider for Client {
         if found {
             self.save();
         }
+        if crate::quota::current() == crate::quota::Priority::Background {
+            self.fits(&copies)?;
+        }
         self.read_copies(copies)
     }
 
     /// In the background (the fill), each thread's copies as `thread` finds them, then
     /// their messages a few requests for each folder (`Fetcher::sizes`, `Fetcher::raws`)
     /// rather than one or two for each message. Only as many threads as come within
-    /// `RAWS_A_STEP` bytes (the first always): the rest are for the next step. Otherwise
-    /// one thread at a time, as `thread`.
+    /// `RAWS_A_STEP` bytes (the first always): the rest are for the next step. One of more
+    /// than `THREAD_MOST` is `TooLarge`, and none of it is fetched. Otherwise one thread at
+    /// a time, as `thread`.
     fn threads(&self, ids: &[String]) -> Vec<Result<Vec<Message>>> {
         if crate::quota::current() != crate::quota::Priority::Background {
             return ids.iter().map(|id| self.thread(id)).collect();
@@ -8395,7 +8428,7 @@ impl Provider for Client {
                 None => return ids.iter().map(|id| self.thread(id)).collect(),
             },
         };
-        let chosen: Vec<Vec<(Folder, u32)>> = copies
+        let mut chosen: Vec<Vec<(Folder, u32)>> = copies
             .iter()
             .map(|copies| {
                 let copies = copies.clone().unwrap_or_default();
@@ -8469,17 +8502,21 @@ impl Provider for Client {
                 .map(|slim| slim.bytes)
                 .or(sizes.get(&key).copied())
         };
-        let mut bytes = 0;
-        let taken = chosen
+        let threads: Vec<usize> = chosen
             .iter()
-            .position(|messages| {
-                bytes += messages
+            .map(|messages| {
+                messages
                     .iter()
                     .filter_map(|(folder, uid)| size(folder, *uid))
-                    .sum::<usize>();
-                bytes > RAWS_A_STEP
+                    .sum()
             })
-            .map_or(chosen.len(), |past| past.max(1));
+            .collect();
+        let taken = taken_a_step(&threads);
+        for (messages, bytes) in chosen.iter_mut().zip(&threads) {
+            if *bytes > THREAD_MOST {
+                messages.clear();
+            }
+        }
         let mut fetched = HashMap::new();
         for (folder, uids) in by_folder(&chosen[..taken]) {
             let validity = validity(&folder);
@@ -8516,8 +8553,10 @@ impl Provider for Client {
         }
         copies
             .into_iter()
+            .zip(threads)
             .take(taken)
-            .map(|copies| match copies {
+            .map(|(copies, bytes)| match copies {
+                Some(_) if bytes > THREAD_MOST => Err(TooLarge { bytes }.into()),
                 Some(copies) => self.read_copies_from(copies, &mut fetched),
                 None => Err(anyhow!("unexpected thread id")),
             })
@@ -10193,6 +10232,24 @@ fn by_folder(threads: &[Vec<(Folder, u32)>]) -> Vec<(Folder, Vec<u32>)> {
         }
     }
     wanted
+}
+
+/// How many of a step's threads are fetched in it, from the bytes of each: as many as come
+/// within `RAWS_A_STEP`, the first to fetch always. One of more than `THREAD_MOST` is not
+/// fetched, so it takes no room.
+fn taken_a_step(threads: &[usize]) -> usize {
+    let (mut bytes, mut fetched) = (0, 0);
+    threads
+        .iter()
+        .position(|&thread| {
+            if thread > THREAD_MOST {
+                return false;
+            }
+            bytes += thread;
+            fetched += 1;
+            bytes > RAWS_A_STEP && fetched > 1
+        })
+        .unwrap_or(threads.len())
 }
 
 /// What every thread of a background step fails with when fetching their messages
@@ -23860,6 +23917,57 @@ mod live {
         );
         assert!(a.size.abs_diff(b.size) < 1_000, "{} vs {}", a.size, b.size);
         assert_eq!(c.download(&slim.key, &a.attachment_id).unwrap(), pdf);
+    }
+
+    #[test]
+    fn a_fill_step_takes_what_fits_and_no_room_for_what_is_too_large_to_keep() {
+        const MB: usize = 1024 * 1024;
+        assert_eq!(taken_a_step(&[]), 0);
+        assert_eq!(taken_a_step(&[MB, 2 * MB, 3 * MB]), 3);
+        assert_eq!(taken_a_step(&[20 * MB, 20 * MB, MB]), 1);
+        // The first to fetch always, however large; not the next with it.
+        assert_eq!(taken_a_step(&[40 * MB, MB]), 1);
+        assert_eq!(taken_a_step(&[THREAD_MOST]), 1);
+        // One too large to keep is answered in the step, and those after it still come.
+        assert_eq!(taken_a_step(&[THREAD_MOST + 1]), 1);
+        assert_eq!(taken_a_step(&[THREAD_MOST + 1, 40 * MB, MB]), 2);
+        assert_eq!(taken_a_step(&[MB, THREAD_MOST + 1, MB]), 3);
+    }
+
+    /// A conversation larger than a device keeps is passed over by its size, none of it
+    /// downloaded, by the fill and by a read ahead of the reader; those around it are kept.
+    #[test]
+    #[ignore]
+    fn live_a_conversation_too_large_to_keep_is_not_downloaded_by_the_fill() {
+        use crate::mailstore::{MailStore, Step, backfill_progress as progress, backfill_step};
+        let user = format!("m{}x{}@example.org", std::process::id(), line!());
+        let c = client(&user);
+        let big = format!("{}\r\n", "x".repeat(998)).repeat(32 * 1024);
+        put(&c, "INBOX", &mail("<h0@x>", "Huge", "", &big), true);
+        for n in 1..=THREAD_MOST / big.len() {
+            let reply = "In-Reply-To: <h0@x>\r\nReferences: <h0@x>\r\n";
+            put(
+                &c,
+                "INBOX",
+                &mail(&format!("<h{n}@x>"), "Re: Huge", reply, &big),
+                true,
+            );
+        }
+        put(&c, "INBOX", &mail("<small@x>", "Small", "", "hello"), true);
+        let db = MailStore::temp();
+        db.set_window(crate::mailstore::Window::Everything).unwrap();
+        while !progress(&db).unwrap().listed || !progress(&db).unwrap().messages_listed {
+            assert_eq!(backfill_step(&c, &db).unwrap(), Step::More);
+        }
+        while backfill_step(&c, &db).unwrap() == Step::More {}
+        assert_eq!(db.counts().unwrap(), (2, 1));
+        assert!(c.downloaded() < 1024 * 1024, "{}", c.downloaded());
+        let (page, _) = c.threads_page(View::Inbox, None, 10, None).unwrap();
+        let huge = page.iter().find(|t| t.message_count > 1).unwrap();
+        let ahead = crate::quota::background(|| c.thread(&huge.id));
+        assert!(ahead.is_err_and(|error| error.is::<TooLarge>()));
+        assert!(c.downloaded() < 1024 * 1024, "{}", c.downloaded());
+        std::fs::remove_file(db.path()).ok();
     }
 
     /// A step takes only as many conversations as come within `RAWS_A_STEP` (the first
