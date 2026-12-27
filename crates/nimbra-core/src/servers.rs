@@ -13,13 +13,14 @@ use anyhow::{Context as _, Result, bail};
 use serde::{Deserialize, Serialize};
 
 use crate::mail::{AppPasswordProvider, is_account_id};
+use crate::secret_store;
 
 const KEYCHAIN_SERVICE: &str = "nimbra";
 const KEYCHAIN_USER: &str = "mail-password";
 /// The outgoing server's own password, when it signs in apart from the account
 /// (`Server::username`).
 const KEYCHAIN_SMTP_USER: &str = "smtp-password";
-/// The password of a calendar account (`stored_calendar_password`).
+/// The sign-in of a calendar account (`stored_calendar_password`).
 const KEYCHAIN_CALENDAR_USER: &str = "calendar-password";
 
 /// How a connection is made secure.
@@ -270,26 +271,18 @@ fn keychain(user: &str, account: &str) -> Result<keyring_core::Entry> {
         .context("opening the system keychain")
 }
 
-fn read(entry: keyring_core::Entry) -> Result<Option<String>> {
-    match entry.get_password() {
+fn stored(user: &str, account: &str) -> Result<Option<String>> {
+    match keychain(user, account)?.get_password() {
         Ok(password) => Ok(Some(password)),
         Err(keyring_core::Error::NoEntry) => Ok(None),
         Err(error) => Err(error).context("reading the password from the system keychain"),
     }
 }
 
-fn write(entry: keyring_core::Entry, password: &str) -> Result<()> {
-    entry
+fn store(user: &str, account: &str, password: &str) -> Result<()> {
+    keychain(user, account)?
         .set_password(password)
         .context("saving the password to the system keychain")
-}
-
-fn stored(user: &str, account: &str) -> Result<Option<String>> {
-    read(keychain(user, account)?)
-}
-
-fn store(user: &str, account: &str, password: &str) -> Result<()> {
-    write(keychain(user, account)?, password)
 }
 
 fn forget(user: &str, account: &str) {
@@ -328,30 +321,35 @@ pub fn forget_smtp_password(account: &str) {
     forget(KEYCHAIN_SMTP_USER, account);
 }
 
-/// The keychain entry of a calendar account, by the calendar engine's id for it ("dav-1"),
-/// which is no mail account's.
-fn calendar_keychain(source: &str) -> Result<keyring_core::Entry> {
+/// The name a calendar account's sign-in is saved under, by the calendar engine's id for it
+/// ("dav-1"), which is no mail account's.
+fn calendar_user(source: &str) -> Result<String> {
     let fits = |c: char| c.is_ascii_alphanumeric() || c == '-';
     if source.is_empty() || source.len() > 40 || !source.chars().all(fits) {
         bail!("unexpected calendar account id");
     }
-    let user = format!("{KEYCHAIN_CALENDAR_USER}-{source}");
-    crate::secret_store::entry(KEYCHAIN_SERVICE, &user).context("opening the system keychain")
+    Ok(format!("{KEYCHAIN_CALENDAR_USER}-{source}"))
 }
 
-/// A calendar account's own password, as `stored_password`: one that signs in with a mail
-/// account's has none.
+/// A calendar account's own sign-in, as `stored_password`: its password, or the refresh token
+/// of one signed in to on its provider's page (`calendar_signin`), which can be too long for
+/// one credential. One that signs in with a mail account's password has none.
 pub fn stored_calendar_password(source: &str) -> Result<Option<String>> {
-    read(calendar_keychain(source)?)
+    match secret_store::load(KEYCHAIN_SERVICE, &calendar_user(source)?) {
+        Ok(secret) => Ok(Some(secret)),
+        Err(keyring_core::Error::NoEntry) => Ok(None),
+        Err(error) => Err(error).context("reading the calendar's sign-in from the system keychain"),
+    }
 }
 
 pub fn store_calendar_password(source: &str, password: &str) -> Result<()> {
-    write(calendar_keychain(source)?, password)
+    secret_store::save(KEYCHAIN_SERVICE, &calendar_user(source)?, password)
+        .context("saving the calendar's sign-in to the system keychain")
 }
 
 pub fn forget_calendar_password(source: &str) {
-    if let Ok(entry) = calendar_keychain(source) {
-        let _ = entry.delete_credential();
+    if let Ok(user) = calendar_user(source) {
+        secret_store::forget(KEYCHAIN_SERVICE, &user);
     }
 }
 
