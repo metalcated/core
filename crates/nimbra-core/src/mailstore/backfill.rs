@@ -356,8 +356,8 @@ fn settle(db: &MailStore) -> Result<Step> {
 /// Fetches and keeps the messages of the newest threads kept without them, as many as the
 /// provider fetches in a step (`Provider::fill_threads`), those in `passed` aside. A
 /// thread that changed while its messages were on their way is left for a later step; one
-/// whose messages cannot be had joins `passed`. `Done` when none is left, or none of them
-/// could be had.
+/// whose messages cannot be had, or are too large to keep, joins `passed`. `Done` when none
+/// is left, or none of them could be kept.
 fn keep_messages(
     client: &mail::Client,
     db: &MailStore,
@@ -389,9 +389,10 @@ fn keep_messages(
         before.push(db.thread(id)?);
     }
     let fetched = client.threads(&wanted);
-    // Every one passed over: none left that can be had (until a later run). Those the
-    // provider stopped short of are asked for in the next step.
-    let mut all_passed = fetched.len() == wanted.len();
+    // Those the provider stopped short of are asked for in the next step.
+    let answered = fetched.len() == wanted.len();
+    // Threads whose messages came, and those of them too large for the database.
+    let (mut came, mut left_out) = (0, Vec::new());
     let (mut read, mut size) = (Vec::new(), 0);
     for ((id, before), messages) in wanted.into_iter().zip(before).zip(fetched) {
         let Some(before) = before else {
@@ -401,17 +402,24 @@ fn keep_messages(
             Ok(messages) if !messages.is_empty() => messages,
             // Offline, signed out, the rate limit, a pause: the step stops, to go on later.
             Err(error) if waits(&error) => {
-                db.keep_read(read)?;
+                left_out.extend(db.keep_read(read)?);
+                pass_over(passed, left_out);
                 return Err(error);
             }
-            // Gone from the server (IMAP answers it with no messages), or a message it
-            // cannot read: passed over, never kept as a thread without messages.
-            _ => {
+            // Gone from the server (IMAP answers it with no messages), a message it cannot
+            // read, or too large to keep (`TooLarge`): passed over, never kept as a thread
+            // without messages.
+            other => {
+                if let Err(error) = &other
+                    && error.is::<mail::TooLarge>()
+                {
+                    eprintln!("nimbra: older mail: {error}; passed over");
+                }
                 passed.insert(id);
                 continue;
             }
         };
-        all_passed = false;
+        came += 1;
         let Some(mut row) = db.thread(&id)? else {
             continue;
         };
@@ -424,12 +432,27 @@ fn keep_messages(
         size += messages.size();
         read.push(messages);
         if size >= KEPT_AT_ONCE {
-            db.keep_read(std::mem::take(&mut read))?;
+            left_out.extend(db.keep_read(std::mem::take(&mut read))?);
             size = 0;
         }
     }
-    db.keep_read(read)?;
+    left_out.extend(db.keep_read(read)?);
+    // Every one passed over: none left that can be kept (until a later run).
+    let all_passed = answered && came == left_out.len();
+    pass_over(passed, left_out);
     Ok(if all_passed { Step::Done } else { Step::More })
+}
+
+/// Threads the database has no room for in a row (`MailStore::keep_read`) join `passed`:
+/// asked for again, all of their messages would be downloaded only to be refused again.
+fn pass_over(passed: &mut HashSet<String>, left_out: Vec<String>) {
+    if !left_out.is_empty() {
+        eprintln!(
+            "nimbra: older mail: {} threads too large for the mail database; passed over",
+            left_out.len()
+        );
+        passed.extend(left_out);
+    }
 }
 
 /// The newest threads kept without their messages, `?1` of them.
@@ -750,8 +773,14 @@ fn run(client: &mail::Client, db: &MailStore, pace: Pace, shared: &Shared, adapt
             }
             Ok(Step::More) => wait = page_pause(pace, adaptive, started.elapsed()),
             Err(error) if error.is::<crate::quota::Held>() => {}
-            Err(_) => {
-                let why = stalled.map_or("the account is busy", Stalled::words);
+            Err(error) => {
+                // `Stalled` has no word for the disk's own failures: the log says them.
+                let why = match error.root_cause().downcast_ref::<rusqlite::Error>() {
+                    Some(refused) => format!("the mail database did not take it: {refused}"),
+                    None => stalled
+                        .map_or("the account is busy", Stalled::words)
+                        .to_string(),
+                };
                 if stalled == Some(Stalled::SignedOut) {
                     eprintln!("nimbra: older mail stopped ({why})");
                     break;

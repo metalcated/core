@@ -4,6 +4,10 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Fixed
+
+- **Older mail no longer stops short of done, downloading one very large conversation over and over.** The mail database takes no conversation past 1,000,000,000 bytes. One that had grown past that was downloaded whole, refused, and downloaded again at the next try, for as long as the app ran, and the log said the server did not answer. On IMAP a conversation with more than 256 MB of messages is now passed over by its size, before anything of it is downloaded, by the fill and by reading ahead; on any account one the database refuses is passed over for the rest of the run. It is still listed, and opens from the server. The log says why the mail database did not take something.
+
 ## [0.1.132] - 2026-12-26
 
 ### Added

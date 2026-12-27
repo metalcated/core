@@ -309,6 +309,25 @@ impl std::fmt::Display for SignedOut {
 
 impl std::error::Error for SignedOut {}
 
+/// A conversation with more messages, in bytes, than a device keeps (`imap_mail`'s
+/// `THREAD_MOST`): work in the background leaves it on the server, where opening it reads it.
+#[derive(Debug)]
+pub struct TooLarge {
+    pub bytes: usize,
+}
+
+impl std::fmt::Display for TooLarge {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "a conversation of {} MB is too large to keep on this device",
+            self.bytes / (1024 * 1024)
+        )
+    }
+}
+
+impl std::error::Error for TooLarge {}
+
 /// Whose servers want an app password (`NeedsAppPassword`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AppPasswordProvider {

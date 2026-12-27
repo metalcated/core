@@ -1597,6 +1597,50 @@ fn a_thread_that_cannot_be_kept_does_not_take_those_before_it_along() {
     remove_db(&db);
 }
 
+/// SQLite takes no row past 1,000,000,000 bytes (SQLITE_MAX_LENGTH), whatever the disk
+/// has: a thread that large failed every step, all of its messages downloaded again each
+/// time, and the fill never ended.
+#[test]
+fn a_thread_too_large_for_the_database_is_passed_over_not_downloaded_again() {
+    let db = MailStore::temp();
+    let now = now_ms();
+    let fake = Fake::new("me@example.com");
+    for n in 0..3 {
+        fake.add(Fake::thread(&format!("t{n}"), &["INBOX"], now - n * 60_000));
+    }
+    assert_eq!(backfill_step(&*fake, &db).unwrap(), Step::More);
+    // SQLite's own answer (SQLITE_TOOBIG), without a gigabyte to get it.
+    db.write(|tx| {
+        Ok(tx.execute_batch(
+            "CREATE TRIGGER too_large BEFORE INSERT ON contents
+             WHEN NEW.thread = (SELECT rowid FROM threads WHERE id = 't1')
+             BEGIN SELECT hex(zeroblob(1000000001)); END",
+        )?)
+    })
+    .unwrap();
+    let fill = Backfill::start(
+        fake.clone(),
+        db.clone(),
+        Pace {
+            pause: Duration::from_millis(1),
+            ..Pace::DEFAULT
+        },
+    );
+    let until = Instant::now() + Duration::from_secs(20);
+    while fill.progress().running && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let progress = fill.progress();
+    assert!(!progress.running && progress.done, "{progress:?}");
+    assert_eq!(progress.stalled, None);
+    // Those around it are kept.
+    assert_eq!(db.counts().unwrap(), (3, 2));
+    assert!(!db.thread("t1").unwrap().unwrap().loaded);
+    // Step by step, it ends too.
+    assert_eq!(backfill_step(&*fake, &db).unwrap(), Step::Done);
+    remove_db(&db);
+}
+
 #[test]
 fn a_fill_job_waits_once_the_days_budget_is_used_and_keeps_what_it_used() {
     let db = MailStore::temp();
