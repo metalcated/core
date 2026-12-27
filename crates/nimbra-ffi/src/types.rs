@@ -1232,8 +1232,16 @@ pub struct Preferences {
     pub subject_own_line: bool,
     /// The size of mail text in the reader.
     pub text_size: TextSize,
-    /// Picture lookups ask 1.1.1.1 over HTTPS.
+    /// Picture lookups ask a resolver over an encrypted connection (`dns_server`).
     pub secure_dns: bool,
+    /// Which one: a `DnsServer`'s id (`dns_servers`), or "custom" for the one at
+    /// `dns_custom`. Set to neither, it stays as it was.
+    #[uniffi(default = "cloudflare")]
+    pub dns_server: String,
+    /// The address of the user's own server, as `dns_server_address` gives it; kept while
+    /// another is picked, "" for none.
+    #[uniffi(default = "")]
+    pub dns_custom: String,
     /// The app icon's count also counts unread mail in the user's own folders and labels,
     /// not only the inboxes' (`badge_count`, kept up with `count_unread_elsewhere`).
     #[uniffi(default = false)]
@@ -2138,6 +2146,12 @@ impl From<&settings::Settings> for Preferences {
             subject_own_line: settings.subject_own_line,
             text_size: settings.reader_text.into(),
             secure_dns: settings.secure_dns,
+            // As it is asked, whatever the file says.
+            dns_server: match settings.dns_choice() {
+                settings::DnsChoice::Provider(provider) => provider.id().to_string(),
+                settings::DnsChoice::Custom(_) => settings::CUSTOM_DNS.to_string(),
+            },
+            dns_custom: settings.dns_custom.clone(),
             conversations: settings.conversations,
             attachments_above: settings.attachments_above,
             deduplicate_mail: settings.deduplicate_mail,
@@ -2150,6 +2164,7 @@ impl From<&settings::Settings> for Preferences {
 impl Preferences {
     /// Sets these in `settings`, within their bounds; the Mac's own settings stay as they are.
     pub(crate) fn apply_to(&self, settings: &mut settings::Settings) {
+        let before = settings.clone();
         settings.notifications = self.notifications;
         settings.original_view = self.original_view;
         settings.load_images = self.load_images;
@@ -2178,6 +2193,9 @@ impl Preferences {
         settings.subject_own_line = self.subject_own_line;
         settings.reader_text = self.text_size.into();
         settings.secure_dns = self.secure_dns;
+        settings.dns_server = self.dns_server.clone();
+        settings.dns_custom = self.dns_custom.clone();
+        settings.settle_dns(&before);
         settings.conversations = self.conversations;
         settings.attachments_above = self.attachments_above;
         settings.deduplicate_mail = self.deduplicate_mail;

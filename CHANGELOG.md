@@ -4,6 +4,14 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **Encrypted DNS can ask more than 1.1.1.1.** `Settings::dns_server` picks who picture lookups ask: Cloudflare (as before, unless another is picked), Google, Quad9, AdGuard, Control D, DNS4EU or OpenDNS (`private_net::Provider`), or a server of the user's own over HTTPS or TLS (`Settings::dns_custom`, read by `private_net::Server::parse`). `private_net::check` says whether a server answers. A settings backup carries both. In the Swift and Kotlin APIs: `Preferences` has `dnsServer` and `dnsCustom`, both with defaults, and `dnsServers`, `dnsServerAddress` and `checkDnsServer` are for the settings page.
+
+### Changed
+
+- Encrypted lookups go as DNS messages (RFC 8484, or RFC 7858 over TLS) rather than through Cloudflare's JSON API, and an address's two lookups share a connection. **Breaking** for the crate: `private_net::Route` has `dns`, the server to ask, in place of `secure_dns`.
+
 ## [0.1.132001] - 2026-12-27
 
 ### Added

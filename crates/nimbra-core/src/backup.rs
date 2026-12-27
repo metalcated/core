@@ -587,6 +587,8 @@ preferences! {
     keep_mail: crate::mailstore::Window,
     avatar_sources: Vec<AvatarSourceSetting>,
     secure_dns: bool,
+    dns_server: String,
+    dns_custom: String,
     usage_counts: bool,
     auto_update: bool,
 }
@@ -594,7 +596,9 @@ preferences! {
 impl Preferences {
     /// Puts these preferences in `settings`, each held to what Settings offers.
     fn put(&self, settings: &mut Settings) {
+        let before = settings.clone();
         self.copy(settings);
+        settings.settle_dns(&before);
         settings.check_every = settings.check_every.clamp(10, 3600);
         settings.undo_send = settings.undo_send.min(30);
         settings.interface_zoom = ZOOM_STEPS
@@ -1951,6 +1955,41 @@ mod tests {
         assert!(!signature.html.contains("script") && !signature.html.contains("onclick"));
         assert_eq!(into.label_color("a", "Work"), None);
         assert_eq!(into.label_color("a", "Home"), Some("#00ff00"));
+    }
+
+    #[test]
+    fn the_dns_server_comes_back_and_one_that_is_not_understood_leaves_the_one_here() {
+        use crate::private_net::{Provider, Server};
+        let own = Server::parse("https://dns.nextdns.io/abc123").unwrap();
+        let mut settings = Settings::default();
+        settings.set_dns_custom(&own);
+        let mut there = Settings::default();
+        let file = export(&settings, BTreeMap::new()).unwrap();
+        Backup::read(&file).unwrap().apply(&mut there);
+        assert_eq!(there.picture_route(), settings.picture_route());
+
+        let file = |server: &str, custom: &str| {
+            serde_json::json!({
+                "kind": KIND,
+                "format": 1,
+                "preferences": { "dns_server": server, "dns_custom": custom },
+                "accounts": [],
+            })
+            .to_string()
+        };
+        for (server, custom) in [("newer", ""), ("custom", "http://dns.example.com/")] {
+            let mut here = Settings::default();
+            here.set_dns_provider(Provider::Quad9);
+            let brought = Backup::read(file(server, custom).as_bytes()).unwrap();
+            brought.apply(&mut here);
+            assert_eq!(here.dns_server, "quad9", "{server} {custom}");
+            assert_eq!(here.dns_custom, "", "{server} {custom}");
+        }
+        // Written another way, it is kept as the app writes it.
+        let mut here = Settings::default();
+        let brought = Backup::read(file("custom", "DNS.example.com").as_bytes()).unwrap();
+        brought.apply(&mut here);
+        assert_eq!(here.dns_custom, "tls://dns.example.com");
     }
 
     #[test]

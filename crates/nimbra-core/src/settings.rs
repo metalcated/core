@@ -229,9 +229,17 @@ pub struct Settings {
     /// missing.
     #[serde(deserialize_with = "known_row_buttons")]
     pub row_buttons: Vec<RowButton>,
-    /// Picture lookups ask 1.1.1.1 over HTTPS rather than the network's resolver. On
-    /// unless turned off.
+    /// Picture lookups ask a resolver over an encrypted connection (`dns_server`) rather
+    /// than the network's own. On unless turned off.
     pub secure_dns: bool,
+    /// Which one: a `private_net::Provider`'s id, or `CUSTOM_DNS` for the server at
+    /// `dns_custom`. Read it through `dns_choice` (what is not understood, as a provider a
+    /// newer version has, is the default), change it through `set_dns_provider` and
+    /// `set_dns_custom`. An older version passes over both fields and asks Cloudflare.
+    pub dns_server: String,
+    /// The address of the user's own server (`private_net::Server::address`), kept while
+    /// another is picked; empty until one was given.
+    pub dns_custom: String,
     /// Colours picked for labels whose server keeps none (all but Gmail's): by account id,
     /// then label id, a `#rrggbb` (`label_colors`). Read and change them through
     /// `label_color` and `set_label_color`.
@@ -240,6 +248,25 @@ pub struct Settings {
     /// address in lower case, one of `label_colors::PALETTE`. The user's own addresses too.
     /// Read and change them through `avatar_color` and `set_avatar_color`.
     pub avatar_colors: std::collections::HashMap<String, String>,
+}
+
+/// `Settings::dns_server` for the user's own server.
+pub const CUSTOM_DNS: &str = "custom";
+
+/// Which resolver encrypted DNS asks (`Settings::dns_choice`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DnsChoice {
+    Provider(crate::private_net::Provider),
+    Custom(crate::private_net::Server),
+}
+
+impl DnsChoice {
+    pub fn server(self) -> crate::private_net::Server {
+        match self {
+            DnsChoice::Provider(provider) => provider.server(),
+            DnsChoice::Custom(server) => server,
+        }
+    }
 }
 
 /// One source of sender pictures, as kept: its id (`avatars::Source::id`) and whether it is
@@ -1599,6 +1626,8 @@ impl Default for Settings {
             notification_actions: vec![NotificationAction::Archive, NotificationAction::MarkRead],
             row_buttons: vec![RowButton::Done, RowButton::Snooze, RowButton::Remind],
             secure_dns: true,
+            dns_server: crate::private_net::Provider::default().id().to_string(),
+            dns_custom: String::new(),
             label_colors: Default::default(),
             avatar_colors: Default::default(),
         }
@@ -1630,7 +1659,53 @@ impl Settings {
     /// Where picture requests go, as these settings say (`private_net::set_route`).
     pub fn picture_route(&self) -> crate::private_net::Route {
         crate::private_net::Route {
-            secure_dns: self.secure_dns,
+            dns: self.secure_dns.then(|| self.dns_choice().server()),
+        }
+    }
+
+    /// Which resolver encrypted DNS asks, whether or not it is on.
+    pub fn dns_choice(&self) -> DnsChoice {
+        if self.dns_server == CUSTOM_DNS
+            && let Some(server) = self.dns_custom_server()
+        {
+            return DnsChoice::Custom(server);
+        }
+        DnsChoice::Provider(
+            crate::private_net::Provider::from_id(&self.dns_server).unwrap_or_default(),
+        )
+    }
+
+    /// The user's own server, picked or not, once one was given.
+    pub fn dns_custom_server(&self) -> Option<crate::private_net::Server> {
+        crate::private_net::Server::parse(&self.dns_custom).ok()
+    }
+
+    /// Asks `provider` from now on. The user's own server stays, to be picked again.
+    pub fn set_dns_provider(&mut self, provider: crate::private_net::Provider) {
+        self.dns_server = provider.id().to_string();
+    }
+
+    /// Asks the user's own `server` from now on.
+    pub fn set_dns_custom(&mut self, server: &crate::private_net::Server) {
+        self.dns_server = CUSTOM_DNS.to_string();
+        self.dns_custom = server.address();
+    }
+
+    /// After `dns_server` and `dns_custom` were set from elsewhere (a file, a phone app):
+    /// holds them to what the app itself would have kept. An address that is not one, and a
+    /// provider this version does not have, leave what was there `before`.
+    pub fn settle_dns(&mut self, before: &Settings) {
+        self.dns_custom = match self.dns_custom_server() {
+            Some(server) => server.address(),
+            None if self.dns_custom.is_empty() => String::new(),
+            None => before.dns_custom.clone(),
+        };
+        let known = match self.dns_choice() {
+            DnsChoice::Provider(provider) => provider.id() == self.dns_server,
+            DnsChoice::Custom(_) => true,
+        };
+        if !known {
+            self.dns_server = before.dns_server.clone();
         }
     }
 
@@ -3850,6 +3925,50 @@ mod tests {
             assert_eq!(mode & 0o777, 0o600);
         }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn encrypted_dns_asks_the_resolver_picked_and_cloudflare_until_one_was() {
+        use crate::private_net::{Provider, Server};
+        // Settings from before there was a choice, on and off.
+        let old = from_file(br#"{"secure_dns": true}"#).unwrap();
+        assert_eq!(old.dns_choice(), DnsChoice::Provider(Provider::Cloudflare));
+        assert_eq!(
+            old.picture_route().dns,
+            Some(Server::parse("https://1.1.1.1/dns-query").unwrap())
+        );
+        let off = from_file(br#"{"secure_dns": false, "dns_server": "quad9"}"#).unwrap();
+        assert_eq!(
+            off.picture_route().dns,
+            None,
+            "off is off, whichever was picked"
+        );
+        assert_eq!(off.dns_choice(), DnsChoice::Provider(Provider::Quad9));
+
+        let mut settings = old;
+        settings.set_dns_provider(Provider::Quad9);
+        assert_eq!(settings.picture_route().dns, Some(Provider::Quad9.server()));
+        // The user's own stays while another is picked, and through the file.
+        let own = Server::parse("dns.nextdns.io/abc123").unwrap();
+        settings.set_dns_custom(&own);
+        assert_eq!(settings.picture_route().dns, Some(own.clone()));
+        settings.set_dns_provider(Provider::Google);
+        let kept = from_file(&serde_json::to_vec(&settings).unwrap()).unwrap();
+        assert_eq!(kept.dns_choice(), DnsChoice::Provider(Provider::Google));
+        assert_eq!(kept.dns_custom_server(), Some(own));
+        // A provider of a newer version, and an address that is not one: the default.
+        for file in [
+            &br#"{"dns_server": "newer"}"#[..],
+            br#"{"dns_server": "custom"}"#,
+            br#"{"dns_server": "custom", "dns_custom": "http://dns.example.com/"}"#,
+        ] {
+            let read = from_file(file).unwrap();
+            assert_eq!(read.dns_choice(), DnsChoice::Provider(Provider::Cloudflare));
+            assert_eq!(
+                read.picture_route().dns,
+                Some(Provider::Cloudflare.server())
+            );
+        }
     }
 
     #[test]

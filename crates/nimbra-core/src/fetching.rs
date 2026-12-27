@@ -174,16 +174,10 @@ fn refused(transport: &ureq::Error) -> bool {
     matches!(transport, ureq::Error::Io(io) if io.kind() == std::io::ErrorKind::PermissionDenied)
 }
 
-/// With names looked up at 1.1.1.1 or the system's resolver, as set (`private_net::Route`),
-/// and only public addresses connected to.
+/// With names looked up at an encrypted resolver or the system's, as set
+/// (`private_net::Route`), and only public addresses connected to.
 #[cfg(not(test))]
 fn agent() -> Result<crate::http::Agent> {
-    let route = crate::private_net::route();
-    let lookup: crate::http::Lookup = if route.secure_dns {
-        crate::private_net::doh_addresses
-    } else {
-        crate::rich::public_addresses
-    };
     let config = crate::http::settings()
         .max_redirects(0)
         .https_only(true)
@@ -191,7 +185,10 @@ fn agent() -> Result<crate::http::Agent> {
         .timeout_global(Some(TIMEOUT))
         .user_agent("Nimbra")
         .build();
-    Ok(crate::http::build(config, Some(lookup)))
+    Ok(crate::http::build(
+        config,
+        Some(crate::private_net::addresses),
+    ))
 }
 
 #[cfg(not(test))]
