@@ -1271,6 +1271,233 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func reviewSettingsBackup(bytes: Data) throws  -> BackupReview
     
     /**
+     * Finds the calendars of `account` and adds them: its source's id. Its events come with
+     * `sync_calendars`. `NimbraError::Calendar` says why not; with
+     * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
+     * call this again with it as `server`. Network, Keychain and disk.
+     */
+    func addCalendarAccount(account: CalendarAccount) throws  -> String
+    
+    /**
+     * A calendar by its link (https or webcal), read only: its source's id. Its events come
+     * with `sync_calendars`. Disk.
+     */
+    func addCalendarLink(link: String, name: String) throws  -> String
+    
+    /**
+     * A new calendar on this device only: its id. `color` is 0xRRGGBB. Disk.
+     */
+    func addDeviceCalendar(name: String, color: UInt32) throws  -> String
+    
+    /**
+     * Adds a new event to a calendar. `sync_calendars` sends it. Disk.
+     */
+    func addEvent(calendarId: String, draft: EventDraft) throws  -> EventKey
+    
+    /**
+     * Puts an invitation's event in a calendar (`InvitationStand::Add`). Disk.
+     */
+    func addFromInvitation(file: Data, uid: String, calendarId: String) throws  -> EventKey
+    
+    /**
+     * As `add_calendar_account`, with the sign-in of a mail account
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
+     * Network, Keychain and disk.
+     */
+    func addMailAccountCalendars(accountId: String, server: String) throws  -> String
+    
+    /**
+     * The user's answer to an event they are invited to: for one `occurrence`, or the whole
+     * series with none. The email to send where the calendar's server does not tell the
+     * organizer itself (`EventDetails::server_tells`). Disk.
+     */
+    func answerEvent(key: EventKey, occurrence: String?, answer: EventAnswer) throws  -> EventReply?
+    
+    /**
+     * Accept, Maybe or Decline (`InvitationStand::Invited`): in the calendar, and the email
+     * to send the organizer where its server does not tell them. `account_id` is the mail
+     * account the invitation came to. One declined that is in no calendar is not put in one.
+     * Disk.
+     */
+    func answerInvitation(file: Data, uid: String, accountId: String, chosen: String?, answer: EventAnswer) throws  -> EventReply?
+    
+    /**
+     * Starts a sign-in to an account's calendars on its provider's page, which comes back
+     * to `redirect_uri` (as for `begin_google_sign_in` and `begin_microsoft_sign_in`). A
+     * sign-in of the calendar's own: the mail's stays as it is. `source_id` signs in to that
+     * account again, and `hint` is an address to fill in for another. Memory only: the
+     * browser talks to the provider.
+     */
+    func beginCalendarSignIn(provider: CalendarProvider, redirectUri: String, sourceId: String?, hint: String?) throws  -> SignInRequest
+    
+    /**
+     * The calendar a new event goes in: `chosen` (the last one used), while it takes events,
+     * else the first that does. `None` when none does. Disk the first time.
+     */
+    func calendarForNewEvent(chosen: String?) throws  -> String?
+    
+    /**
+     * The mail accounts whose provider may have calendars for them, without the ones used
+     * already: with the same password, for those that sign in with one to servers of their
+     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
+     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     */
+    func calendarMailLogins() throws  -> [CalendarMailLogin]
+    
+    /**
+     * Whose page opens the calendars at an address or a server typed for another account,
+     * where a password would not do. Not only those of `calendar_providers`: with the app
+     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     */
+    func calendarProviderOf(address: String)  -> CalendarProvider?
+    
+    /**
+     * The providers whose page can be signed in to: those this app is registered with.
+     * Memory only.
+     */
+    func calendarProviders()  -> [CalendarProvider]
+    
+    /**
+     * Every calendar, where they come from, and what went wrong with them. Disk the first
+     * time.
+     */
+    func calendars() throws  -> CalendarList
+    
+    /**
+     * Changes an event as its editor left it. For one of a series ask the user for `scope`:
+     * this one alone (not when its rule was changed, which is the series'), this one and
+     * those after it, or all. `All` for an event that does not repeat. Disk.
+     */
+    func changeEvent(key: EventKey, occurrence: String?, scope: EventScope, draft: EventDraft) throws 
+    
+    /**
+     * Deletes a calendar kept on this device only, with its events. Disk.
+     */
+    func deleteDeviceCalendar(calendarId: String) throws 
+    
+    /**
+     * Deletes an event, or as much of its series as `scope` says. Disk.
+     */
+    func deleteEvent(key: EventKey, occurrence: String?, scope: EventScope) throws 
+    
+    /**
+     * Everything about an event, or one `occurrence` of its series. `NotFound` once it is
+     * gone. Disk the first time.
+     */
+    func event(key: EventKey, occurrence: String?) throws  -> EventDetails
+    
+    /**
+     * Whether changes made here wait for `sync_calendars` to be sent. Disk the first time.
+     */
+    func eventChangesWait() throws  -> Bool
+    
+    /**
+     * An event, or one `occurrence` of its series, for the editor. Disk the first time.
+     */
+    func eventDraft(key: EventKey, occurrence: String?) throws  -> EventDraft
+    
+    /**
+     * The events of a calendar file in an email (`file`, its bytes), and what can be done
+     * with each. `chosen` is the calendar new events go in (`calendar_for_new_event`). None
+     * when it is no calendar file. Disk the first time.
+     */
+    func eventInvitations(file: Data, chosen: String?) throws  -> [EventInvitation]
+    
+    /**
+     * The reminders due after `from_ms` and up to `to_ms`, the soonest first, for the app to
+     * hand to the system. Disk the first time.
+     */
+    func eventReminders(fromMs: Int64, toMs: Int64) throws  -> [EventReminder]
+    
+    /**
+     * The events shown from `from_ms` up to `to_ms`: those of whole days first, then by when
+     * they start. Disk the first time.
+     */
+    func events(fromMs: Int64, toMs: Int64) throws  -> [EventRow]
+    
+    /**
+     * Finishes a sign-in with the address the browser came back to, and adds the account's
+     * calendars: its source's id. Their events come with `sync_calendars`. Network, Keychain
+     * and disk.
+     */
+    func finishCalendarSignIn(requestId: String, callbackUrl: String) throws  -> String
+    
+    /**
+     * Moves an event, all of its series, to another calendar: where it is now. Disk.
+     */
+    func moveEvent(key: EventKey, calendarId: String) throws  -> EventKey
+    
+    /**
+     * An empty event for the editor, on the clock here, from `start` to `end`
+     * ("2026-12-27T14:00"; for whole days, `end` is on the last one). Memory only.
+     */
+    func newEventDraft(start: String, end: String, allDay: Bool) throws  -> EventDraft
+    
+    /**
+     * Takes an account or a link off this device, with its calendars. Nothing is deleted on
+     * its server. Disk and Keychain.
+     */
+    func removeCalendarSource(sourceId: String) throws 
+    
+    /**
+     * Takes an event that was called off out of the calendar (`InvitationStand::CalledOff`):
+     * all of it, or the one occurrence that was. Disk.
+     */
+    func removeCalledOff(file: Data, uid: String, key: EventKey) throws 
+    
+    /**
+     * The events with every word of `query` in them: those to come first, then the past ones
+     * from the latest, at most `most`. Disk the first time.
+     */
+    func searchEvents(query: String, most: UInt32) throws  -> [EventRow]
+    
+    /**
+     * The changes a server would not take were shown to the user. Memory only.
+     */
+    func seenRefusedEventChanges() 
+    
+    /**
+     * The colour a calendar has here (0xRRGGBB), whatever its server says. Disk.
+     */
+    func setCalendarColor(calendarId: String, color: UInt32) throws 
+    
+    /**
+     * The name a calendar has here, whatever its server says. Disk.
+     */
+    func setCalendarName(calendarId: String, name: String) throws 
+    
+    /**
+     * Signs in to a calendar account with this password from now on. Keychain and disk.
+     */
+    func setCalendarPassword(sourceId: String, password: String) throws 
+    
+    /**
+     * The clock the device is on ("America/New_York"), for events and their days: call it
+     * at start and when it changes. Whether the name is known; until one is, the system's
+     * is used. Memory only.
+     */
+    func setCalendarTimeZone(name: String)  -> Bool
+    
+    /**
+     * Whether a calendar's events show. Disk.
+     */
+    func showCalendar(calendarId: String, shown: Bool) throws 
+    
+    /**
+     * Sends the changes made here and brings what is new, for one source or all of them, one
+     * after another. What went wrong is on each source (`calendars`), and what a server
+     * would not take in `CalendarList::refused`. Asked while one runs, that one goes once
+     * more and this returns at once. Network, Keychain and disk.
+     */
+    func syncCalendars(sourceId: String?) throws 
+    
+    /**
+     * Takes over this newer copy of an event in the calendar (`InvitationStand::There`).
+     * Disk.
+     */
+    func updateFromInvitation(file: Data, uid: String, key: EventKey) throws 
+    
+    /**
      * Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
      * in the one it says it is (Automatic). Refresh the mailboxes shown after: their
      * conversations are sorted again. Kept on this device with the people the account
@@ -3387,6 +3614,550 @@ open func reviewSettingsBackup(bytes: Data)throws  -> BackupReview  {
         FfiConverterData.lower(bytes),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Finds the calendars of `account` and adds them: its source's id. Its events come with
+     * `sync_calendars`. `NimbraError::Calendar` says why not; with
+     * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
+     * call this again with it as `server`. Network, Keychain and disk.
+     */
+open func addCalendarAccount(account: CalendarAccount)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_add_calendar_account(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCalendarAccount_lower(account),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A calendar by its link (https or webcal), read only: its source's id. Its events come
+     * with `sync_calendars`. Disk.
+     */
+open func addCalendarLink(link: String, name: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_add_calendar_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(link),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A new calendar on this device only: its id. `color` is 0xRRGGBB. Disk.
+     */
+open func addDeviceCalendar(name: String, color: UInt32)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_add_device_calendar(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterUInt32.lower(color),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds a new event to a calendar. `sync_calendars` sends it. Disk.
+     */
+open func addEvent(calendarId: String, draft: EventDraft)throws  -> EventKey  {
+    return try  FfiConverterTypeEventKey_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_add_event(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(calendarId),
+        FfiConverterTypeEventDraft_lower(draft),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Puts an invitation's event in a calendar (`InvitationStand::Add`). Disk.
+     */
+open func addFromInvitation(file: Data, uid: String, calendarId: String)throws  -> EventKey  {
+    return try  FfiConverterTypeEventKey_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_add_from_invitation(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(file),
+        FfiConverterString.lower(uid),
+        FfiConverterString.lower(calendarId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * As `add_calendar_account`, with the sign-in of a mail account
+     * (`calendar_mail_logins`). `server` is an address typed or agreed to, else empty.
+     * Network, Keychain and disk.
+     */
+open func addMailAccountCalendars(accountId: String, server: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_add_mail_account_calendars(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterString.lower(server),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The user's answer to an event they are invited to: for one `occurrence`, or the whole
+     * series with none. The email to send where the calendar's server does not tell the
+     * organizer itself (`EventDetails::server_tells`). Disk.
+     */
+open func answerEvent(key: EventKey, occurrence: String?, answer: EventAnswer)throws  -> EventReply?  {
+    return try  FfiConverterOptionTypeEventReply.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_answer_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeEventKey_lower(key),
+        FfiConverterOptionString.lower(occurrence),
+        FfiConverterTypeEventAnswer_lower(answer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Accept, Maybe or Decline (`InvitationStand::Invited`): in the calendar, and the email
+     * to send the organizer where its server does not tell them. `account_id` is the mail
+     * account the invitation came to. One declined that is in no calendar is not put in one.
+     * Disk.
+     */
+open func answerInvitation(file: Data, uid: String, accountId: String, chosen: String?, answer: EventAnswer)throws  -> EventReply?  {
+    return try  FfiConverterOptionTypeEventReply.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_answer_invitation(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(file),
+        FfiConverterString.lower(uid),
+        FfiConverterString.lower(accountId),
+        FfiConverterOptionString.lower(chosen),
+        FfiConverterTypeEventAnswer_lower(answer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a sign-in to an account's calendars on its provider's page, which comes back
+     * to `redirect_uri` (as for `begin_google_sign_in` and `begin_microsoft_sign_in`). A
+     * sign-in of the calendar's own: the mail's stays as it is. `source_id` signs in to that
+     * account again, and `hint` is an address to fill in for another. Memory only: the
+     * browser talks to the provider.
+     */
+open func beginCalendarSignIn(provider: CalendarProvider, redirectUri: String, sourceId: String?, hint: String?)throws  -> SignInRequest  {
+    return try  FfiConverterTypeSignInRequest_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_begin_calendar_sign_in(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCalendarProvider_lower(provider),
+        FfiConverterString.lower(redirectUri),
+        FfiConverterOptionString.lower(sourceId),
+        FfiConverterOptionString.lower(hint),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The calendar a new event goes in: `chosen` (the last one used), while it takes events,
+     * else the first that does. `None` when none does. Disk the first time.
+     */
+open func calendarForNewEvent(chosen: String?)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_calendar_for_new_event(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(chosen),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The mail accounts whose provider may have calendars for them, without the ones used
+     * already: with the same password, for those that sign in with one to servers of their
+     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
+     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     */
+open func calendarMailLogins()throws  -> [CalendarMailLogin]  {
+    return try  FfiConverterSequenceTypeCalendarMailLogin.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_calendar_mail_logins(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whose page opens the calendars at an address or a server typed for another account,
+     * where a password would not do. Not only those of `calendar_providers`: with the app
+     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     */
+open func calendarProviderOf(address: String) -> CalendarProvider?  {
+    return try!  FfiConverterOptionTypeCalendarProvider.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_calendar_provider_of(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(address),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The providers whose page can be signed in to: those this app is registered with.
+     * Memory only.
+     */
+open func calendarProviders() -> [CalendarProvider]  {
+    return try!  FfiConverterSequenceTypeCalendarProvider.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_calendar_providers(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Every calendar, where they come from, and what went wrong with them. Disk the first
+     * time.
+     */
+open func calendars()throws  -> CalendarList  {
+    return try  FfiConverterTypeCalendarList_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_calendars(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Changes an event as its editor left it. For one of a series ask the user for `scope`:
+     * this one alone (not when its rule was changed, which is the series'), this one and
+     * those after it, or all. `All` for an event that does not repeat. Disk.
+     */
+open func changeEvent(key: EventKey, occurrence: String?, scope: EventScope, draft: EventDraft)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_change_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeEventKey_lower(key),
+        FfiConverterOptionString.lower(occurrence),
+        FfiConverterTypeEventScope_lower(scope),
+        FfiConverterTypeEventDraft_lower(draft),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes a calendar kept on this device only, with its events. Disk.
+     */
+open func deleteDeviceCalendar(calendarId: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_delete_device_calendar(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(calendarId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes an event, or as much of its series as `scope` says. Disk.
+     */
+open func deleteEvent(key: EventKey, occurrence: String?, scope: EventScope)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_delete_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeEventKey_lower(key),
+        FfiConverterOptionString.lower(occurrence),
+        FfiConverterTypeEventScope_lower(scope),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Everything about an event, or one `occurrence` of its series. `NotFound` once it is
+     * gone. Disk the first time.
+     */
+open func event(key: EventKey, occurrence: String?)throws  -> EventDetails  {
+    return try  FfiConverterTypeEventDetails_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeEventKey_lower(key),
+        FfiConverterOptionString.lower(occurrence),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether changes made here wait for `sync_calendars` to be sent. Disk the first time.
+     */
+open func eventChangesWait()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_event_changes_wait(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * An event, or one `occurrence` of its series, for the editor. Disk the first time.
+     */
+open func eventDraft(key: EventKey, occurrence: String?)throws  -> EventDraft  {
+    return try  FfiConverterTypeEventDraft_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_event_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeEventKey_lower(key),
+        FfiConverterOptionString.lower(occurrence),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The events of a calendar file in an email (`file`, its bytes), and what can be done
+     * with each. `chosen` is the calendar new events go in (`calendar_for_new_event`). None
+     * when it is no calendar file. Disk the first time.
+     */
+open func eventInvitations(file: Data, chosen: String?)throws  -> [EventInvitation]  {
+    return try  FfiConverterSequenceTypeEventInvitation.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_event_invitations(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(file),
+        FfiConverterOptionString.lower(chosen),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The reminders due after `from_ms` and up to `to_ms`, the soonest first, for the app to
+     * hand to the system. Disk the first time.
+     */
+open func eventReminders(fromMs: Int64, toMs: Int64)throws  -> [EventReminder]  {
+    return try  FfiConverterSequenceTypeEventReminder.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_event_reminders(
+            self.uniffiCloneHandle(),
+        FfiConverterInt64.lower(fromMs),
+        FfiConverterInt64.lower(toMs),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The events shown from `from_ms` up to `to_ms`: those of whole days first, then by when
+     * they start. Disk the first time.
+     */
+open func events(fromMs: Int64, toMs: Int64)throws  -> [EventRow]  {
+    return try  FfiConverterSequenceTypeEventRow.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_events(
+            self.uniffiCloneHandle(),
+        FfiConverterInt64.lower(fromMs),
+        FfiConverterInt64.lower(toMs),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Finishes a sign-in with the address the browser came back to, and adds the account's
+     * calendars: its source's id. Their events come with `sync_calendars`. Network, Keychain
+     * and disk.
+     */
+open func finishCalendarSignIn(requestId: String, callbackUrl: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_finish_calendar_sign_in(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(requestId),
+        FfiConverterString.lower(callbackUrl),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Moves an event, all of its series, to another calendar: where it is now. Disk.
+     */
+open func moveEvent(key: EventKey, calendarId: String)throws  -> EventKey  {
+    return try  FfiConverterTypeEventKey_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_move_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeEventKey_lower(key),
+        FfiConverterString.lower(calendarId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * An empty event for the editor, on the clock here, from `start` to `end`
+     * ("2026-12-27T14:00"; for whole days, `end` is on the last one). Memory only.
+     */
+open func newEventDraft(start: String, end: String, allDay: Bool)throws  -> EventDraft  {
+    return try  FfiConverterTypeEventDraft_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_new_event_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(start),
+        FfiConverterString.lower(end),
+        FfiConverterBool.lower(allDay),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes an account or a link off this device, with its calendars. Nothing is deleted on
+     * its server. Disk and Keychain.
+     */
+open func removeCalendarSource(sourceId: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_remove_calendar_source(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(sourceId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Takes an event that was called off out of the calendar (`InvitationStand::CalledOff`):
+     * all of it, or the one occurrence that was. Disk.
+     */
+open func removeCalledOff(file: Data, uid: String, key: EventKey)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_remove_called_off(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(file),
+        FfiConverterString.lower(uid),
+        FfiConverterTypeEventKey_lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The events with every word of `query` in them: those to come first, then the past ones
+     * from the latest, at most `most`. Disk the first time.
+     */
+open func searchEvents(query: String, most: UInt32)throws  -> [EventRow]  {
+    return try  FfiConverterSequenceTypeEventRow.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_search_events(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(query),
+        FfiConverterUInt32.lower(most),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The changes a server would not take were shown to the user. Memory only.
+     */
+open func seenRefusedEventChanges()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_seen_refused_event_changes(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The colour a calendar has here (0xRRGGBB), whatever its server says. Disk.
+     */
+open func setCalendarColor(calendarId: String, color: UInt32)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_calendar_color(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(calendarId),
+        FfiConverterUInt32.lower(color),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The name a calendar has here, whatever its server says. Disk.
+     */
+open func setCalendarName(calendarId: String, name: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_calendar_name(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(calendarId),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Signs in to a calendar account with this password from now on. Keychain and disk.
+     */
+open func setCalendarPassword(sourceId: String, password: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_calendar_password(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(sourceId),
+        FfiConverterString.lower(password),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The clock the device is on ("America/New_York"), for events and their days: call it
+     * at start and when it changes. Whether the name is known; until one is, the system's
+     * is used. Memory only.
+     */
+open func setCalendarTimeZone(name: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_calendar_time_zone(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether a calendar's events show. Disk.
+     */
+open func showCalendar(calendarId: String, shown: Bool)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_show_calendar(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(calendarId),
+        FfiConverterBool.lower(shown),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sends the changes made here and brings what is new, for one source or all of them, one
+     * after another. What went wrong is on each source (`calendars`), and what a server
+     * would not take in `CalendarList::refused`. Asked while one runs, that one goes once
+     * more and this returns at once. Network, Keychain and disk.
+     */
+open func syncCalendars(sourceId: String?)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_sync_calendars(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(sourceId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Takes over this newer copy of an event in the calendar (`InvitationStand::There`).
+     * Disk.
+     */
+open func updateFromInvitation(file: Data, uid: String, key: EventKey)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_update_from_invitation(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(file),
+        FfiConverterString.lower(uid),
+        FfiConverterTypeEventKey_lower(key),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -9187,6 +9958,73 @@ public func FfiConverterTypeBackupReview_lift(_ buf: RustBuffer) throws -> Backu
 
 
 /**
+ * An account to look for calendars with.
+ */
+public struct CalendarAccount: Equatable, Hashable {
+    /**
+     * The server's address as typed, or empty to find it from `user` (an email address).
+     */
+    public var server: String
+    public var user: String
+    public var password: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The server's address as typed, or empty to find it from `user` (an email address).
+         */server: String, user: String, password: String) {
+        self.server = server
+        self.user = user
+        self.password = password
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CalendarAccount: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCalendarAccount: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CalendarAccount {
+        return
+            try CalendarAccount(
+                server: FfiConverterString.read(from: &buf), 
+                user: FfiConverterString.read(from: &buf), 
+                password: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CalendarAccount, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.server, into: &buf)
+        FfiConverterString.write(value.user, into: &buf)
+        FfiConverterString.write(value.password, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCalendarAccount_lift(_ buf: RustBuffer) throws -> CalendarAccount {
+    return try FfiConverterTypeCalendarAccount.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCalendarAccount_lower(_ value: CalendarAccount) -> RustBuffer {
+    return FfiConverterTypeCalendarAccount.lower(value)
+}
+
+
+/**
  * A day, in the device's calendar.
  */
 public struct CalendarDay: Equatable, Hashable {
@@ -9244,6 +10082,257 @@ public func FfiConverterTypeCalendarDay_lift(_ buf: RustBuffer) throws -> Calend
 #endif
 @Sendable public func FfiConverterTypeCalendarDay_lower(_ value: CalendarDay) -> RustBuffer {
     return FfiConverterTypeCalendarDay.lower(value)
+}
+
+
+/**
+ * Every calendar there is.
+ */
+public struct CalendarList: Equatable, Hashable {
+    /**
+     * This device first, then in the order they were added.
+     */
+    public var sources: [CalendarSource]
+    /**
+     * In the order to list them, beside those of the same source.
+     */
+    public var calendars: [EventCalendar]
+    /**
+     * Until `Engine::seen_refused_event_changes`.
+     */
+    public var refused: [RefusedEventChange]
+    /**
+     * When a server last answered, all of it.
+     */
+    public var updatedMs: Int64?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * This device first, then in the order they were added.
+         */sources: [CalendarSource], 
+        /**
+         * In the order to list them, beside those of the same source.
+         */calendars: [EventCalendar], 
+        /**
+         * Until `Engine::seen_refused_event_changes`.
+         */refused: [RefusedEventChange], 
+        /**
+         * When a server last answered, all of it.
+         */updatedMs: Int64?) {
+        self.sources = sources
+        self.calendars = calendars
+        self.refused = refused
+        self.updatedMs = updatedMs
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CalendarList: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCalendarList: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CalendarList {
+        return
+            try CalendarList(
+                sources: FfiConverterSequenceTypeCalendarSource.read(from: &buf), 
+                calendars: FfiConverterSequenceTypeEventCalendar.read(from: &buf), 
+                refused: FfiConverterSequenceTypeRefusedEventChange.read(from: &buf), 
+                updatedMs: FfiConverterOptionInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CalendarList, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeCalendarSource.write(value.sources, into: &buf)
+        FfiConverterSequenceTypeEventCalendar.write(value.calendars, into: &buf)
+        FfiConverterSequenceTypeRefusedEventChange.write(value.refused, into: &buf)
+        FfiConverterOptionInt64.write(value.updatedMs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCalendarList_lift(_ buf: RustBuffer) throws -> CalendarList {
+    return try FfiConverterTypeCalendarList.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCalendarList_lower(_ value: CalendarList) -> RustBuffer {
+    return FfiConverterTypeCalendarList.lower(value)
+}
+
+
+/**
+ * A mail account whose provider may have calendars for it.
+ */
+public struct CalendarMailLogin: Equatable, Hashable {
+    public var accountId: String
+    public var email: String
+    /**
+     * Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
+     * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+     */
+    public var provider: CalendarProvider?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(accountId: String, email: String, 
+        /**
+         * Sign in on this one's page (`Engine::begin_calendar_sign_in`, with `email`); with
+         * `None`, the mail account's password may do (`Engine::add_mail_account_calendars`).
+         */provider: CalendarProvider?) {
+        self.accountId = accountId
+        self.email = email
+        self.provider = provider
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CalendarMailLogin: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCalendarMailLogin: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CalendarMailLogin {
+        return
+            try CalendarMailLogin(
+                accountId: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                provider: FfiConverterOptionTypeCalendarProvider.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CalendarMailLogin, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterOptionTypeCalendarProvider.write(value.provider, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCalendarMailLogin_lift(_ buf: RustBuffer) throws -> CalendarMailLogin {
+    return try FfiConverterTypeCalendarMailLogin.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCalendarMailLogin_lower(_ value: CalendarMailLogin) -> RustBuffer {
+    return FfiConverterTypeCalendarMailLogin.lower(value)
+}
+
+
+/**
+ * An account, a link, or this device: what calendars come from.
+ */
+public struct CalendarSource: Equatable, Hashable {
+    public var id: String
+    public var origin: CalendarOrigin
+    public var name: String
+    /**
+     * The server sends invitations and answers itself: say that guests are told before an
+     * event with some is changed.
+     */
+    public var sendsInvitations: Bool
+    /**
+     * Its events have one reminder at most, and none after they began.
+     */
+    public var oneReminder: Bool
+    /**
+     * What went wrong with its last sync.
+     */
+    public var problem: CalendarProblem?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, origin: CalendarOrigin, name: String, 
+        /**
+         * The server sends invitations and answers itself: say that guests are told before an
+         * event with some is changed.
+         */sendsInvitations: Bool, 
+        /**
+         * Its events have one reminder at most, and none after they began.
+         */oneReminder: Bool, 
+        /**
+         * What went wrong with its last sync.
+         */problem: CalendarProblem?) {
+        self.id = id
+        self.origin = origin
+        self.name = name
+        self.sendsInvitations = sendsInvitations
+        self.oneReminder = oneReminder
+        self.problem = problem
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CalendarSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCalendarSource: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CalendarSource {
+        return
+            try CalendarSource(
+                id: FfiConverterString.read(from: &buf), 
+                origin: FfiConverterTypeCalendarOrigin.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                sendsInvitations: FfiConverterBool.read(from: &buf), 
+                oneReminder: FfiConverterBool.read(from: &buf), 
+                problem: FfiConverterOptionTypeCalendarProblem.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CalendarSource, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterTypeCalendarOrigin.write(value.origin, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.sendsInvitations, into: &buf)
+        FfiConverterBool.write(value.oneReminder, into: &buf)
+        FfiConverterOptionTypeCalendarProblem.write(value.problem, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCalendarSource_lift(_ buf: RustBuffer) throws -> CalendarSource {
+    return try FfiConverterTypeCalendarSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCalendarSource_lower(_ value: CalendarSource) -> RustBuffer {
+    return FfiConverterTypeCalendarSource.lower(value)
 }
 
 
@@ -10147,6 +11236,1069 @@ public func FfiConverterTypeEngineConfig_lift(_ buf: RustBuffer) throws -> Engin
 #endif
 @Sendable public func FfiConverterTypeEngineConfig_lower(_ value: EngineConfig) -> RustBuffer {
     return FfiConverterTypeEngineConfig.lower(value)
+}
+
+
+public struct EventCalendar: Equatable, Hashable {
+    public var id: String
+    public var sourceId: String
+    public var name: String
+    /**
+     * 0xRRGGBB.
+     */
+    public var color: UInt32
+    public var writable: Bool
+    /**
+     * Whether its events show.
+     */
+    public var shown: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, sourceId: String, name: String, 
+        /**
+         * 0xRRGGBB.
+         */color: UInt32, writable: Bool, 
+        /**
+         * Whether its events show.
+         */shown: Bool) {
+        self.id = id
+        self.sourceId = sourceId
+        self.name = name
+        self.color = color
+        self.writable = writable
+        self.shown = shown
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventCalendar: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventCalendar: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventCalendar {
+        return
+            try EventCalendar(
+                id: FfiConverterString.read(from: &buf), 
+                sourceId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                color: FfiConverterUInt32.read(from: &buf), 
+                writable: FfiConverterBool.read(from: &buf), 
+                shown: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventCalendar, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.sourceId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterUInt32.write(value.color, into: &buf)
+        FfiConverterBool.write(value.writable, into: &buf)
+        FfiConverterBool.write(value.shown, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventCalendar_lift(_ buf: RustBuffer) throws -> EventCalendar {
+    return try FfiConverterTypeEventCalendar.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventCalendar_lower(_ value: EventCalendar) -> RustBuffer {
+    return FfiConverterTypeEventCalendar.lower(value)
+}
+
+
+/**
+ * Everything about one time an event takes place.
+ */
+public struct EventDetails: Equatable, Hashable {
+    public var row: EventRow
+    public var notes: String
+    public var link: String
+    /**
+     * The address to join its call at, found in its link, place or notes.
+     */
+    public var join: String?
+    public var rule: EventRule?
+    /**
+     * The clock it is on, when it is not the one here.
+     */
+    public var zone: String?
+    public var organizer: EventPerson?
+    public var guests: [EventGuest]
+    /**
+     * Reminders, in minutes before the start.
+     */
+    public var reminders: [Int64]
+    public var privacy: EventPrivacy
+    public var categories: [String]
+    /**
+     * The calendar's server tells the organizer an answer given here; else
+     * `Engine::answer_event` gives an email to send.
+     */
+    public var serverTells: Bool
+    /**
+     * The calendar's server tells the guests when this event is changed or removed.
+     */
+    public var guestsTold: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(row: EventRow, notes: String, link: String, 
+        /**
+         * The address to join its call at, found in its link, place or notes.
+         */join: String?, rule: EventRule?, 
+        /**
+         * The clock it is on, when it is not the one here.
+         */zone: String?, organizer: EventPerson?, guests: [EventGuest], 
+        /**
+         * Reminders, in minutes before the start.
+         */reminders: [Int64], privacy: EventPrivacy, categories: [String], 
+        /**
+         * The calendar's server tells the organizer an answer given here; else
+         * `Engine::answer_event` gives an email to send.
+         */serverTells: Bool, 
+        /**
+         * The calendar's server tells the guests when this event is changed or removed.
+         */guestsTold: Bool) {
+        self.row = row
+        self.notes = notes
+        self.link = link
+        self.join = join
+        self.rule = rule
+        self.zone = zone
+        self.organizer = organizer
+        self.guests = guests
+        self.reminders = reminders
+        self.privacy = privacy
+        self.categories = categories
+        self.serverTells = serverTells
+        self.guestsTold = guestsTold
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventDetails: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventDetails: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventDetails {
+        return
+            try EventDetails(
+                row: FfiConverterTypeEventRow.read(from: &buf), 
+                notes: FfiConverterString.read(from: &buf), 
+                link: FfiConverterString.read(from: &buf), 
+                join: FfiConverterOptionString.read(from: &buf), 
+                rule: FfiConverterOptionTypeEventRule.read(from: &buf), 
+                zone: FfiConverterOptionString.read(from: &buf), 
+                organizer: FfiConverterOptionTypeEventPerson.read(from: &buf), 
+                guests: FfiConverterSequenceTypeEventGuest.read(from: &buf), 
+                reminders: FfiConverterSequenceInt64.read(from: &buf), 
+                privacy: FfiConverterTypeEventPrivacy.read(from: &buf), 
+                categories: FfiConverterSequenceString.read(from: &buf), 
+                serverTells: FfiConverterBool.read(from: &buf), 
+                guestsTold: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventDetails, into buf: inout [UInt8]) {
+        FfiConverterTypeEventRow.write(value.row, into: &buf)
+        FfiConverterString.write(value.notes, into: &buf)
+        FfiConverterString.write(value.link, into: &buf)
+        FfiConverterOptionString.write(value.join, into: &buf)
+        FfiConverterOptionTypeEventRule.write(value.rule, into: &buf)
+        FfiConverterOptionString.write(value.zone, into: &buf)
+        FfiConverterOptionTypeEventPerson.write(value.organizer, into: &buf)
+        FfiConverterSequenceTypeEventGuest.write(value.guests, into: &buf)
+        FfiConverterSequenceInt64.write(value.reminders, into: &buf)
+        FfiConverterTypeEventPrivacy.write(value.privacy, into: &buf)
+        FfiConverterSequenceString.write(value.categories, into: &buf)
+        FfiConverterBool.write(value.serverTells, into: &buf)
+        FfiConverterBool.write(value.guestsTold, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventDetails_lift(_ buf: RustBuffer) throws -> EventDetails {
+    return try FfiConverterTypeEventDetails.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventDetails_lower(_ value: EventDetails) -> RustBuffer {
+    return FfiConverterTypeEventDetails.lower(value)
+}
+
+
+/**
+ * An event as its editor has it: get one (`Engine::new_event_draft`,
+ * `Engine::event_draft`), change its fields, and hand it back whole.
+ */
+public struct EventDraft: Equatable, Hashable {
+    public var title: String
+    public var place: String
+    public var notes: String
+    public var link: String
+    public var allDay: Bool
+    /**
+     * Its first day and clock time. An event of whole days keeps a time for when it is no
+     * longer one.
+     */
+    public var start: String
+    /**
+     * Where it ends: for an event of whole days, on its last day.
+     */
+    public var end: String
+    /**
+     * The clock `start` is on ("America/New_York"); `None` is the same time wherever one
+     * is.
+     */
+    public var zone: String?
+    /**
+     * The end can have a clock of its own (a flight's).
+     */
+    public var endZone: String?
+    public var rule: EventRule?
+    /**
+     * Reminders, in minutes before the start (of an event of whole days, before midnight:
+     * -540 is nine that morning).
+     */
+    public var reminders: [Int64]
+    public var guests: [EventPerson]
+    public var free: Bool
+    public var privacy: EventPrivacy
+    public var categories: [String]
+    /**
+     * The event as it was when the editor opened, for the engine. Hand it back as it came.
+     */
+    public var was: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, place: String, notes: String, link: String, allDay: Bool, 
+        /**
+         * Its first day and clock time. An event of whole days keeps a time for when it is no
+         * longer one.
+         */start: String, 
+        /**
+         * Where it ends: for an event of whole days, on its last day.
+         */end: String, 
+        /**
+         * The clock `start` is on ("America/New_York"); `None` is the same time wherever one
+         * is.
+         */zone: String?, 
+        /**
+         * The end can have a clock of its own (a flight's).
+         */endZone: String?, rule: EventRule?, 
+        /**
+         * Reminders, in minutes before the start (of an event of whole days, before midnight:
+         * -540 is nine that morning).
+         */reminders: [Int64], guests: [EventPerson], free: Bool, privacy: EventPrivacy, categories: [String], 
+        /**
+         * The event as it was when the editor opened, for the engine. Hand it back as it came.
+         */was: String) {
+        self.title = title
+        self.place = place
+        self.notes = notes
+        self.link = link
+        self.allDay = allDay
+        self.start = start
+        self.end = end
+        self.zone = zone
+        self.endZone = endZone
+        self.rule = rule
+        self.reminders = reminders
+        self.guests = guests
+        self.free = free
+        self.privacy = privacy
+        self.categories = categories
+        self.was = was
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventDraft: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventDraft: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventDraft {
+        return
+            try EventDraft(
+                title: FfiConverterString.read(from: &buf), 
+                place: FfiConverterString.read(from: &buf), 
+                notes: FfiConverterString.read(from: &buf), 
+                link: FfiConverterString.read(from: &buf), 
+                allDay: FfiConverterBool.read(from: &buf), 
+                start: FfiConverterString.read(from: &buf), 
+                end: FfiConverterString.read(from: &buf), 
+                zone: FfiConverterOptionString.read(from: &buf), 
+                endZone: FfiConverterOptionString.read(from: &buf), 
+                rule: FfiConverterOptionTypeEventRule.read(from: &buf), 
+                reminders: FfiConverterSequenceInt64.read(from: &buf), 
+                guests: FfiConverterSequenceTypeEventPerson.read(from: &buf), 
+                free: FfiConverterBool.read(from: &buf), 
+                privacy: FfiConverterTypeEventPrivacy.read(from: &buf), 
+                categories: FfiConverterSequenceString.read(from: &buf), 
+                was: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventDraft, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.place, into: &buf)
+        FfiConverterString.write(value.notes, into: &buf)
+        FfiConverterString.write(value.link, into: &buf)
+        FfiConverterBool.write(value.allDay, into: &buf)
+        FfiConverterString.write(value.start, into: &buf)
+        FfiConverterString.write(value.end, into: &buf)
+        FfiConverterOptionString.write(value.zone, into: &buf)
+        FfiConverterOptionString.write(value.endZone, into: &buf)
+        FfiConverterOptionTypeEventRule.write(value.rule, into: &buf)
+        FfiConverterSequenceInt64.write(value.reminders, into: &buf)
+        FfiConverterSequenceTypeEventPerson.write(value.guests, into: &buf)
+        FfiConverterBool.write(value.free, into: &buf)
+        FfiConverterTypeEventPrivacy.write(value.privacy, into: &buf)
+        FfiConverterSequenceString.write(value.categories, into: &buf)
+        FfiConverterString.write(value.was, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventDraft_lift(_ buf: RustBuffer) throws -> EventDraft {
+    return try FfiConverterTypeEventDraft.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventDraft_lower(_ value: EventDraft) -> RustBuffer {
+    return FfiConverterTypeEventDraft.lower(value)
+}
+
+
+public struct EventGuest: Equatable, Hashable {
+    public var person: EventPerson
+    public var answer: EventAnswer
+    public var optional: Bool
+    /**
+     * One of the user's own addresses.
+     */
+    public var isMe: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(person: EventPerson, answer: EventAnswer, optional: Bool, 
+        /**
+         * One of the user's own addresses.
+         */isMe: Bool) {
+        self.person = person
+        self.answer = answer
+        self.optional = optional
+        self.isMe = isMe
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventGuest: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventGuest: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventGuest {
+        return
+            try EventGuest(
+                person: FfiConverterTypeEventPerson.read(from: &buf), 
+                answer: FfiConverterTypeEventAnswer.read(from: &buf), 
+                optional: FfiConverterBool.read(from: &buf), 
+                isMe: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventGuest, into buf: inout [UInt8]) {
+        FfiConverterTypeEventPerson.write(value.person, into: &buf)
+        FfiConverterTypeEventAnswer.write(value.answer, into: &buf)
+        FfiConverterBool.write(value.optional, into: &buf)
+        FfiConverterBool.write(value.isMe, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventGuest_lift(_ buf: RustBuffer) throws -> EventGuest {
+    return try FfiConverterTypeEventGuest.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventGuest_lower(_ value: EventGuest) -> RustBuffer {
+    return FfiConverterTypeEventGuest.lower(value)
+}
+
+
+/**
+ * An event of a calendar file in an email.
+ */
+public struct EventInvitation: Equatable, Hashable {
+    public var uid: String
+    public var title: String
+    public var place: String
+    public var startsAtMs: Int64
+    public var endsAtMs: Int64
+    public var firstDay: String?
+    public var lastDay: String?
+    public var repeats: Bool
+    public var cancelled: Bool
+    public var organizer: EventPerson?
+    public var stand: InvitationStand
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uid: String, title: String, place: String, startsAtMs: Int64, endsAtMs: Int64, firstDay: String?, lastDay: String?, repeats: Bool, cancelled: Bool, organizer: EventPerson?, stand: InvitationStand) {
+        self.uid = uid
+        self.title = title
+        self.place = place
+        self.startsAtMs = startsAtMs
+        self.endsAtMs = endsAtMs
+        self.firstDay = firstDay
+        self.lastDay = lastDay
+        self.repeats = repeats
+        self.cancelled = cancelled
+        self.organizer = organizer
+        self.stand = stand
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventInvitation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventInvitation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventInvitation {
+        return
+            try EventInvitation(
+                uid: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                place: FfiConverterString.read(from: &buf), 
+                startsAtMs: FfiConverterInt64.read(from: &buf), 
+                endsAtMs: FfiConverterInt64.read(from: &buf), 
+                firstDay: FfiConverterOptionString.read(from: &buf), 
+                lastDay: FfiConverterOptionString.read(from: &buf), 
+                repeats: FfiConverterBool.read(from: &buf), 
+                cancelled: FfiConverterBool.read(from: &buf), 
+                organizer: FfiConverterOptionTypeEventPerson.read(from: &buf), 
+                stand: FfiConverterTypeInvitationStand.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventInvitation, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uid, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.place, into: &buf)
+        FfiConverterInt64.write(value.startsAtMs, into: &buf)
+        FfiConverterInt64.write(value.endsAtMs, into: &buf)
+        FfiConverterOptionString.write(value.firstDay, into: &buf)
+        FfiConverterOptionString.write(value.lastDay, into: &buf)
+        FfiConverterBool.write(value.repeats, into: &buf)
+        FfiConverterBool.write(value.cancelled, into: &buf)
+        FfiConverterOptionTypeEventPerson.write(value.organizer, into: &buf)
+        FfiConverterTypeInvitationStand.write(value.stand, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventInvitation_lift(_ buf: RustBuffer) throws -> EventInvitation {
+    return try FfiConverterTypeEventInvitation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventInvitation_lower(_ value: EventInvitation) -> RustBuffer {
+    return FfiConverterTypeEventInvitation.lower(value)
+}
+
+
+/**
+ * An event: its calendar, and its address there.
+ */
+public struct EventKey: Equatable, Hashable {
+    public var calendarId: String
+    public var address: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(calendarId: String, address: String) {
+        self.calendarId = calendarId
+        self.address = address
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventKey: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventKey: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventKey {
+        return
+            try EventKey(
+                calendarId: FfiConverterString.read(from: &buf), 
+                address: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventKey, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.calendarId, into: &buf)
+        FfiConverterString.write(value.address, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventKey_lift(_ buf: RustBuffer) throws -> EventKey {
+    return try FfiConverterTypeEventKey.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventKey_lower(_ value: EventKey) -> RustBuffer {
+    return FfiConverterTypeEventKey.lower(value)
+}
+
+
+public struct EventPerson: Equatable, Hashable {
+    public var name: String?
+    public var email: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String?, email: String) {
+        self.name = name
+        self.email = email
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventPerson: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventPerson: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventPerson {
+        return
+            try EventPerson(
+                name: FfiConverterOptionString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventPerson, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.name, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventPerson_lift(_ buf: RustBuffer) throws -> EventPerson {
+    return try FfiConverterTypeEventPerson.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventPerson_lower(_ value: EventPerson) -> RustBuffer {
+    return FfiConverterTypeEventPerson.lower(value)
+}
+
+
+/**
+ * The moment a reminder is due, and what of.
+ */
+public struct EventReminder: Equatable, Hashable {
+    public var atMs: Int64
+    public var event: EventRow
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(atMs: Int64, event: EventRow) {
+        self.atMs = atMs
+        self.event = event
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventReminder: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventReminder: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventReminder {
+        return
+            try EventReminder(
+                atMs: FfiConverterInt64.read(from: &buf), 
+                event: FfiConverterTypeEventRow.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventReminder, into buf: inout [UInt8]) {
+        FfiConverterInt64.write(value.atMs, into: &buf)
+        FfiConverterTypeEventRow.write(value.event, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventReminder_lift(_ buf: RustBuffer) throws -> EventReminder {
+    return try FfiConverterTypeEventReminder.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventReminder_lower(_ value: EventReminder) -> RustBuffer {
+    return FfiConverterTypeEventReminder.lower(value)
+}
+
+
+/**
+ * The email that answers an invitation, for the user to look at and send.
+ */
+public struct EventReply: Equatable, Hashable {
+    public var to: EventPerson
+    /**
+     * The event's title, for the subject in the user's language.
+     */
+    public var title: String
+    public var answer: EventAnswer
+    /**
+     * The account to send it from, and which of its addresses was invited.
+     */
+    public var accountId: String?
+    public var from: String
+    /**
+     * The file that says it to the organizer's calendar: attach it as `invite.ics`, of type
+     * `text/calendar`.
+     */
+    public var file: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(to: EventPerson, 
+        /**
+         * The event's title, for the subject in the user's language.
+         */title: String, answer: EventAnswer, 
+        /**
+         * The account to send it from, and which of its addresses was invited.
+         */accountId: String?, from: String, 
+        /**
+         * The file that says it to the organizer's calendar: attach it as `invite.ics`, of type
+         * `text/calendar`.
+         */file: Data) {
+        self.to = to
+        self.title = title
+        self.answer = answer
+        self.accountId = accountId
+        self.from = from
+        self.file = file
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventReply {
+        return
+            try EventReply(
+                to: FfiConverterTypeEventPerson.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                answer: FfiConverterTypeEventAnswer.read(from: &buf), 
+                accountId: FfiConverterOptionString.read(from: &buf), 
+                from: FfiConverterString.read(from: &buf), 
+                file: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventReply, into buf: inout [UInt8]) {
+        FfiConverterTypeEventPerson.write(value.to, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterTypeEventAnswer.write(value.answer, into: &buf)
+        FfiConverterOptionString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.from, into: &buf)
+        FfiConverterData.write(value.file, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventReply_lift(_ buf: RustBuffer) throws -> EventReply {
+    return try FfiConverterTypeEventReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventReply_lower(_ value: EventReply) -> RustBuffer {
+    return FfiConverterTypeEventReply.lower(value)
+}
+
+
+/**
+ * One time an event takes place, as a list or a grid shows it.
+ */
+public struct EventRow: Equatable, Hashable {
+    public var key: EventKey
+    /**
+     * Which of its series it is, for the methods that ask; `None` for an event that does
+     * not repeat.
+     */
+    public var occurrence: String?
+    public var title: String
+    public var place: String
+    public var startsAtMs: Int64
+    public var endsAtMs: Int64
+    /**
+     * For an event of whole days, its first and last day (the same for one day). `None`
+     * for one with times.
+     */
+    public var firstDay: String?
+    public var lastDay: String?
+    /**
+     * Its calendar's, 0xRRGGBB.
+     */
+    public var color: UInt32
+    /**
+     * Its calendar takes changes.
+     */
+    public var writable: Bool
+    public var cancelled: Bool
+    /**
+     * It takes no time.
+     */
+    public var free: Bool
+    /**
+     * The user's answer, when they are invited.
+     */
+    public var answer: EventAnswer?
+    /**
+     * A change made here waits to be sent.
+     */
+    public var waits: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: EventKey, 
+        /**
+         * Which of its series it is, for the methods that ask; `None` for an event that does
+         * not repeat.
+         */occurrence: String?, title: String, place: String, startsAtMs: Int64, endsAtMs: Int64, 
+        /**
+         * For an event of whole days, its first and last day (the same for one day). `None`
+         * for one with times.
+         */firstDay: String?, lastDay: String?, 
+        /**
+         * Its calendar's, 0xRRGGBB.
+         */color: UInt32, 
+        /**
+         * Its calendar takes changes.
+         */writable: Bool, cancelled: Bool, 
+        /**
+         * It takes no time.
+         */free: Bool, 
+        /**
+         * The user's answer, when they are invited.
+         */answer: EventAnswer?, 
+        /**
+         * A change made here waits to be sent.
+         */waits: Bool) {
+        self.key = key
+        self.occurrence = occurrence
+        self.title = title
+        self.place = place
+        self.startsAtMs = startsAtMs
+        self.endsAtMs = endsAtMs
+        self.firstDay = firstDay
+        self.lastDay = lastDay
+        self.color = color
+        self.writable = writable
+        self.cancelled = cancelled
+        self.free = free
+        self.answer = answer
+        self.waits = waits
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventRow {
+        return
+            try EventRow(
+                key: FfiConverterTypeEventKey.read(from: &buf), 
+                occurrence: FfiConverterOptionString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                place: FfiConverterString.read(from: &buf), 
+                startsAtMs: FfiConverterInt64.read(from: &buf), 
+                endsAtMs: FfiConverterInt64.read(from: &buf), 
+                firstDay: FfiConverterOptionString.read(from: &buf), 
+                lastDay: FfiConverterOptionString.read(from: &buf), 
+                color: FfiConverterUInt32.read(from: &buf), 
+                writable: FfiConverterBool.read(from: &buf), 
+                cancelled: FfiConverterBool.read(from: &buf), 
+                free: FfiConverterBool.read(from: &buf), 
+                answer: FfiConverterOptionTypeEventAnswer.read(from: &buf), 
+                waits: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventRow, into buf: inout [UInt8]) {
+        FfiConverterTypeEventKey.write(value.key, into: &buf)
+        FfiConverterOptionString.write(value.occurrence, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.place, into: &buf)
+        FfiConverterInt64.write(value.startsAtMs, into: &buf)
+        FfiConverterInt64.write(value.endsAtMs, into: &buf)
+        FfiConverterOptionString.write(value.firstDay, into: &buf)
+        FfiConverterOptionString.write(value.lastDay, into: &buf)
+        FfiConverterUInt32.write(value.color, into: &buf)
+        FfiConverterBool.write(value.writable, into: &buf)
+        FfiConverterBool.write(value.cancelled, into: &buf)
+        FfiConverterBool.write(value.free, into: &buf)
+        FfiConverterOptionTypeEventAnswer.write(value.answer, into: &buf)
+        FfiConverterBool.write(value.waits, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventRow_lift(_ buf: RustBuffer) throws -> EventRow {
+    return try FfiConverterTypeEventRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventRow_lower(_ value: EventRow) -> RustBuffer {
+    return FfiConverterTypeEventRow.lower(value)
+}
+
+
+/**
+ * How an event repeats.
+ */
+public struct EventRule: Equatable, Hashable {
+    public var frequency: RuleFrequency
+    /**
+     * Every how many days, weeks, months or years.
+     */
+    public var interval: UInt32
+    /**
+     * Weekly: its days (none: the start's own). Monthly: "the first Thursday" (none: the
+     * day of the month it starts on).
+     */
+    public var weekdays: [RuleWeekday]
+    /**
+     * The last day it may fall on. Not with `count`.
+     */
+    public var until: String?
+    /**
+     * How many times. Not with `until`.
+     */
+    public var count: UInt32?
+    /**
+     * It repeats in a way the fields above do not say: show only that it repeats, and
+     * change nothing of it but its end.
+     */
+    public var custom: Bool
+    /**
+     * The rule as the calendar has it, for what is not in the fields. Hand it back as it
+     * came; empty for a new one.
+     */
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(frequency: RuleFrequency, 
+        /**
+         * Every how many days, weeks, months or years.
+         */interval: UInt32, 
+        /**
+         * Weekly: its days (none: the start's own). Monthly: "the first Thursday" (none: the
+         * day of the month it starts on).
+         */weekdays: [RuleWeekday], 
+        /**
+         * The last day it may fall on. Not with `count`.
+         */until: String?, 
+        /**
+         * How many times. Not with `until`.
+         */count: UInt32?, 
+        /**
+         * It repeats in a way the fields above do not say: show only that it repeats, and
+         * change nothing of it but its end.
+         */custom: Bool, 
+        /**
+         * The rule as the calendar has it, for what is not in the fields. Hand it back as it
+         * came; empty for a new one.
+         */text: String) {
+        self.frequency = frequency
+        self.interval = interval
+        self.weekdays = weekdays
+        self.until = until
+        self.count = count
+        self.custom = custom
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EventRule: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventRule: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventRule {
+        return
+            try EventRule(
+                frequency: FfiConverterTypeRuleFrequency.read(from: &buf), 
+                interval: FfiConverterUInt32.read(from: &buf), 
+                weekdays: FfiConverterSequenceTypeRuleWeekday.read(from: &buf), 
+                until: FfiConverterOptionString.read(from: &buf), 
+                count: FfiConverterOptionUInt32.read(from: &buf), 
+                custom: FfiConverterBool.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EventRule, into buf: inout [UInt8]) {
+        FfiConverterTypeRuleFrequency.write(value.frequency, into: &buf)
+        FfiConverterUInt32.write(value.interval, into: &buf)
+        FfiConverterSequenceTypeRuleWeekday.write(value.weekdays, into: &buf)
+        FfiConverterOptionString.write(value.until, into: &buf)
+        FfiConverterOptionUInt32.write(value.count, into: &buf)
+        FfiConverterBool.write(value.custom, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventRule_lift(_ buf: RustBuffer) throws -> EventRule {
+    return try FfiConverterTypeEventRule.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventRule_lower(_ value: EventRule) -> RustBuffer {
+    return FfiConverterTypeEventRule.lower(value)
 }
 
 
@@ -13543,6 +15695,63 @@ public func FfiConverterTypeQuotedHtml_lift(_ buf: RustBuffer) throws -> QuotedH
 }
 
 
+/**
+ * A change a calendar's server would not take. It is undone here.
+ */
+public struct RefusedEventChange: Equatable, Hashable {
+    public var title: String
+    public var problem: CalendarProblem
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, problem: CalendarProblem) {
+        self.title = title
+        self.problem = problem
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RefusedEventChange: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRefusedEventChange: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RefusedEventChange {
+        return
+            try RefusedEventChange(
+                title: FfiConverterString.read(from: &buf), 
+                problem: FfiConverterTypeCalendarProblem.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RefusedEventChange, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterTypeCalendarProblem.write(value.problem, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRefusedEventChange_lift(_ buf: RustBuffer) throws -> RefusedEventChange {
+    return try FfiConverterTypeRefusedEventChange.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRefusedEventChange_lower(_ value: RefusedEventChange) -> RustBuffer {
+    return FfiConverterTypeRefusedEventChange.lower(value)
+}
+
+
 public struct ReplyRef: Equatable, Hashable {
     public var threadId: String
     /**
@@ -13772,6 +15981,75 @@ public func FfiConverterTypeRowCopy_lift(_ buf: RustBuffer) throws -> RowCopy {
 #endif
 @Sendable public func FfiConverterTypeRowCopy_lower(_ value: RowCopy) -> RustBuffer {
     return FfiConverterTypeRowCopy.lower(value)
+}
+
+
+/**
+ * A weekday a rule names.
+ */
+public struct RuleWeekday: Equatable, Hashable {
+    /**
+     * 1 (Monday) to 7 (Sunday).
+     */
+    public var weekday: UInt8
+    /**
+     * Which one of the month: 0 every one, 1 the first, -1 the last.
+     */
+    public var which: Int32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * 1 (Monday) to 7 (Sunday).
+         */weekday: UInt8, 
+        /**
+         * Which one of the month: 0 every one, 1 the first, -1 the last.
+         */which: Int32) {
+        self.weekday = weekday
+        self.which = which
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RuleWeekday: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleWeekday: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleWeekday {
+        return
+            try RuleWeekday(
+                weekday: FfiConverterUInt8.read(from: &buf), 
+                which: FfiConverterInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RuleWeekday, into buf: inout [UInt8]) {
+        FfiConverterUInt8.write(value.weekday, into: &buf)
+        FfiConverterInt32.write(value.which, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleWeekday_lift(_ buf: RustBuffer) throws -> RuleWeekday {
+    return try FfiConverterTypeRuleWeekday.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRuleWeekday_lower(_ value: RuleWeekday) -> RustBuffer {
+    return FfiConverterTypeRuleWeekday.lower(value)
 }
 
 
@@ -16444,6 +18722,348 @@ public func FfiConverterTypeBlockKind_lift(_ buf: RustBuffer) throws -> BlockKin
 
 
 /**
+ * Where a calendar comes from.
+ */
+
+public enum CalendarOrigin: Equatable, Hashable {
+    
+    /**
+     * Kept on this device only.
+     */
+    case device
+    /**
+     * A calendar by link, read only.
+     */
+    case link(url: String
+    )
+    /**
+     * A Microsoft 365 or Outlook.com account, signed in to on Microsoft's page.
+     */
+    case microsoft(user: String
+    )
+    /**
+     * A Google account, signed in to on Google's page.
+     */
+    case google(user: String
+    )
+    /**
+     * An account on a calendar server. `mail_account_id` is the mail account whose password
+     * it signs in with, when it has none of its own.
+     */
+    case account(address: String, user: String, mailAccountId: String?
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension CalendarOrigin: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCalendarOrigin: FfiConverterRustBuffer {
+    typealias SwiftType = CalendarOrigin
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CalendarOrigin {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .device
+        
+        case 2: return .link(url: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 3: return .microsoft(user: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 4: return .google(user: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 5: return .account(address: try FfiConverterString.read(from: &buf), user: try FfiConverterString.read(from: &buf), mailAccountId: try FfiConverterOptionString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: CalendarOrigin, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .device:
+            writeInt(&buf, Int32(1))
+        
+        
+        case let .link(url):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(url, into: &buf)
+            
+        
+        case let .microsoft(user):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(user, into: &buf)
+            
+        
+        case let .google(user):
+            writeInt(&buf, Int32(4))
+            FfiConverterString.write(user, into: &buf)
+            
+        
+        case let .account(address,user,mailAccountId):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(address, into: &buf)
+            FfiConverterString.write(user, into: &buf)
+            FfiConverterOptionString.write(mailAccountId, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCalendarOrigin_lift(_ buf: RustBuffer) throws -> CalendarOrigin {
+    return try FfiConverterTypeCalendarOrigin.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCalendarOrigin_lower(_ value: CalendarOrigin) -> RustBuffer {
+    return FfiConverterTypeCalendarOrigin.lower(value)
+}
+
+
+
+/**
+ * Why a calendar account or link is not up to date.
+ */
+
+public enum CalendarProblem: Equatable, Hashable {
+    
+    /**
+     * No answer came: no connection, or no such server.
+     */
+    case offline
+    /**
+     * The server is busy or broken for now.
+     */
+    case later
+    /**
+     * The user name or password is not right, or there is none.
+     */
+    case signIn
+    /**
+     * It is not there (any more).
+     */
+    case gone
+    /**
+     * Someone else changed it in the meantime.
+     */
+    case changed
+    /**
+     * The server said no, with its own words when it had some.
+     */
+    case refused(said: String
+    )
+    /**
+     * The calendars are on another site's server. Ask before the password goes there, then
+     * find the account again with this address.
+     */
+    case elsewhere(url: String
+    )
+    /**
+     * What answered is no calendar server.
+     */
+    case noCalendars
+    /**
+     * The server has no way to repeat an event like that.
+     */
+    case `repeat`
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension CalendarProblem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCalendarProblem: FfiConverterRustBuffer {
+    typealias SwiftType = CalendarProblem
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CalendarProblem {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .offline
+        
+        case 2: return .later
+        
+        case 3: return .signIn
+        
+        case 4: return .gone
+        
+        case 5: return .changed
+        
+        case 6: return .refused(said: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 7: return .elsewhere(url: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 8: return .noCalendars
+        
+        case 9: return .`repeat`
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: CalendarProblem, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .offline:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .later:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .signIn:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .gone:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .changed:
+            writeInt(&buf, Int32(5))
+        
+        
+        case let .refused(said):
+            writeInt(&buf, Int32(6))
+            FfiConverterString.write(said, into: &buf)
+            
+        
+        case let .elsewhere(url):
+            writeInt(&buf, Int32(7))
+            FfiConverterString.write(url, into: &buf)
+            
+        
+        case .noCalendars:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .`repeat`:
+            writeInt(&buf, Int32(9))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCalendarProblem_lift(_ buf: RustBuffer) throws -> CalendarProblem {
+    return try FfiConverterTypeCalendarProblem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCalendarProblem_lower(_ value: CalendarProblem) -> RustBuffer {
+    return FfiConverterTypeCalendarProblem.lower(value)
+}
+
+
+
+/**
+ * Whose page the calendars are signed in to on, that open no other way
+ * (`Engine::begin_calendar_sign_in`).
+ */
+
+public enum CalendarProvider: Equatable, Hashable {
+    
+    case microsoft
+    case google
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension CalendarProvider: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCalendarProvider: FfiConverterRustBuffer {
+    typealias SwiftType = CalendarProvider
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CalendarProvider {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .microsoft
+        
+        case 2: return .google
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: CalendarProvider, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .microsoft:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .google:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCalendarProvider_lift(_ buf: RustBuffer) throws -> CalendarProvider {
+    return try FfiConverterTypeCalendarProvider.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCalendarProvider_lower(_ value: CalendarProvider) -> RustBuffer {
+    return FfiConverterTypeCalendarProvider.lower(value)
+}
+
+
+
+/**
  * What became of a message cancelled while it waited (`Engine::cancel_send`).
  */
 
@@ -16966,6 +19586,250 @@ public func FfiConverterTypeEncryptionState_lift(_ buf: RustBuffer) throws -> En
 
 
 /**
+ * What someone invited said.
+ */
+
+public enum EventAnswer: Equatable, Hashable {
+    
+    /**
+     * Nothing yet.
+     */
+    case none
+    case yes
+    case maybe
+    case no
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension EventAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = EventAnswer
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventAnswer {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .none
+        
+        case 2: return .yes
+        
+        case 3: return .maybe
+        
+        case 4: return .no
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: EventAnswer, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .none:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .yes:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .maybe:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .no:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventAnswer_lift(_ buf: RustBuffer) throws -> EventAnswer {
+    return try FfiConverterTypeEventAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventAnswer_lower(_ value: EventAnswer) -> RustBuffer {
+    return FfiConverterTypeEventAnswer.lower(value)
+}
+
+
+
+/**
+ * Who may see an event in a shared calendar.
+ */
+
+public enum EventPrivacy: Equatable, Hashable {
+    
+    case `public`
+    case `private`
+    /**
+     * Others see that the time is taken, and no more.
+     */
+    case confidential
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension EventPrivacy: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventPrivacy: FfiConverterRustBuffer {
+    typealias SwiftType = EventPrivacy
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventPrivacy {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .`public`
+        
+        case 2: return .`private`
+        
+        case 3: return .confidential
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: EventPrivacy, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .`public`:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .`private`:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .confidential:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventPrivacy_lift(_ buf: RustBuffer) throws -> EventPrivacy {
+    return try FfiConverterTypeEventPrivacy.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventPrivacy_lower(_ value: EventPrivacy) -> RustBuffer {
+    return FfiConverterTypeEventPrivacy.lower(value)
+}
+
+
+
+/**
+ * How much of a series a change is for.
+ */
+
+public enum EventScope: Equatable, Hashable {
+    
+    case one
+    /**
+     * This one and those after it.
+     */
+    case following
+    case all
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension EventScope: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEventScope: FfiConverterRustBuffer {
+    typealias SwiftType = EventScope
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventScope {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .one
+        
+        case 2: return .following
+        
+        case 3: return .all
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: EventScope, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .one:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .following:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .all:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEventScope_lift(_ buf: RustBuffer) throws -> EventScope {
+    return try FfiConverterTypeEventScope.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEventScope_lower(_ value: EventScope) -> RustBuffer {
+    return FfiConverterTypeEventScope.lower(value)
+}
+
+
+
+/**
  * Why a filter cannot be saved (`Engine::filter_problem`), for the app to say in its
  * language.
  */
@@ -17407,6 +20271,138 @@ public func FfiConverterTypeInboxCategory_lift(_ buf: RustBuffer) throws -> Inbo
 #endif
 @Sendable public func FfiConverterTypeInboxCategory_lower(_ value: InboxCategory) -> RustBuffer {
     return FfiConverterTypeInboxCategory.lower(value)
+}
+
+
+
+/**
+ * What can be done with an invitation's event.
+ */
+
+public enum InvitationStand: Equatable, Hashable {
+    
+    /**
+     * No calendar here takes it: offer the system's.
+     */
+    case elsewhere
+    /**
+     * Nothing to do: it was called off, or is somebody's answer.
+     */
+    case nothing
+    /**
+     * It can be put in this calendar.
+     */
+    case add(calendarId: String
+    )
+    /**
+     * It is in a calendar. `newer`: this copy is, and can be taken over
+     * (`update_from_invitation`).
+     */
+    case there(key: EventKey, newer: Bool
+    )
+    /**
+     * The user is asked to come, and said this so far. `key` once it is in a calendar;
+     * `server_tells` when that calendar's server sends the answer.
+     */
+    case invited(key: EventKey?, answer: EventAnswer, serverTells: Bool
+    )
+    /**
+     * It was called off and is still in the calendar: `remove_called_off`.
+     */
+    case calledOff(key: EventKey
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension InvitationStand: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInvitationStand: FfiConverterRustBuffer {
+    typealias SwiftType = InvitationStand
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InvitationStand {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .elsewhere
+        
+        case 2: return .nothing
+        
+        case 3: return .add(calendarId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 4: return .there(key: try FfiConverterTypeEventKey.read(from: &buf), newer: try FfiConverterBool.read(from: &buf)
+        )
+        
+        case 5: return .invited(key: try FfiConverterOptionTypeEventKey.read(from: &buf), answer: try FfiConverterTypeEventAnswer.read(from: &buf), serverTells: try FfiConverterBool.read(from: &buf)
+        )
+        
+        case 6: return .calledOff(key: try FfiConverterTypeEventKey.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: InvitationStand, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .elsewhere:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .nothing:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .add(calendarId):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(calendarId, into: &buf)
+            
+        
+        case let .there(key,newer):
+            writeInt(&buf, Int32(4))
+            FfiConverterTypeEventKey.write(key, into: &buf)
+            FfiConverterBool.write(newer, into: &buf)
+            
+        
+        case let .invited(key,answer,serverTells):
+            writeInt(&buf, Int32(5))
+            FfiConverterOptionTypeEventKey.write(key, into: &buf)
+            FfiConverterTypeEventAnswer.write(answer, into: &buf)
+            FfiConverterBool.write(serverTells, into: &buf)
+            
+        
+        case let .calledOff(key):
+            writeInt(&buf, Int32(6))
+            FfiConverterTypeEventKey.write(key, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvitationStand_lift(_ buf: RustBuffer) throws -> InvitationStand {
+    return try FfiConverterTypeInvitationStand.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeInvitationStand_lower(_ value: InvitationStand) -> RustBuffer {
+    return FfiConverterTypeInvitationStand.lower(value)
 }
 
 
@@ -18328,6 +21324,12 @@ enum NimbraError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case KeyImport(problem: KeyImportProblem
     )
+    /**
+     * A calendar's server did not do what was asked (`calendars.rs`): finding an account's
+     * calendars, or its sign-in.
+     */
+    case Calendar(problem: CalendarProblem
+    )
 
     
 
@@ -18395,6 +21397,9 @@ public struct FfiConverterTypeNimbraError: FfiConverterRustBuffer {
             )
         case 17: return .KeyImport(
             problem: try FfiConverterTypeKeyImportProblem.read(from: &buf)
+            )
+        case 18: return .Calendar(
+            problem: try FfiConverterTypeCalendarProblem.read(from: &buf)
             )
 
          default: throw UniffiInternalError.unexpectedEnumCase
@@ -18487,6 +21492,11 @@ public struct FfiConverterTypeNimbraError: FfiConverterRustBuffer {
         case let .KeyImport(problem):
             writeInt(&buf, Int32(17))
             FfiConverterTypeKeyImportProblem.write(problem, into: &buf)
+            
+        
+        case let .Calendar(problem):
+            writeInt(&buf, Int32(18))
+            FfiConverterTypeCalendarProblem.write(problem, into: &buf)
             
         }
     }
@@ -19141,6 +22151,86 @@ public func FfiConverterTypePushProvider_lift(_ buf: RustBuffer) throws -> PushP
 #endif
 @Sendable public func FfiConverterTypePushProvider_lower(_ value: PushProvider) -> RustBuffer {
     return FfiConverterTypePushProvider.lower(value)
+}
+
+
+
+
+public enum RuleFrequency: Equatable, Hashable {
+    
+    case daily
+    case weekly
+    case monthly
+    case yearly
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RuleFrequency: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleFrequency: FfiConverterRustBuffer {
+    typealias SwiftType = RuleFrequency
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleFrequency {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .daily
+        
+        case 2: return .weekly
+        
+        case 3: return .monthly
+        
+        case 4: return .yearly
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RuleFrequency, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .daily:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .weekly:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .monthly:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .yearly:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleFrequency_lift(_ buf: RustBuffer) throws -> RuleFrequency {
+    return try FfiConverterTypeRuleFrequency.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRuleFrequency_lower(_ value: RuleFrequency) -> RustBuffer {
+    return FfiConverterTypeRuleFrequency.lower(value)
 }
 
 
@@ -21681,6 +24771,102 @@ fileprivate struct FfiConverterOptionTypeDraftQuote: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeEventKey: FfiConverterRustBuffer {
+    typealias SwiftType = EventKey?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeEventKey.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeEventKey.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeEventPerson: FfiConverterRustBuffer {
+    typealias SwiftType = EventPerson?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeEventPerson.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeEventPerson.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeEventReply: FfiConverterRustBuffer {
+    typealias SwiftType = EventReply?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeEventReply.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeEventReply.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeEventRule: FfiConverterRustBuffer {
+    typealias SwiftType = EventRule?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeEventRule.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeEventRule.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeJmapDiscovery: FfiConverterRustBuffer {
     typealias SwiftType = JmapDiscovery?
 
@@ -22329,6 +25515,54 @@ fileprivate struct FfiConverterOptionTypeTimeOfDay: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeCalendarProblem: FfiConverterRustBuffer {
+    typealias SwiftType = CalendarProblem?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCalendarProblem.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCalendarProblem.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeCalendarProvider: FfiConverterRustBuffer {
+    typealias SwiftType = CalendarProvider?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCalendarProvider.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCalendarProvider.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeDiscovery: FfiConverterRustBuffer {
     typealias SwiftType = Discovery?
 
@@ -22345,6 +25579,30 @@ fileprivate struct FfiConverterOptionTypeDiscovery: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeDiscovery.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeEventAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = EventAnswer?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeEventAnswer.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeEventAnswer.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -22593,6 +25851,31 @@ fileprivate struct FfiConverterOptionTypeUnsubscribe: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceInt64: FfiConverterRustBuffer {
+    typealias SwiftType = [Int64]
+
+    public static func write(_ value: [Int64], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterInt64.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Int64] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Int64]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterInt64.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
     typealias SwiftType = [String]
 
@@ -22793,6 +26076,56 @@ fileprivate struct FfiConverterSequenceTypeAvatarSource: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCalendarMailLogin: FfiConverterRustBuffer {
+    typealias SwiftType = [CalendarMailLogin]
+
+    public static func write(_ value: [CalendarMailLogin], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCalendarMailLogin.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CalendarMailLogin] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CalendarMailLogin]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCalendarMailLogin.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCalendarSource: FfiConverterRustBuffer {
+    typealias SwiftType = [CalendarSource]
+
+    public static func write(_ value: [CalendarSource], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCalendarSource.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CalendarSource] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CalendarSource]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCalendarSource.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeContactEmail: FfiConverterRustBuffer {
     typealias SwiftType = [ContactEmail]
 
@@ -22860,6 +26193,181 @@ fileprivate struct FfiConverterSequenceTypeCopyOutcome: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCopyOutcome.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEventCalendar: FfiConverterRustBuffer {
+    typealias SwiftType = [EventCalendar]
+
+    public static func write(_ value: [EventCalendar], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEventCalendar.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EventCalendar] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EventCalendar]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEventCalendar.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEventGuest: FfiConverterRustBuffer {
+    typealias SwiftType = [EventGuest]
+
+    public static func write(_ value: [EventGuest], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEventGuest.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EventGuest] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EventGuest]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEventGuest.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEventInvitation: FfiConverterRustBuffer {
+    typealias SwiftType = [EventInvitation]
+
+    public static func write(_ value: [EventInvitation], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEventInvitation.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EventInvitation] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EventInvitation]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEventInvitation.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEventPerson: FfiConverterRustBuffer {
+    typealias SwiftType = [EventPerson]
+
+    public static func write(_ value: [EventPerson], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEventPerson.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EventPerson] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EventPerson]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEventPerson.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEventReminder: FfiConverterRustBuffer {
+    typealias SwiftType = [EventReminder]
+
+    public static func write(_ value: [EventReminder], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEventReminder.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EventReminder] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EventReminder]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEventReminder.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEventRow: FfiConverterRustBuffer {
+    typealias SwiftType = [EventRow]
+
+    public static func write(_ value: [EventRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEventRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EventRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EventRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEventRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEventRule: FfiConverterRustBuffer {
+    typealias SwiftType = [EventRule]
+
+    public static func write(_ value: [EventRule], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEventRule.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EventRule] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EventRule]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEventRule.read(from: &buf))
         }
         return seq
     }
@@ -23268,6 +26776,31 @@ fileprivate struct FfiConverterSequenceTypePushItem: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeRefusedEventChange: FfiConverterRustBuffer {
+    typealias SwiftType = [RefusedEventChange]
+
+    public static func write(_ value: [RefusedEventChange], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRefusedEventChange.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RefusedEventChange] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RefusedEventChange]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRefusedEventChange.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeRoleFolder: FfiConverterRustBuffer {
     typealias SwiftType = [RoleFolder]
 
@@ -23310,6 +26843,31 @@ fileprivate struct FfiConverterSequenceTypeRowCopy: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeRowCopy.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeRuleWeekday: FfiConverterRustBuffer {
+    typealias SwiftType = [RuleWeekday]
+
+    public static func write(_ value: [RuleWeekday], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRuleWeekday.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RuleWeekday] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RuleWeekday]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRuleWeekday.read(from: &buf))
         }
         return seq
     }
@@ -23635,6 +27193,31 @@ fileprivate struct FfiConverterSequenceTypeAvatarSourceId: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeAvatarSourceId.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCalendarProvider: FfiConverterRustBuffer {
+    typealias SwiftType = [CalendarProvider]
+
+    public static func write(_ value: [CalendarProvider], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCalendarProvider.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CalendarProvider] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CalendarProvider]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCalendarProvider.read(from: &buf))
         }
         return seq
     }
@@ -23979,6 +27562,58 @@ public func settingsBackupFileName() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_nimbra_ffi_fn_func_settings_backup_file_name(uniffiCallStatus
+    )
+})
+}
+/**
+ * The draft with its start moved to `start`: its end moves with it, so the event stays as
+ * long, and so do the days its rule names. Memory only.
+ */
+public func eventDraftStarting(draft: EventDraft, start: String)throws  -> EventDraft  {
+    return try  FfiConverterTypeEventDraft_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_event_draft_starting(
+        FfiConverterTypeEventDraft_lower(draft),
+        FfiConverterString.lower(start),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether the event ends before it starts, so that it can't be saved. Memory only.
+ */
+public func eventEndsBeforeStart(draft: EventDraft) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_event_ends_before_start(
+        FfiConverterTypeEventDraft_lower(draft),uniffiCallStatus
+    )
+})
+}
+/**
+ * The ways an event that starts on `day` can repeat, to pick from: daily, on weekdays,
+ * weekly, every two weeks, monthly on that day, monthly on that weekday ("the first
+ * Thursday", "the last"), yearly. Memory only.
+ */
+public func eventRuleChoices(day: String)throws  -> [EventRule]  {
+    return try  FfiConverterSequenceTypeEventRule.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_event_rule_choices(
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+})
+}
+/**
+ * The rule with `weekday` (1 Monday to 7 Sunday) on it, or no longer, for a weekly event
+ * that starts at `start`. The last one stays: a rule with none falls on the start's.
+ * Memory only.
+ */
+public func eventRuleToggling(rule: EventRule, weekday: UInt8, start: String)throws  -> EventRule  {
+    return try  FfiConverterTypeEventRule_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_event_rule_toggling(
+        FfiConverterTypeEventRule_lower(rule),
+        FfiConverterUInt8.lower(weekday),
+        FfiConverterString.lower(start),uniffiCallStatus
     )
 })
 }
@@ -24496,6 +28131,18 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_func_settings_backup_file_name() != 42142) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_func_event_draft_starting() != 62993) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_func_event_ends_before_start() != 23820) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_func_event_rule_choices() != 48628) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_func_event_rule_toggling() != 48985) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_func_draft_parts() != 55410) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -24656,6 +28303,117 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup() != 53960) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() != 55656) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_link() != 50100) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_device_calendar() != 5635) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_event() != 7777) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_from_invitation() != 8836) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_mail_account_calendars() != 39228) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_answer_event() != 3745) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_answer_invitation() != 41914) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() != 18904) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() != 31067) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() != 36037) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() != 45196) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_providers() != 5247) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendars() != 48092) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_change_event() != 17673) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_delete_device_calendar() != 31364) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_delete_event() != 30627) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_event() != 42283) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_event_changes_wait() != 47742) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_event_draft() != 62162) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_event_invitations() != 48937) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_event_reminders() != 8225) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_events() != 189) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_finish_calendar_sign_in() != 45836) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_move_event() != 7302) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_new_event_draft() != 31504) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_remove_calendar_source() != 60453) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_remove_called_off() != 20594) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_search_events() != 14890) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_seen_refused_event_changes() != 62499) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_calendar_color() != 41902) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_calendar_name() != 49836) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_calendar_password() != 15554) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_calendar_time_zone() != 37302) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_show_calendar() != 45838) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_sync_calendars() != 55528) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_update_from_invitation() != 61642) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() != 8538) {
