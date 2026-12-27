@@ -4,6 +4,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+## [0.1.132002] - 2026-12-27
+
 ### Added
 
 - **A Microsoft account's calendars come with its mail on iOS and Android**, as on the desktop. `Engine::begin_microsoft_sign_in_with_calendars` asks for both on one page, and `Engine::bring_mail_calendars` then adds the calendars with that sign-in, each account's once. It also says which accounts signed in for their mail alone, to offer Microsoft's page for them until `Engine::decline_mail_calendars`. They go when the account is removed. `microsoft::Config::with_calendars` is what asks.

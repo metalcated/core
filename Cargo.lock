@@ -2437,7 +2437,7 @@ dependencies = [
 
 [[package]]
 name = "nimbra-core"
-version = "0.1.132001"
+version = "0.1.132002"
 dependencies = [
  "anyhow",
  "apple-native-keyring-store",
@@ -2487,7 +2487,7 @@ dependencies = [
 
 [[package]]
 name = "nimbra-ffi"
-version = "0.1.132001"
+version = "0.1.132002"
 dependencies = [
  "anyhow",
  "chrono",
