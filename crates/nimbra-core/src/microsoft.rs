@@ -60,6 +60,9 @@ const SEND_SCOPE: &str = "https://graph.microsoft.com/Mail.Send";
 /// server about new mail in the inbox, and the notification shows its sender, subject and
 /// first words (`graph::message_preview`). The mail itself is still read over IMAP.
 const MAIL_SCOPE: &str = "https://graph.microsoft.com/Mail.Read";
+/// The calendars of the mailbox, in Microsoft Graph: asked for with the mail
+/// (`Config::with_calendars`), so that one sign-in does for both. The mail works without.
+const CALENDARS_SCOPE: &str = "https://graph.microsoft.com/Calendars.ReadWrite";
 /// What `AccountRef.oauth` says for an account that signs in here.
 pub const PROVIDER: &str = "microsoft";
 
@@ -91,6 +94,8 @@ pub struct Config {
     push: bool,
     /// The sign-in page also asks for `SEND_SCOPE` (`with_send`).
     send: bool,
+    /// The sign-in page also asks for `CALENDARS_SCOPE` (`with_calendars`).
+    calendars: bool,
 }
 
 impl Config {
@@ -117,6 +122,7 @@ impl Config {
             client_id: client_id.to_ascii_lowercase(),
             push: false,
             send: false,
+            calendars: false,
         })
     }
 
@@ -134,6 +140,14 @@ impl Config {
         self
     }
 
+    /// The same client, whose sign-ins also ask for the calendars of the account. An
+    /// organization that allows only what its admin approved would refuse the sign-in: the
+    /// app offers the mail alone then.
+    pub fn with_calendars(mut self) -> Self {
+        self.calendars = true;
+        self
+    }
+
     pub(crate) fn client_id(&self) -> &str {
         &self.client_id
     }
@@ -141,7 +155,12 @@ impl Config {
     /// What the sign-in page asks the user to allow.
     fn page_scope(&self) -> String {
         let mut scope = PAGE_SCOPE.to_string();
-        for (asked, more) in [(self.push, MAIL_SCOPE), (self.send, SEND_SCOPE)] {
+        let more = [
+            (self.push, MAIL_SCOPE),
+            (self.send, SEND_SCOPE),
+            (self.calendars, CALENDARS_SCOPE),
+        ];
+        for (asked, more) in more {
             if asked {
                 scope.push(' ');
                 scope.push_str(more);
@@ -1228,6 +1247,10 @@ mod tests {
         assert_eq!(
             scope(&config().with_push().with_send()),
             format!("{PAGE_SCOPE} {MAIL_SCOPE} {SEND_SCOPE}")
+        );
+        assert_eq!(
+            scope(&config().with_push().with_calendars()),
+            format!("{PAGE_SCOPE} {MAIL_SCOPE} {CALENDARS_SCOPE}")
         );
     }
 

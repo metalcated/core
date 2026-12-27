@@ -2423,7 +2423,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 [[package]]
 name = "nimbra-calendar"
 version = "0.1.0"
-source = "git+https://github.com/metalcated/desktop?rev=1da95d7e1c57f345c95bae0b564f6e5345bf1572#1da95d7e1c57f345c95bae0b564f6e5345bf1572"
+source = "git+https://github.com/metalcated/desktop?rev=35057f554821bb9777f2e1786a65dc58cab712b7#35057f554821bb9777f2e1786a65dc58cab712b7"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
