@@ -1289,7 +1289,9 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
     func addCalendarAccount(account: CalendarAccount) throws  -> String
     
@@ -1349,10 +1351,11 @@ public protocol EngineProtocol: AnyObject, Sendable {
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
     func bringMailCalendars() throws  -> MailCalendars
     
@@ -1365,15 +1368,17 @@ public protocol EngineProtocol: AnyObject, Sendable {
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
     func calendarMailLogins() throws  -> [CalendarMailLogin]
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */
     func calendarProviderOf(address: String)  -> CalendarProvider?
     
@@ -3759,7 +3764,9 @@ open func reviewSettingsBackup(bytes: Data)throws  -> BackupReview  {
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
 open func addCalendarAccount(account: CalendarAccount)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -3906,10 +3913,11 @@ open func beginCalendarSignIn(provider: CalendarProvider, redirectUri: String, s
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
 open func bringMailCalendars()throws  -> MailCalendars  {
     return try  FfiConverterTypeMailCalendars_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -3937,8 +3945,9 @@ open func calendarForNewEvent(chosen: String?)throws  -> String?  {
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
 open func calendarMailLogins()throws  -> [CalendarMailLogin]  {
     return try  FfiConverterSequenceTypeCalendarMailLogin.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -3950,9 +3959,10 @@ open func calendarMailLogins()throws  -> [CalendarMailLogin]  {
 }
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */
 open func calendarProviderOf(address: String) -> CalendarProvider?  {
     return try!  FfiConverterOptionTypeCalendarProvider.lift(try! rustCall() {
@@ -13555,7 +13565,7 @@ public func FfiConverterTypeLinkedMessage_lift(_ buf: RustBuffer) throws -> Link
 
 
 /**
- * What came of looking for the calendars of the Microsoft accounts of the mail
+ * What came of looking for the calendars of the Microsoft and Google accounts of the mail
  * (`Engine::bring_mail_calendars`).
  */
 public struct MailCalendars: Equatable, Hashable {
@@ -13564,9 +13574,10 @@ public struct MailCalendars: Equatable, Hashable {
      */
     public var added: [String]
     /**
-     * Those whose sign-in was not given for their calendars: offer Microsoft's page
-     * (`Engine::begin_calendar_sign_in`), until it was used or
-     * `Engine::decline_mail_calendars`.
+     * Those to offer, until they were added or `Engine::decline_mail_calendars`: Microsoft's
+     * page where a sign-in was not given for the calendars (`Engine::begin_calendar_sign_in`),
+     * and with no provider a Google account whose app password opens them
+     * (`Engine::add_mail_account_calendars`).
      */
     public var offers: [CalendarMailLogin]
 
@@ -13577,9 +13588,10 @@ public struct MailCalendars: Equatable, Hashable {
          * The addresses whose calendars were added, to say so.
          */added: [String], 
         /**
-         * Those whose sign-in was not given for their calendars: offer Microsoft's page
-         * (`Engine::begin_calendar_sign_in`), until it was used or
-         * `Engine::decline_mail_calendars`.
+         * Those to offer, until they were added or `Engine::decline_mail_calendars`: Microsoft's
+         * page where a sign-in was not given for the calendars (`Engine::begin_calendar_sign_in`),
+         * and with no provider a Google account whose app password opens them
+         * (`Engine::add_mail_account_calendars`).
          */offers: [CalendarMailLogin]) {
         self.added = added
         self.offers = offers
@@ -29645,7 +29657,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup() != 53960) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() != 55656) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() != 59428) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_link() != 50100) {
@@ -29672,16 +29684,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() != 18904) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() != 37611) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() != 48567) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() != 31067) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() != 36037) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() != 54306) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() != 45196) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() != 15261) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_calendar_providers() != 5247) {

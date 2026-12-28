@@ -2681,7 +2681,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup() and 0xFFFF) != 53960) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() and 0xFFFF) != 55656) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() and 0xFFFF) != 59428) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_link() and 0xFFFF) != 50100) {
@@ -2708,16 +2708,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() and 0xFFFF) != 18904) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() and 0xFFFF) != 37611) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() and 0xFFFF) != 48567) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() and 0xFFFF) != 31067) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() and 0xFFFF) != 36037) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() and 0xFFFF) != 54306) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() and 0xFFFF) != 45196) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() and 0xFFFF) != 15261) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_providers() and 0xFFFF) != 5247) {
@@ -4947,7 +4947,9 @@ public interface EngineInterface {
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
     fun `addCalendarAccount`(`account`: CalendarAccount): kotlin.String
     
@@ -5007,10 +5009,11 @@ public interface EngineInterface {
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
     fun `bringMailCalendars`(): MailCalendars
     
@@ -5023,15 +5026,17 @@ public interface EngineInterface {
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
     fun `calendarMailLogins`(): List<CalendarMailLogin>
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */
     fun `calendarProviderOf`(`address`: kotlin.String): CalendarProvider?
     
@@ -7576,7 +7581,9 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
     @Throws(NimbraException::class)override fun `addCalendarAccount`(`account`: CalendarAccount): kotlin.String {
             return FfiConverterString.lift(
@@ -7768,10 +7775,11 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
     @Throws(NimbraException::class)override fun `bringMailCalendars`(): MailCalendars {
             return FfiConverterTypeMailCalendars.lift(
@@ -7809,8 +7817,9 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
     @Throws(NimbraException::class)override fun `calendarMailLogins`(): List<CalendarMailLogin> {
             return FfiConverterSequenceTypeCalendarMailLogin.lift(
@@ -7827,9 +7836,10 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */override fun `calendarProviderOf`(`address`: kotlin.String): CalendarProvider? {
             return FfiConverterOptionalTypeCalendarProvider.lift(
     callWithHandle {
@@ -18274,7 +18284,7 @@ public object FfiConverterTypeLinkedMessage: FfiConverterRustBuffer<LinkedMessag
 
 
 /**
- * What came of looking for the calendars of the Microsoft accounts of the mail
+ * What came of looking for the calendars of the Microsoft and Google accounts of the mail
  * (`Engine::bring_mail_calendars`).
  */
 data class MailCalendars (
@@ -18284,9 +18294,10 @@ data class MailCalendars (
     var `added`: List<kotlin.String>
     , 
     /**
-     * Those whose sign-in was not given for their calendars: offer Microsoft's page
-     * (`Engine::begin_calendar_sign_in`), until it was used or
-     * `Engine::decline_mail_calendars`.
+     * Those to offer, until they were added or `Engine::decline_mail_calendars`: Microsoft's
+     * page where a sign-in was not given for the calendars (`Engine::begin_calendar_sign_in`),
+     * and with no provider a Google account whose app password opens them
+     * (`Engine::add_mail_account_calendars`).
      */
     var `offers`: List<CalendarMailLogin>
     

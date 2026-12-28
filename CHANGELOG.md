@@ -11,7 +11,7 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ### Changed
 
-- **A Google account's calendars open with an app password**, the one its mail uses, also those that come from a computer (`nimbra-calendar` as in the desktop app now).
+- **A Google account's calendars open with an app password**, the one its mail uses, also those that come from a computer (`nimbra-calendar` as in the desktop app now). `Engine::add_calendar_account` takes a Google address, and with `google.com` as its server one at a domain of its own. `Engine::bring_mail_calendars` adds those of a Google account whose app password was just given, and offers those of one from before, with no provider (`Engine::add_mail_account_calendars` opens them). They go when the account is removed. That password is sent to Google alone.
 
 ### Breaking
 
