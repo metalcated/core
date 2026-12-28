@@ -161,18 +161,6 @@ pub fn stored_sign_ins(
     signed_in.collect()
 }
 
-/// Whether a computer's sign-in would help this account: it is one a computer can give, and
-/// there is none here. Blocking (Keychain).
-pub fn lacks_sign_in(account: &AccountRef) -> bool {
-    let stored = match account.kind() {
-        Kind::Gmail => return false,
-        Kind::Imap => servers::stored_password(&account.id),
-        Kind::Microsoft => microsoft::stored_refresh_token(&account.id),
-        Kind::Jmap => jmap::stored_token(&account.id),
-    };
-    matches!(stored, Ok(None))
-}
-
 /// Keeps a computer's sign-ins for the accounts in `settings`, once its settings are in place
 /// (`Backup::apply`), and says which accounts they are for, by id. An account that has a
 /// sign-in keeps its own, and one that is reached another way here than on the computer gets

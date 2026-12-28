@@ -361,8 +361,7 @@ impl PairedPhone {
     }
 
     /// It came for what waits, with this. What it had and has no more was removed there, so it
-    /// is left out from now on. What waited and came some other way waits no more, and neither
-    /// does what is gone from here.
+    /// is left out from now on. What waited and came some other way waits no more.
     pub fn heard(&mut self, hello: &Hello, here: &[Here]) {
         let had = std::mem::take(&mut self.has);
         self.said(hello);
@@ -375,9 +374,29 @@ impl PairedPhone {
                 self.left_out.insert(own.id.clone());
             }
         }
+    }
+
+    /// It put away what it was `sent`, by ids, and has this now. Those it could not add are
+    /// left out rather than sent again each time it comes: they are named, to say so.
+    pub fn kept(&mut self, hello: &Hello, here: &[Here], sent: &[String]) -> Vec<String> {
+        self.heard(hello, here);
+        let refused: Vec<String> = sent
+            .iter()
+            .filter(|id| self.waiting.remove(*id))
+            .cloned()
+            .collect();
+        self.left_out.extend(refused.iter().cloned());
+        refused
+    }
+
+    /// Forgets what is gone from this computer: `here` is all that can go to a phone. Whether
+    /// there was any.
+    pub fn forget_gone(&mut self, here: &[Here]) -> bool {
+        let before = self.waiting.len() + self.left_out.len();
         let is_here = |id: &String| here.iter().any(|own| own.id == *id);
         self.waiting.retain(is_here);
         self.left_out.retain(is_here);
+        self.waiting.len() + self.left_out.len() != before
     }
 
     fn said(&mut self, hello: &Hello) {
@@ -506,10 +525,14 @@ struct Waiting {
     phones: Vec<(String, [u8; KEY])>,
     reply: Box<dyn Reply>,
     places: Places,
+    /// No other phone is let in.
+    done: AtomicBool,
+    /// Nor is one that is here answered further.
     over: AtomicBool,
 }
 
-/// The computer's side: answers its paired phones on the local network until it is dropped.
+/// The computer's side: answers its paired phones on the local network until it is dropped. One
+/// that is being answered then still gets its answer.
 pub struct Delivery {
     waiting: Arc<Waiting>,
 }
@@ -531,6 +554,7 @@ impl Delivery {
             phones,
             reply: Box::new(reply),
             places: Places::default(),
+            done: AtomicBool::new(false),
             over: AtomicBool::new(false),
         });
         let listening = waiting.clone();
@@ -540,15 +564,17 @@ impl Delivery {
         Ok(Delivery { waiting })
     }
 
-    /// Stops answering, a phone that is receiving too: what it did not keep still waits.
+    /// Stops answering, a phone that is receiving too: what it did not keep still waits. For
+    /// one that is not to have anything more.
     pub fn close(&self) {
         self.waiting.over.store(true, Ordering::SeqCst);
+        self.waiting.done.store(true, Ordering::SeqCst);
     }
 }
 
 impl Drop for Delivery {
     fn drop(&mut self) {
-        self.close();
+        self.waiting.done.store(true, Ordering::SeqCst);
     }
 }
 
@@ -556,7 +582,7 @@ impl Drop for Delivery {
 const LOOK_FOR_A_PHONE: Duration = Duration::from_millis(500);
 
 fn wait(listener: &TcpListener, waiting: &Arc<Waiting>) {
-    while !waiting.over.load(Ordering::SeqCst) {
+    while !waiting.done.load(Ordering::SeqCst) {
         let Ok((stream, peer)) = listener.accept() else {
             std::thread::sleep(LOOK_FOR_A_PHONE);
             continue;
@@ -830,6 +856,37 @@ mod tests {
         );
     }
 
+    /// A computer that is done, or closes, while a phone is being answered.
+    struct Ends(Arc<Mutex<Option<Delivery>>>, bool);
+
+    impl Reply for Ends {
+        fn parcel(&self, _: &str, _: &Hello) -> Option<Parcel> {
+            let delivery = locked(&self.0).take().unwrap();
+            if self.1 {
+                delivery.close();
+            }
+            Some(parcel())
+        }
+        fn kept(&self, _: &str, _: &Hello) {}
+    }
+
+    #[test]
+    fn a_phone_being_answered_gets_its_answer_unless_the_computer_closes() {
+        crate::testing::keychain_in_memory();
+        for (closes, comes) in [(false, Ok(true)), (true, Err(SetupError::Interrupted))] {
+            let pairing = Pairing::new(free_port().unwrap()).unwrap();
+            keep_pairing(&pairing).unwrap();
+            let slot = Arc::new(Mutex::new(None));
+            let ends = Ends(slot.clone(), closes);
+            let ids = [pairing.id.clone()];
+            // Held until it is in its place: the phone comes only after.
+            *locked(&slot) = Some(Delivery::open(pairing.port, &ids, ends).unwrap());
+            let computer = PairedComputer::of(&pairing);
+            let there = collect(&computer, &has(&[]), &never(), |_| has(&[]));
+            assert_eq!(there, comes);
+        }
+    }
+
     #[test]
     fn a_computer_that_waits_for_nobody_is_not_found_and_neither_is_a_forgotten_one() {
         let (_desk, delivery, computer) = paired(Some(parcel()));
@@ -898,7 +955,23 @@ mod tests {
         phone.want(&own("later"), true);
         assert_eq!(stands(&phone, "later"), OnPhone::Waiting);
         phone.heard(&said(&["old", "new"]), &here);
-        assert!(phone.waiting.is_empty());
+        assert_eq!(stands(&phone, "later"), OnPhone::Waiting);
+        assert!(phone.forget_gone(&here) && phone.waiting.is_empty());
+        assert!(!phone.forget_gone(&here));
+        // The phone could not add one it got: it is not sent again each time.
+        here.push(own("odd"));
+        phone.want(&own("odd"), true);
+        let sent = ["odd".to_string()];
+        let refused = phone.kept(&said(&["old", "new"]), &here, &sent);
+        assert_eq!(refused, sent);
+        assert_eq!(stands(&phone, "odd"), OnPhone::LeftOut);
+        phone.want(&own("odd"), true);
+        assert!(
+            phone
+                .kept(&said(&["old", "new", "odd"]), &here, &sent)
+                .is_empty()
+        );
+        assert_eq!(stands(&phone, "odd"), OnPhone::There);
         // Removed on the phone.
         phone.heard(&said(&["new"]), &here);
         assert_eq!(stands(&phone, "old"), OnPhone::LeftOut);

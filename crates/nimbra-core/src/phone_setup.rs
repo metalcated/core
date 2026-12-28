@@ -60,7 +60,7 @@ pub use paired::{
     Delivery, Hello, Here, OnPhone, PairedComputer, PairedPhone, Pairing, Parcel, Reply,
     calendar_mark, collect, forget_pairing, free_port, keep_pairing, mail_mark, stored_pairing,
 };
-pub use sign_ins::{Secret, SignIn, SignIns, keep_sign_ins, lacks_sign_in, stored_sign_ins};
+pub use sign_ins::{Secret, SignIn, SignIns, keep_sign_ins, stored_sign_ins};
 
 /// How long a code works.
 pub const LIFETIME: Duration = Duration::from_secs(120);

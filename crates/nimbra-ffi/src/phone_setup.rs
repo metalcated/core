@@ -202,13 +202,11 @@ impl From<&PairedComputer> for PhoneComputer {
 
 impl Engine {
     /// What this phone has, for a computer: by marks that say nothing to one that does not
-    /// have the same. An account it could give the sign-in of is not among them. Keychain, and
-    /// disk the first time.
+    /// have the same. Disk and Keychain the first time.
     fn hello(&self) -> Hello {
         let settings = locked(&self.settings).clone();
         let accounts = settings.accounts.iter();
-        let whole = accounts.filter(|account| !phone_setup::lacks_sign_in(account));
-        let mail = whole.map(|account| phone_setup::mail_mark(&account.email));
+        let mail = accounts.map(|account| phone_setup::mail_mark(&account.email));
         Hello {
             has: mail.chain(self.calendar_marks()).collect(),
             pairings: settings
@@ -291,7 +289,7 @@ impl Engine {
 impl Engine {
     /// Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
     /// its user those as there, and offers the others. It learns no address it does not have
-    /// itself. Keychain, and disk the first time.
+    /// itself. Disk and Keychain the first time.
     pub fn tell_phone_setup(&self, setup: Arc<PhoneSetup>) {
         *locked(&setup.hello) = self.hello();
     }
