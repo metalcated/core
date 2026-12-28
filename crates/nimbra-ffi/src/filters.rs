@@ -91,7 +91,8 @@ pub struct MailRule {
 pub struct RuleCondition {
     pub field: RuleField,
     pub how: RuleHow,
-    /// Any one of them is enough. None for `Attachment`.
+    /// Any one of them is enough, or for a `how` that says not, none of them may be so.
+    /// None for `Attachment`.
     pub values: Vec<String>,
 }
 
@@ -127,6 +128,13 @@ pub enum RuleHow {
     Ends,
     /// Matches a regular expression.
     Pattern,
+    // Each of them the other way around: "doesn't contain", "is not".
+    HasNot,
+    IsNot,
+    AtNot,
+    StartsNot,
+    EndsNot,
+    PatternNot,
 }
 
 /// The same variants, both ways.
@@ -161,7 +169,22 @@ same!(
     Attachment,
     Words
 );
-same!(RuleHow, rules::How, Has, Is, At, Starts, Ends, Pattern);
+same!(
+    RuleHow,
+    rules::How,
+    Has,
+    Is,
+    At,
+    Starts,
+    Ends,
+    Pattern,
+    HasNot,
+    IsNot,
+    AtNot,
+    StartsNot,
+    EndsNot,
+    PatternNot
+);
 
 impl From<rules::Condition> for RuleCondition {
     fn from(condition: rules::Condition) -> Self {
@@ -478,6 +501,8 @@ mod tests {
 
     #[test]
     fn filters_are_kept_in_order_for_each_account() {
+        // A test of the backup counts every account's filters.
+        let _held = crate::engine::locked(&crate::engine::tests::PREFERENCES);
         let engine = engine();
         let (id, _) = fake_account(&engine, "filters@example.org");
         let (other, _) = fake_account(&engine, "nofilters@example.org");
@@ -646,7 +671,15 @@ mod tests {
         let kept = engine.save_filter(id.clone(), plain.clone()).unwrap();
         assert_eq!((kept.query.as_str(), &kept.rule), ("from:ana", &None));
         assert_eq!(Some(filter_rule(kept)), plain.rule);
-        assert_eq!(rule_hows(RuleField::Body), [RuleHow::Has, RuleHow::Pattern]);
+        assert_eq!(
+            rule_hows(RuleField::Body),
+            [
+                RuleHow::Has,
+                RuleHow::HasNot,
+                RuleHow::Pattern,
+                RuleHow::PatternNot
+            ]
+        );
         let why = engine
             .filter_problem(id.clone(), pattern(RuleField::Subject, "("))
             .unwrap();

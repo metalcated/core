@@ -3072,7 +3072,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_remove_alias() and 0xFFFF) != 10695) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_rename_label() and 0xFFFF) != 64902) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_rename_label() and 0xFFFF) != 54657) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_save_draft() and 0xFFFF) != 49151) {
@@ -5937,9 +5937,9 @@ public interface EngineInterface {
     /**
      * Renames a label by its path: "Parent/Child" moves it inside Parent (made when it is
      * not there), a path without "/" to the top. The labels inside it move along, on every
-     * kind of account. The labels are read again after, as those inside are renamed (and
-     * an IMAP folder's id is its name): call `labels` or `mailboxes` for the new ones.
-     * Network.
+     * kind of account, and the account's filters follow. The labels are read again after,
+     * as those inside are renamed (and an IMAP folder's id is its name): call `labels` or
+     * `mailboxes` for the new ones, and `filters`. Network.
      */
     fun `renameLabel`(`accountId`: kotlin.String, `labelId`: kotlin.String, `name`: kotlin.String)
     
@@ -10179,9 +10179,9 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     /**
      * Renames a label by its path: "Parent/Child" moves it inside Parent (made when it is
      * not there), a path without "/" to the top. The labels inside it move along, on every
-     * kind of account. The labels are read again after, as those inside are renamed (and
-     * an IMAP folder's id is its name): call `labels` or `mailboxes` for the new ones.
-     * Network.
+     * kind of account, and the account's filters follow. The labels are read again after,
+     * as those inside are renamed (and an IMAP folder's id is its name): call `labels` or
+     * `mailboxes` for the new ones, and `filters`. Network.
      */
     @Throws(NimbraException::class)override fun `renameLabel`(`accountId`: kotlin.String, `labelId`: kotlin.String, `name`: kotlin.String)
         = 
@@ -21026,7 +21026,8 @@ data class RuleCondition (
     var `how`: RuleHow
     , 
     /**
-     * Any one of them is enough. None for `Attachment`.
+     * Any one of them is enough, or for a `how` that says not, none of them may be so.
+     * None for `Attachment`.
      */
     var `values`: List<kotlin.String>
     
@@ -26656,7 +26657,13 @@ enum class RuleHow {
     /**
      * Matches a regular expression.
      */
-    PATTERN;
+    PATTERN,
+    HAS_NOT,
+    IS_NOT,
+    AT_NOT,
+    STARTS_NOT,
+    ENDS_NOT,
+    PATTERN_NOT;
 
     
 

@@ -14,9 +14,12 @@
 //! - Every filter that matches applies. Trash wins over the rest. A label is added by each
 //!   filter that adds one; a message moves to one folder only, the first matching filter's
 //!   (an account that keeps mail in folders has a message in one).
-//! - A filter whose label or folder is gone (deleted or renamed) skips only that: nothing
-//!   is made for it, and a move that cannot happen leaves the mail in the inbox. One whose
-//!   search names a label that is gone (`in:Name`) does nothing, rather than guess.
+//! - A label or folder renamed here takes the filters along (`follow`), with those inside
+//!   it.
+//! - A filter whose label or folder is gone (deleted, or a folder renamed elsewhere, whose
+//!   id is its name) skips only that: nothing is made for it, and a move that cannot happen
+//!   leaves the mail in the inbox. One whose search names a label that is gone (`in:Name`)
+//!   does nothing, rather than guess.
 //! - A change that fails leaves the mail told about as any new mail, and is tried again by
 //!   the next sweep.
 //! - Nothing is asked of the server while an account has no filters. With some, what the
@@ -445,6 +448,77 @@ pub fn reorder(store: &Store, id: &str, to: usize) -> Result<()> {
         }
     })?;
     Ok(())
+}
+
+/// The account's filters follow `label`, one of its labels or folders, renamed to `name` (a
+/// new name, a new place or both), and those inside it, which moved along: what they add
+/// or move to, by the ids of `after` (an IMAP folder's id is its name, so a rename gives it
+/// another), and the names their searches look in (`in:Name`). `before` and `after`: the
+/// account's labels as listed before the rename and since. Gives back how many changed.
+/// Blocking (disk, where any does).
+pub fn follow(
+    store: &Store,
+    before: &[mail::Label],
+    after: &[mail::Label],
+    label: &mail::Label,
+    name: &str,
+) -> Result<usize> {
+    // Only labels of its kind: an IMAP account may have a folder and a tag by one name.
+    let ids: HashMap<&str, &str> = before
+        .iter()
+        .filter(|l| l.kind == label.kind)
+        .filter_map(|l| {
+            let now = renamed(&l.name, &label.name, name)?;
+            let to = after.iter().find(|a| a.kind == l.kind && a.name == now)?;
+            (to.id != l.id).then_some((l.id.as_str(), to.id.as_str()))
+        })
+        .collect();
+    // A name another label still has stays that one's.
+    let taken = |name: &str| after.iter().any(|l| l.name.to_lowercase() == name);
+    let named = |was: &str| {
+        renamed(was, &label.name, name).filter(|now| now != was && !taken(&was.to_lowercase()))
+    };
+    let followed = |filter: &Filter| {
+        let mut filter = filter.clone();
+        for id in filter.labels.iter_mut().chain(&mut filter.move_to) {
+            if let Some(to) = ids.get(id.as_str()) {
+                *id = to.to_string();
+            }
+        }
+        if let Some(query) = rules::with_names(&filter.query, named) {
+            filter.query = query;
+        }
+        for condition in filter.rule.iter_mut().flat_map(Rule::conditions_mut) {
+            condition.follow(named);
+        }
+        filter
+    };
+    // Most often there is nothing to write.
+    if list(store).iter().all(|f| followed(f) == *f) {
+        return Ok(0);
+    }
+    let mut changed = 0;
+    store.update(KEY, |kept: &mut Kept| {
+        changed = 0;
+        for filter in &mut kept.filters {
+            let now = followed(filter);
+            changed += usize::from(now != *filter);
+            *filter = now;
+        }
+    })?;
+    Ok(changed)
+}
+
+/// Where the label or folder at the path `name` is once the one at `old` is renamed to
+/// `new`: `None` when it is neither that one nor inside it. Any case, as names are searched.
+fn renamed(name: &str, old: &str, new: &str) -> Option<String> {
+    let mut rest = name.split('/');
+    for part in old.split('/') {
+        if rest.next()?.to_lowercase() != part.to_lowercase() {
+            return None;
+        }
+    }
+    Some(rest.fold(new.to_string(), |path, part| format!("{path}/{part}")))
 }
 
 /// What the filters that matched one message add up to.
@@ -1946,6 +2020,117 @@ mod tests {
         };
         let plan = Plan::of([&mixed], Some(&known));
         assert!(plan.folder.is_none() && plan.read && !plan.archive);
+    }
+
+    #[test]
+    fn filters_follow_a_renamed_folder_and_those_inside_it() {
+        use mail::Label;
+        let store = Store::temp();
+        // As an IMAP account lists them: a folder's id is its name.
+        let folder = |name: &str| Label::new(format!("f-{name}"), name);
+        let before = [
+            folder("Orders"),
+            folder("Orders/Shipped"),
+            folder("Orders old"),
+            Label::tag("k-orders", "Orders"),
+        ];
+        let after = [
+            folder("Shop/Bought"),
+            folder("Shop/Bought/Shipped"),
+            folder("Orders old"),
+            Label::tag("k-orders", "Orders"),
+        ];
+        let to = |id: &str| {
+            let id = id.to_string();
+            move |f: &mut Filter| f.move_to = Some(id)
+        };
+        add(&store, "from:a", to("f-Orders"));
+        add(&store, "from:b", to("f-Orders/Shipped"));
+        add(&store, "from:c", to("f-Orders old"));
+        add(&store, "from:d", |f| f.labels = vec!["k-orders".into()]);
+        let kept = list(&store);
+        assert_eq!(
+            follow(&store, &before, &after, &before[0], "Shop/Bought").unwrap(),
+            2
+        );
+        let now = list(&store);
+        let places: Vec<Vec<&str>> = now.iter().map(|f| f.places().collect()).collect();
+        assert_eq!(
+            places,
+            [
+                ["f-Shop/Bought"],
+                ["f-Shop/Bought/Shipped"],
+                ["f-Orders old"],
+                ["k-orders"]
+            ]
+        );
+        // Nothing else of them changes, and back again they are as they were.
+        let ids = |list: &[Filter]| list.iter().map(|f| f.id.clone()).collect::<Vec<_>>();
+        assert_eq!(ids(&now), ids(&kept));
+        follow(&store, &after, &before, &after[0], "Orders").unwrap();
+        assert_eq!(list(&store), kept);
+        // One renamed to a name that was another's id takes only its own along.
+        let swapped = [folder("Orders old"), folder("Orders")];
+        let was = [folder("Orders"), folder("Orders older")];
+        assert_eq!(
+            follow(&store, &was, &swapped, &was[0], "Orders old").unwrap(),
+            1
+        );
+        // Another account's filters, or a folder none names: nothing to do.
+        assert_eq!(
+            follow(&Store::temp(), &before, &after, &before[0], "Shop/Bought").unwrap(),
+            0
+        );
+    }
+
+    #[test]
+    fn a_search_in_a_renamed_label_looks_in_it_by_its_new_name() {
+        use mail::Label;
+        let store = Store::temp();
+        // Where a label keeps its id (Gmail), only its name changes.
+        let before = [
+            Label::new("L1", "Work"),
+            Label::new("L2", "Work/Big clients"),
+            Label::new("L3", "Workshop"),
+        ];
+        let after = [
+            Label::new("L1", "Job"),
+            Label::new("L2", "Job/Big clients"),
+            Label::new("L3", "Workshop"),
+        ];
+        add(&store, "invoice in:work", |f| f.star = true);
+        add(&store, "invoice -in:\"Work/Big clients\"", |f| {
+            f.star = true
+        });
+        add(&store, "invoice in:Workshop", |f| f.star = true);
+        add(&store, "", |f| {
+            f.star = true;
+            f.rule = Some(Rule {
+                when: vec![
+                    rules::Condition::new(rules::Field::Subject, rules::How::Pattern, r"#\d+"),
+                    rules::Condition::new(rules::Field::Words, rules::How::HasNot, "in:Work"),
+                ],
+                ..Rule::default()
+            });
+        });
+        assert_eq!(
+            follow(&store, &before, &after, &before[0], "Job").unwrap(),
+            3
+        );
+        let now = list(&store);
+        assert_eq!(now[0].query, "invoice in:Job");
+        assert_eq!(now[1].query, "invoice -in:\"Job/Big clients\"");
+        assert_eq!(now[2].query, "invoice in:Workshop");
+        assert_eq!(now[3].as_rule().when[1].values, ["in:Job"]);
+        // A folder renamed while a tag keeps the name: the search still finds the tag.
+        let store = Store::temp();
+        add(&store, "invoice in:Work", |f| f.star = true);
+        let before = [Label::new("fW", "Work"), Label::tag("kW", "Work")];
+        let after = [Label::new("fJ", "Job"), Label::tag("kW", "Work")];
+        assert_eq!(
+            follow(&store, &before, &after, &before[0], "Job").unwrap(),
+            0
+        );
     }
 
     #[test]

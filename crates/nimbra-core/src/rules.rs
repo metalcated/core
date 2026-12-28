@@ -4,14 +4,16 @@
 //!
 //! - A rule is conditions, all of which must match (or, with `any`, one), and exceptions,
 //!   none of which may. A condition is a part of the message (`Field`), how it is compared
-//!   (`How`) and one or more values, any one of which is enough.
+//!   (`How`) and one or more values, any one of which is enough. Compared the other way
+//!   around (`How::is_not`, "doesn't contain"), none of the values may be so.
 //! - It is judged on this device, on what is known of a message (`filters::Probe`): the
 //!   list's row settles what it can, and only a rule it cannot settle reads the message.
 //! - Upper and lower case never matter, nor how a text's spaces and lines are broken, but
 //!   for a pattern, which gets the text as it is.
 //! - A rule a search can say after all is kept as that search (`Rule::to_search`), so what
 //!   reads only searches (an older version, another device) has it too, and any search can
-//!   be shown as conditions (`Rule::of_search`).
+//!   be shown as conditions (`Rule::of_search`). One with a "doesn't contain" stays a rule,
+//!   to be shown again as it was made: as a search it would come back as an exception.
 //! - No server is asked to run one. For the mail already there, `Rule::narrowed` is what the
 //!   account's own search can narrow it down to first.
 
@@ -50,7 +52,8 @@ pub struct Condition {
     pub field: Field,
     #[serde(default)]
     pub how: How,
-    /// Any one of them is enough. None for `Field::Attachment`.
+    /// Any one of them is enough (`How::is_not`: none of them may be so). None for
+    /// `Field::Attachment`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub values: Vec<String>,
 }
@@ -92,6 +95,35 @@ pub enum How {
     Ends,
     /// Matches a regular expression (the `regex` crate's), anywhere in it.
     Pattern,
+    // Each of them the other way around: none of the values may be so. Names of their own,
+    // as they are saved, so that a version without them cannot take one for its opposite:
+    // it reads no rule at all, which matches nothing (`Filter::rule`).
+    HasNot,
+    IsNot,
+    AtNot,
+    StartsNot,
+    EndsNot,
+    PatternNot,
+}
+
+impl How {
+    /// How it compares, whichever way around.
+    pub fn plain(self) -> How {
+        match self {
+            How::HasNot => How::Has,
+            How::IsNot => How::Is,
+            How::AtNot => How::At,
+            How::StartsNot => How::Starts,
+            How::EndsNot => How::Ends,
+            How::PatternNot => How::Pattern,
+            plain => plain,
+        }
+    }
+
+    /// Whether it is the other way around: "doesn't contain", "is not".
+    pub fn is_not(self) -> bool {
+        self != self.plain()
+    }
 }
 
 impl Field {
@@ -118,18 +150,33 @@ impl Field {
         match self {
             Field::From | Field::To | Field::Cc | Field::Recipient => &[
                 How::Has,
+                How::HasNot,
                 How::Is,
+                How::IsNot,
                 How::At,
+                How::AtNot,
                 How::Starts,
+                How::StartsNot,
                 How::Ends,
+                How::EndsNot,
                 How::Pattern,
+                How::PatternNot,
             ],
-            Field::Subject | Field::File => {
-                &[How::Has, How::Is, How::Starts, How::Ends, How::Pattern]
-            }
+            Field::Subject | Field::File => &[
+                How::Has,
+                How::HasNot,
+                How::Is,
+                How::IsNot,
+                How::Starts,
+                How::StartsNot,
+                How::Ends,
+                How::EndsNot,
+                How::Pattern,
+                How::PatternNot,
+            ],
             // A whole text is never typed, and where one ends is a signature's business.
-            Field::Body | Field::Text => &[How::Has, How::Pattern],
-            Field::Attachment | Field::Words => &[How::Has],
+            Field::Body | Field::Text => &[How::Has, How::HasNot, How::Pattern, How::PatternNot],
+            Field::Attachment | Field::Words => &[How::Has, How::HasNot],
         }
     }
 }
@@ -195,11 +242,14 @@ impl Condition {
             return None;
         }
         if self.field == Field::Attachment {
-            return Some(Condition::attachment());
+            return Some(Condition {
+                how: self.how,
+                ..Condition::attachment()
+            });
         }
         let mut values: Vec<String> = Vec::new();
         for value in &self.values {
-            let value = match self.how {
+            let value = match self.how.plain() {
                 // Its spaces are part of it.
                 How::Pattern => value.trim().to_string(),
                 // "@shop.example" and "*.shop.example" are that domain.
@@ -223,8 +273,10 @@ impl Condition {
 
     /// Its values as search terms, where the account's search has a word for it: any one of
     /// them is enough. What it finds is not only what matches unless `How::Has` is asked.
+    /// None for what a message must not have: searched for its opposite, an account would
+    /// leave out mail that matches.
     fn terms(&self) -> Option<Vec<Term>> {
-        if self.how == How::Pattern {
+        if self.how == How::Pattern || self.how.is_not() {
             return None;
         }
         let term = |what: What| Term { not: false, what };
@@ -256,6 +308,18 @@ impl Condition {
         (!terms.is_empty()).then_some(terms)
     }
 
+    /// The labels its search looks in by name (`in:Name`) under the names they have now
+    /// (`now`: `None` for one that keeps its name).
+    pub(crate) fn follow(&mut self, now: impl Fn(&str) -> Option<String> + Copy) {
+        if self.field == Field::Words {
+            for value in &mut self.values {
+                if let Some(search) = with_names(value, now) {
+                    *value = search;
+                }
+            }
+        }
+    }
+
     /// Whether a search says exactly this, and not only something near it.
     fn is_a_search(&self) -> bool {
         self.how == How::Has && !matches!(self.field, Field::Body | Field::Text)
@@ -270,6 +334,10 @@ fn typed(query: &Query) -> Option<String> {
 }
 
 impl Rule {
+    pub(crate) fn conditions_mut(&mut self) -> impl Iterator<Item = &mut Condition> {
+        self.when.iter_mut().chain(&mut self.unless)
+    }
+
     /// Without what says nothing (`Condition::tidied`).
     pub fn tidied(&self) -> Rule {
         let tidied = |list: &[Condition]| {
@@ -441,7 +509,7 @@ impl Rule {
     }
 
     /// The search that finds the mail already there that may match, to judge only that:
-    /// `None` when it can be anywhere (a pattern alone). It finds what the account's own
+    /// `None` when it can be anywhere (a pattern alone, or only what mail must not have). It finds what the account's own
     /// search finds: on Gmail, whole words.
     pub fn narrowed(&self) -> Option<String> {
         let rule = self.tidied();
@@ -457,7 +525,7 @@ impl Rule {
         for condition in &rule.when {
             let mut wider = query.clone();
             match (condition.field, condition.values.as_slice()) {
-                (Field::Words, [words]) => {
+                (Field::Words, [words]) if !condition.how.is_not() => {
                     wider
                         .groups
                         .extend(Query::parse(words).unwrap_or_default().groups);
@@ -487,7 +555,10 @@ pub(crate) struct Ready {
 
 struct Test {
     field: Field,
+    /// How it compares, whichever way around (`How::plain`).
     how: How,
+    /// The other way around: it matches what is not so.
+    not: bool,
     /// In lowercase, their spaces single; none for a pattern or a search.
     values: Vec<String>,
     patterns: Vec<Regex>,
@@ -537,7 +608,8 @@ impl Test {
     fn of(condition: &Condition) -> Result<Test, Problem> {
         let mut test = Test {
             field: condition.field,
-            how: condition.how,
+            how: condition.how.plain(),
+            not: condition.how.is_not(),
             values: Vec::new(),
             patterns: Vec::new(),
             searches: Vec::new(),
@@ -548,7 +620,7 @@ impl Test {
             return Err(Problem::TooLong);
         }
         for value in &condition.values {
-            if condition.how == How::Pattern {
+            if test.how == How::Pattern {
                 test.patterns.push(pattern(value)?);
             } else if condition.field == Field::Words {
                 let query = Query::parse(value).map_err(|_| Problem::NotASearch)?;
@@ -564,7 +636,7 @@ impl Test {
     }
 
     /// Whether it tells some mail from the rest: not a pattern anything matches, nor a
-    /// search every new message matches.
+    /// search every new message matches. The other way around, those match nothing.
     fn picks(&self) -> bool {
         let anything = |p: &Regex| p.is_match("") && p.is_match("\u{2}") && p.is_match("x\u{2}q 7");
         !self.patterns.iter().any(anything) && self.searches.iter().all(crate::filters::picks)
@@ -611,6 +683,11 @@ impl Test {
     }
 
     fn matches(&self, probe: &Probe, label: &impl Fn(&str) -> Option<String>) -> Option<bool> {
+        self.so(probe, label).map(|so| so != self.not)
+    }
+
+    /// Whether the message is so, whichever way around it is asked.
+    fn so(&self, probe: &Probe, label: &impl Fn(&str) -> Option<String>) -> Option<bool> {
         let people = |people: &Option<Vec<(String, String)>>| {
             people
                 .as_ref()
@@ -923,6 +1000,22 @@ pub(crate) fn says_me(query: &Query) -> bool {
     query.with_me(&["someone@example.com"]) != *query
 }
 
+/// A search with the labels it names (`in:Name`) by the names `now` gives them: `None` when
+/// it names none of those, or could not be typed with them.
+pub(crate) fn with_names(search: &str, now: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let mut query = Query::parse(search).ok()?;
+    let mut changed = false;
+    for term in query.groups.iter_mut().flat_map(|group| &mut group.0) {
+        if let What::In(query::Place::Named(name)) = &mut term.what
+            && let Some(to) = now(name)
+        {
+            *name = to;
+            changed = true;
+        }
+    }
+    changed.then(|| typed(&query)).flatten()
+}
+
 /// The labels a search names (`in:Name`), in lowercase.
 pub(crate) fn names(query: &Query) -> impl Iterator<Item = String> {
     query.terms().filter_map(|term| match &term.what {
@@ -1031,8 +1124,82 @@ mod tests {
                 Some(expected),
                 "{field:?} {how:?} {value}"
             );
+            // And the other way around, whatever it is compared with.
+            let not = |h: &&How| h.is_not() && h.plain() == how;
+            let not = *field.hows().iter().find(not).unwrap();
+            let rule = one(field, not, value);
+            assert_eq!(
+                says(&rule, &mail),
+                Some(!expected),
+                "{field:?} {not:?} {value}"
+            );
         }
-        assert_eq!(says(&all(vec![Condition::attachment()]), &mail), Some(true));
+        let attached = Condition::attachment();
+        let none = Condition {
+            how: How::HasNot,
+            ..attached.clone()
+        };
+        assert_eq!(says(&all(vec![attached]), &mail), Some(true));
+        assert_eq!(says(&all(vec![none.clone()]), &mail), Some(false));
+        assert_eq!(all(vec![none.clone()]).tidied().when, [none]);
+    }
+
+    #[test]
+    fn what_mail_must_not_have_is_none_of_the_values_and_enough_by_itself() {
+        let mail = parcel("Your invoice", "Pay by Friday");
+        let not = |field, values: &[&str]| {
+            all(vec![Condition {
+                field,
+                how: How::HasNot,
+                values: values.iter().map(|v| v.to_string()).collect(),
+            }])
+        };
+        for (rule, expected) in [
+            (not(Field::Body, &["monday", "tuesday"]), true),
+            (not(Field::Body, &["monday", "friday"]), false),
+            (not(Field::Text, &["invoice"]), false),
+            (not(Field::Text, &["receipt"]), true),
+            // Neither of the people it went to, in To or Cc.
+            (not(Field::Recipient, &["lists.example"]), false),
+            (not(Field::Recipient, &["sales@"]), true),
+        ] {
+            assert_eq!(says(&rule, &mail), Some(expected), "{rule:?}");
+            assert_eq!(filter(rule).problem(), None);
+        }
+        // Until the message is read, only what is in its preview is known.
+        let mut row = parcel("Your invoice", "Pay by Friday");
+        (row.read, row.whole) = (false, false);
+        assert_eq!(says(&not(Field::Body, &["friday"]), &row), Some(false));
+        assert_eq!(says(&not(Field::Body, &["monday"]), &row), None);
+        // One that nothing can match tells no mail from the rest.
+        assert_eq!(
+            filter(one(Field::Subject, How::PatternNot, ".*")).problem(),
+            Some(Problem::MatchesEverything)
+        );
+    }
+
+    #[test]
+    fn what_mail_must_not_have_is_kept_and_shown_again_as_it_was_made() {
+        let rule = all(vec![
+            Condition::new(Field::From, How::Has, "ana"),
+            Condition::new(Field::Subject, How::HasNot, "receipt"),
+        ]);
+        assert_eq!(rule.to_search(), None);
+        let store = Store::temp();
+        let saved = filters::save(&store, filter(rule.clone())).unwrap();
+        assert_eq!(saved.as_rule(), rule);
+        assert_eq!(filters::list(&store), std::slice::from_ref(&saved));
+        // A version that does not know it reads no rule, never its opposite.
+        let text = serde_json::to_string(&saved).unwrap();
+        assert!(text.contains("\"has_not\""), "{text}");
+        // The account's own search is asked only for what mail must have.
+        assert_eq!(rule.narrowed().as_deref(), Some("from:ana"));
+        let any = Rule { any: true, ..rule };
+        assert_eq!(any.narrowed(), None);
+        for how in [How::HasNot, How::IsNot, How::PatternNot] {
+            assert_eq!(one(Field::Subject, how, "ad").narrowed(), None);
+        }
+        assert_eq!(one(Field::Words, How::HasNot, "from:ben").narrowed(), None);
     }
 
     #[test]
