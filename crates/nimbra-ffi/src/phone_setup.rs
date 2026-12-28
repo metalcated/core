@@ -584,7 +584,7 @@ mod tests {
         assert_eq!(given[0].computer, computers[0]);
         let settings = locked(&engine.settings).clone();
         let id = settings.accounts[2].id.clone();
-        assert_eq!(given[0].sign_ins.accounts, [id.clone()]);
+        assert_eq!(given[0].sign_ins.accounts, std::slice::from_ref(&id));
         let kept = servers::stored_password(&id).unwrap();
         assert_eq!(kept.as_deref(), Some("open sesame"));
         assert_eq!(
