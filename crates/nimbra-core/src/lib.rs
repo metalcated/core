@@ -104,6 +104,7 @@ pub mod quota;
 pub mod quoted;
 pub mod remote_images;
 pub mod rich;
+pub mod rules;
 pub mod scheduled;
 mod scoping;
 pub mod screener;

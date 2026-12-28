@@ -2,25 +2,24 @@
 //! matches a search. New mail goes through them in `check_for_changes`, before it is told
 //! about.
 
-use nimbra_core::filters::{self, Filter};
-use nimbra_core::mail::{self, View};
-use nimbra_core::query::{Query, What};
+use nimbra_core::filters::{self, Effort, Filter, Sample};
+use nimbra_core::rules::{self, Problem};
 
 use crate::engine::Engine;
 use crate::error::Result;
-
-/// The most messages `apply_filter` changes.
-const APPLY_AT_MOST: usize = 5000;
-/// The most messages `count_filter_matches` counts.
-const COUNT_AT_MOST: usize = 500;
+use crate::types::ThreadRow;
 
 /// A filter, with what it does to a new message its search matches.
 #[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
 pub struct MailFilter {
     /// Empty for a new one: `save_filter` gives it its id.
     pub id: String,
-    /// The search, as typed in the search field.
+    /// The search, as typed in the search field. Empty when `rule` says what it matches.
     pub query: String,
+    /// What it matches where no search says it. Give either; a rule that a search says after
+    /// all comes back from `save_filter` as that search. `filter_rule` gives any filter's.
+    #[uniffi(default = None)]
+    pub rule: Option<MailRule>,
     /// Skip the inbox.
     #[uniffi(default = false)]
     pub archive: bool,
@@ -48,6 +47,7 @@ impl From<Filter> for MailFilter {
         MailFilter {
             id: filter.id,
             query: filter.query,
+            rule: filter.rule.map(Into::into),
             archive: filter.archive,
             mark_read: filter.read,
             star: filter.star,
@@ -64,6 +64,7 @@ impl From<MailFilter> for Filter {
         Filter {
             id: filter.id,
             query: filter.query,
+            rule: filter.rule.map(Into::into),
             archive: filter.archive,
             read: filter.mark_read,
             star: filter.star,
@@ -75,9 +76,182 @@ impl From<MailFilter> for Filter {
     }
 }
 
+/// What mail must be like: all of `when` (or with `any`, one of them), and none of `unless`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
+pub struct MailRule {
+    #[uniffi(default = false)]
+    pub any: bool,
+    pub when: Vec<RuleCondition>,
+    #[uniffi(default = [])]
+    pub unless: Vec<RuleCondition>,
+}
+
+/// One thing a message must have.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RuleCondition {
+    pub field: RuleField,
+    pub how: RuleHow,
+    /// Any one of them is enough. None for `Attachment`.
+    pub values: Vec<String>,
+}
+
+/// The part of a message a condition looks at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum RuleField {
+    From,
+    To,
+    Cc,
+    /// To or Cc.
+    Recipient,
+    Subject,
+    /// Its text alone.
+    Body,
+    /// Its subject or its text.
+    Text,
+    /// The name of an attached file.
+    File,
+    Attachment,
+    /// A search, in the search field's words.
+    Words,
+}
+
+/// How a condition compares; upper and lower case never matter.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum RuleHow {
+    Has,
+    /// The whole of it: for a person, their whole address or name.
+    Is,
+    /// For a person: an address at this domain, or at one under it.
+    At,
+    Starts,
+    Ends,
+    /// Matches a regular expression.
+    Pattern,
+}
+
+/// The same variants, both ways.
+macro_rules! same {
+    ($ours:ident, $theirs:path, $($variant:ident),+) => {
+        impl From<$theirs> for $ours {
+            fn from(theirs: $theirs) -> Self {
+                use $theirs as Theirs;
+                match theirs { $(Theirs::$variant => $ours::$variant),+ }
+            }
+        }
+        impl From<$ours> for $theirs {
+            fn from(ours: $ours) -> Self {
+                use $theirs as Theirs;
+                match ours { $($ours::$variant => Theirs::$variant),+ }
+            }
+        }
+    };
+}
+
+same!(
+    RuleField,
+    rules::Field,
+    From,
+    To,
+    Cc,
+    Recipient,
+    Subject,
+    Body,
+    Text,
+    File,
+    Attachment,
+    Words
+);
+same!(RuleHow, rules::How, Has, Is, At, Starts, Ends, Pattern);
+
+impl From<rules::Condition> for RuleCondition {
+    fn from(condition: rules::Condition) -> Self {
+        RuleCondition {
+            field: condition.field.into(),
+            how: condition.how.into(),
+            values: condition.values,
+        }
+    }
+}
+
+impl From<RuleCondition> for rules::Condition {
+    fn from(condition: RuleCondition) -> Self {
+        rules::Condition {
+            field: condition.field.into(),
+            how: condition.how.into(),
+            values: condition.values,
+        }
+    }
+}
+
+impl From<rules::Rule> for MailRule {
+    fn from(rule: rules::Rule) -> Self {
+        MailRule {
+            any: rule.any,
+            when: rule.when.into_iter().map(Into::into).collect(),
+            unless: rule.unless.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<MailRule> for rules::Rule {
+    fn from(rule: MailRule) -> Self {
+        rules::Rule {
+            any: rule.any,
+            when: rule.when.into_iter().map(Into::into).collect(),
+            unless: rule.unless.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// A condition offered for mail like one message (`Engine::suggest_conditions`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum RuleOffer {
+    /// Its sender's address.
+    Sender,
+    /// Anyone at its sender's domain.
+    Domain,
+    /// Its subject's words.
+    Subject,
+    /// Subjects like its own, whatever the numbers and dates in it.
+    SubjectLike,
+    /// The tag its subject starts with ("[nimbra/desktop]").
+    Tag,
+    /// The address it was sent to: an alias, one with a "+tag", or a list's.
+    SentTo,
+}
+
+same!(
+    RuleOffer,
+    rules::Suggested,
+    Sender,
+    Domain,
+    Subject,
+    SubjectLike,
+    Tag,
+    SentTo
+);
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SuggestedCondition {
+    pub offer: RuleOffer,
+    pub condition: RuleCondition,
+}
+
+/// The mail a filter matches now (`Engine::filter_matches`).
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct FilterMatches {
+    /// The newest, a row a message (as `messages_page` has them): as many as were asked for.
+    pub rows: Vec<ThreadRow>,
+    /// How many there are: 500 at most.
+    pub count: u32,
+    /// Whether that is all. False when there may be more: over 500, or mail a rule was not
+    /// tried on, as too much of it would have had to be read.
+    pub all: bool,
+}
+
 /// Why a filter cannot be saved (`Engine::filter_problem`), for the app to say in its
 /// language.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum FilterProblem {
     /// Its words are no search (none, too long, or not understood).
     NotASearch,
@@ -89,43 +263,50 @@ pub enum FilterProblem {
     NoAction,
     /// The account has as many filters as it keeps (200).
     TooMany,
+    /// A rule's pattern cannot be read: `why` is what is wrong with it, in English.
+    BadPattern { pattern: String, why: String },
+    /// Its search or its rule is too long.
+    TooLong,
 }
 
 fn problem_of(filter: &Filter) -> Option<FilterProblem> {
-    let Ok(query) = Query::parse(&filter.query) else {
-        return Some(FilterProblem::NotASearch);
-    };
-    if query.terms().any(|t| matches!(t.what, What::Gmail(_))) {
-        return Some(FilterProblem::OnlyGmailKnows);
+    match filter.problem() {
+        Some(problem) => Some(match problem {
+            // What the apps ask before there is anything in the form.
+            Problem::MatchesEverything if filter.as_rule().when.is_empty() => {
+                FilterProblem::NotASearch
+            }
+            Problem::MatchesEverything => FilterProblem::MatchesEverything,
+            Problem::NotASearch => FilterProblem::NotASearch,
+            Problem::OnlyGmailKnows => FilterProblem::OnlyGmailKnows,
+            Problem::TooLong => FilterProblem::TooLong,
+            Problem::Pattern { pattern, why } => FilterProblem::BadPattern { pattern, why },
+        }),
+        None => (!filter.acts()).then_some(FilterProblem::NoAction),
     }
-    if filter.search().is_err() {
-        return Some(FilterProblem::MatchesEverything);
-    }
-    (!filter.acts()).then_some(FilterProblem::NoAction)
 }
 
-/// The messages a search finds now, each its own row, at most `limit`: none the user wrote,
-/// as with new mail. Blocking (network).
-fn matching(client: &mail::Client, search: &str, limit: usize) -> anyhow::Result<Vec<String>> {
-    let mut ids = Vec::new();
-    let mut page: Option<String> = None;
-    while ids.len() < limit {
-        let (messages, next) =
-            client.messages_page(View::Search, Some(search), 100, page.as_deref())?;
-        ids.extend(
-            messages
-                .into_iter()
-                .filter(|m| !m.labels.iter().any(|l| l == "SENT" || l == "DRAFT"))
-                .map(|m| m.id)
-                .filter(|id| mail::is_message_row(id)),
-        );
-        page = next;
-        if page.is_none() {
-            break;
-        }
+/// A search as a filter, to look for.
+fn search(query: &str) -> Filter {
+    Filter {
+        query: query.trim().to_string(),
+        ..Filter::default()
     }
-    ids.truncate(limit);
-    Ok(ids)
+}
+
+/// What a filter matches, as conditions: its rule, or its search read as one (a part no
+/// condition says stays a search, in `Words`). For the page that shows and changes it. Not
+/// blocking.
+#[uniffi::export]
+pub fn filter_rule(filter: MailFilter) -> MailRule {
+    Filter::from(filter).as_rule().into()
+}
+
+/// The ways a field can be compared, the usual one first. Not blocking.
+#[uniffi::export]
+pub fn rule_hows(field: RuleField) -> Vec<RuleHow> {
+    let hows = rules::Field::from(field).hows();
+    hows.iter().map(|how| (*how).into()).collect()
 }
 
 #[uniffi::export]
@@ -182,8 +363,67 @@ impl Engine {
     /// more"): never the user's own. Network.
     pub fn count_filter_matches(&self, account_id: String, query: String) -> Result<u32> {
         let open = self.connect(&account_id)?;
-        let found = matching(&*open.client, query.trim(), COUNT_AT_MOST)?;
-        Ok(found.len() as u32)
+        let found = filters::matching(&*open.client, &search(&query), Effort::COUNT)?;
+        Ok(found.rows.len() as u32)
+    }
+
+    /// The mail a filter, saved or not, matches now, its first `limit` rows (0 for only how
+    /// many): never the user's own, nor what is in Trash or Spam. A rule is tried here on
+    /// what the account's search narrows it down to, or on the newest 1,000 messages, so it
+    /// can take a while. Network.
+    pub fn filter_matches(
+        &self,
+        account_id: String,
+        filter: MailFilter,
+        limit: u32,
+    ) -> Result<FilterMatches> {
+        let open = self.connect(&account_id)?;
+        let found = filters::matching(&*open.client, &filter.into(), Effort::COUNT)?;
+        let rows = found.rows.iter().take(limit as usize);
+        Ok(FilterMatches {
+            rows: rows.map(Into::into).collect(),
+            count: found.rows.len() as u32,
+            all: found.all,
+        })
+    }
+
+    /// The conditions worth offering for a new rule about mail like one message (`row_id`: a
+    /// message's row, or a conversation's for its newest message from someone else), the
+    /// best first; none when there is no such message. Network, or what is kept of it.
+    pub fn suggest_conditions(
+        &self,
+        account_id: String,
+        row_id: String,
+    ) -> Result<Vec<SuggestedCondition>> {
+        let open = self.connect(&account_id)?;
+        let Some(sample) = Sample::load(&*open.client, &row_id)? else {
+            return Ok(Vec::new());
+        };
+        let (own, _) = open.client.profile()?;
+        let mut own = vec![own];
+        let aliases = open.client.send_as().unwrap_or_default();
+        own.extend(aliases.into_iter().map(|alias| alias.address));
+        let offered = sample.suggestions(&own).into_iter();
+        Ok(offered
+            .map(|(offer, condition)| SuggestedCondition {
+                offer: offer.into(),
+                condition: condition.into(),
+            })
+            .collect())
+    }
+
+    /// Whether a filter, saved or not, matches one message (`row_id` as for
+    /// `suggest_conditions`), to try a rule on the mail it is made from: `nil` when that
+    /// cannot be told (it says `me`, or cannot be used). Network, or what is kept of it.
+    pub fn filter_matches_message(
+        &self,
+        account_id: String,
+        row_id: String,
+        filter: MailFilter,
+    ) -> Result<Option<bool>> {
+        let open = self.connect(&account_id)?;
+        let sample = Sample::load(&*open.client, &row_id)?;
+        Ok(sample.and_then(|sample| sample.matches(&filter.into())))
     }
 
     /// Does a saved filter to the messages that match it now ("also to mail already
@@ -195,7 +435,7 @@ impl Engine {
         let open = self.connect(&account_id)?;
         let filter = filters::checked(filter.into())
             .map_err(|why| crate::error::NimbraError::invalid(why.to_string()))?;
-        let ids = matching(&*open.client, &filter.query, APPLY_AT_MOST)?;
+        let ids = filters::matching(&*open.client, &filter, Effort::APPLY)?.ids();
         let done = filters::apply_to(&*open.client, &open.store, &filter, &ids);
         if done == 0 && !ids.is_empty() {
             return Err(crate::error::NimbraError::Failed {
@@ -297,7 +537,7 @@ mod tests {
                 FilterProblem::NoAction,
             ),
         ] {
-            assert_eq!(why(refused.clone()), Some(problem), "{}", refused.query);
+            assert_eq!(why(refused.clone()), Some(problem), "{refused:?}");
             assert!(engine.save_filter(id.clone(), refused).is_err());
         }
         assert_eq!(why(filter("from:ana@example.com")), None);
@@ -348,6 +588,78 @@ mod tests {
         assert!(!inbox("before"));
         assert!(engine.apply_filter(id, filter("is:unread")).is_err());
     }
+
+    fn pattern(field: RuleField, value: &str) -> MailFilter {
+        MailFilter {
+            rule: Some(MailRule {
+                when: vec![RuleCondition {
+                    field,
+                    how: RuleHow::Pattern,
+                    values: vec![value.into()],
+                }],
+                ..Default::default()
+            }),
+            ..filter("")
+        }
+    }
+
+    #[test]
+    fn a_rule_is_kept_shown_and_tried_on_the_mail_there() {
+        let engine = engine();
+        let (id, fake) = fake_account(&engine, "rules@example.org");
+        let at = now_ms();
+        fake.add_message("t", "ana", &["INBOX", "UNREAD"], at - 2_000);
+        fake.add_message("t", "ben", &["INBOX", "UNREAD"], at - 1_000);
+        let rule = pattern(RuleField::Body, "ana$");
+        assert_eq!(
+            engine.filter_problem(id.clone(), rule.clone()).unwrap(),
+            None
+        );
+        let found = engine.filter_matches(id.clone(), rule.clone(), 10).unwrap();
+        assert_eq!((found.rows.len(), found.count, found.all), (1, 1, true));
+        let ana = found.rows[0].id.clone();
+        assert_eq!(
+            engine
+                .filter_matches(id.clone(), rule.clone(), 0)
+                .unwrap()
+                .count,
+            1
+        );
+        let on = |row: &str, filter: &MailFilter| {
+            engine
+                .filter_matches_message(id.clone(), row.into(), filter.clone())
+                .unwrap()
+        };
+        assert_eq!((on(&ana, &rule), on("t", &rule)), (Some(true), Some(false)));
+        let saved = engine.save_filter(id.clone(), rule.clone()).unwrap();
+        assert_eq!(saved.rule, rule.rule);
+        assert_eq!(
+            engine.filters(id.clone()).unwrap(),
+            std::slice::from_ref(&saved)
+        );
+        assert_eq!(engine.apply_filter(id.clone(), saved).unwrap(), 1);
+        // What a search says comes back as one, and is shown as conditions.
+        let offered = engine.suggest_conditions(id.clone(), ana).unwrap();
+        assert_eq!(offered[0].offer, RuleOffer::Sender);
+        let mut plain = pattern(RuleField::From, "ana");
+        plain.rule.as_mut().unwrap().when[0].how = RuleHow::Has;
+        let kept = engine.save_filter(id.clone(), plain.clone()).unwrap();
+        assert_eq!((kept.query.as_str(), &kept.rule), ("from:ana", &None));
+        assert_eq!(Some(filter_rule(kept)), plain.rule);
+        assert_eq!(rule_hows(RuleField::Body), [RuleHow::Has, RuleHow::Pattern]);
+        let why = engine
+            .filter_problem(id.clone(), pattern(RuleField::Subject, "("))
+            .unwrap();
+        assert!(
+            matches!(why, Some(FilterProblem::BadPattern { .. })),
+            "{why:?}"
+        );
+        let why = engine
+            .filter_problem(id, pattern(RuleField::Subject, ".*"))
+            .unwrap();
+        assert_eq!(why, Some(FilterProblem::MatchesEverything));
+    }
+
     #[test]
     fn a_backup_carries_the_filters_and_adds_each_only_once() {
         // The settings are the shared engine's.
@@ -358,7 +670,8 @@ mod tests {
             trash: true,
             ..filter("from:ads@example.com")
         };
-        for kept in [trash, filter("from:ana@example.com")] {
+        let rule = pattern(RuleField::Subject, r"#\d+");
+        for kept in [trash, rule, filter("from:ana@example.com")] {
             engine.save_filter(id.clone(), kept).unwrap();
         }
         let file = engine.export_settings().unwrap();
@@ -366,11 +679,11 @@ mod tests {
         engine.delete_filter(id.clone(), first.id).unwrap();
         let said = engine.review_settings_backup(file.clone()).unwrap();
         assert_eq!((said.filters, said.trash_filters), (1, 1));
-        assert_eq!(engine.filters(id.clone()).unwrap().len(), 1, "only said");
+        assert_eq!(engine.filters(id.clone()).unwrap().len(), 2, "only said");
         let done = engine.import_settings_backup(file.clone()).unwrap();
         assert_eq!((done.filters, done.filters_left_out), (1, 0));
-        assert_eq!(engine.filters(id.clone()).unwrap().len(), 2);
+        assert_eq!(engine.filters(id.clone()).unwrap().len(), 3);
         assert_eq!(engine.import_settings_backup(file).unwrap().filters, 0);
-        assert_eq!(engine.filters(id).unwrap().len(), 2);
+        assert_eq!(engine.filters(id).unwrap().len(), 3);
     }
 }

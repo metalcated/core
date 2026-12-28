@@ -29,6 +29,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::filters::Filter;
+use crate::rules::Rule;
 use crate::servers::Servers;
 use crate::settings::{
     AccountRef, AliasSource, AvatarSourceSetting, BadgeCount, CustomColors, MarkRead, NotifyAbout,
@@ -273,6 +274,10 @@ pub struct SpaceBackup {
 #[serde(default)]
 pub struct FilterBackup {
     pub query: String,
+    /// What it matches where no search says it (`Filter::rule`); `query` is empty then, so
+    /// a version that reads only searches skips it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rule: Option<Rule>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub archive: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -291,6 +296,7 @@ impl FilterBackup {
     fn of(filter: &Filter) -> FilterBackup {
         FilterBackup {
             query: filter.query.clone(),
+            rule: filter.rule.clone(),
             archive: filter.archive,
             read: filter.read,
             star: filter.star,
@@ -314,6 +320,7 @@ impl FilterBackup {
         }
         Filter {
             query: self.query.clone(),
+            rule: self.rule.clone(),
             archive: self.archive,
             read: self.read,
             star: self.star,

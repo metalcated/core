@@ -4,6 +4,16 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **Filters can have rules a search cannot say.** `filters::Filter::rule` (`rules::Rule`) is conditions on the sender, To, Cc, the subject, the text, attached files or a search, each compared as contains, is exactly, is at a domain, starts with, ends with or matches a regular expression; all of them or any must match, and exceptions leave mail alone. A rule a search says after all is kept as that search. Patterns are matched in time linear in the text, whatever they are. A settings backup and the phone setup carry them; a version without rules skips such a filter.
+- **Conditions are offered from a message.** `filters::Sample` reads one message, suggests what a rule about mail like it can ask for (its sender, their domain, its subject, subjects like it with other numbers and dates, its tag, the address it was sent to) and tries a filter on it.
+- **The mail a filter matches now** is found by `filters::matching` for searches and rules alike: a rule is tried here on what the account's search narrows it down to. The Swift and Kotlin APIs have it as `Engine::filter_matches`, with `suggest_conditions`, `filter_matches_message`, `filter_rule` and `rule_hows` for the filter's page.
+
+### Breaking
+
+- `Filter` has `rule`, and `FilterProblem` has `BadPattern` and `TooLong` (a search that is too long was `NotASearch`), so code that makes or matches them must take them in.
+
 ## [0.1.132003] - 2026-12-27
 
 ### Added
