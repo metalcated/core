@@ -49,6 +49,9 @@ pub struct Fake {
     /// The thread each draft is in now, by draft id. As on Gmail, a save puts a draft that
     /// is not a reply in a new thread.
     pub draft_threads: Mutex<HashMap<String, String>>,
+    /// Its labels are folders, as over IMAP: a folder's id is its name, and a rename moves
+    /// those inside it along.
+    pub folders: AtomicBool,
     /// Everything fails as offline.
     pub offline: AtomicBool,
     /// How many requests it was sent, those that failed too.
@@ -148,6 +151,7 @@ impl Fake {
             sent: Mutex::new(Vec::new()),
             drafts: Mutex::new(HashMap::new()),
             draft_threads: Mutex::new(HashMap::new()),
+            folders: AtomicBool::new(false),
             offline: AtomicBool::new(false),
             requests: AtomicU64::new(0),
             searches_fail: AtomicBool::new(false),
@@ -939,8 +943,21 @@ impl Provider for Fake {
     }
     fn rename_label(&self, id: &str, name: &str) -> Result<()> {
         self.online()?;
-        for label in locked(&self.labels).iter_mut().filter(|l| l.id == id) {
-            label.name = name.to_string();
+        let folders = self.folders.load(Ordering::Relaxed);
+        let mut labels = locked(&self.labels);
+        let old = labels.iter().find(|l| l.id == id).map(|l| l.name.clone());
+        for label in labels.iter_mut() {
+            if !folders {
+                if label.id == id {
+                    label.name = name.to_string();
+                }
+            } else if let Some(rest) = (old.as_deref())
+                .and_then(|old| label.name.strip_prefix(old))
+                .filter(|rest| rest.is_empty() || rest.starts_with('/'))
+            {
+                label.name = format!("{name}{rest}");
+                label.id = label.name.clone();
+            }
         }
         Ok(())
     }

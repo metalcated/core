@@ -4,6 +4,18 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **Rules can say what mail must not have.** Every way a condition compares has its opposite (`rules::How::HasNot`, `IsNot`, `AtNot`, `StartsNot`, `EndsNot`, `PatternNot`): the message text doesn't contain a word, the sender is not at a domain, there is no attachment. With several values, mail must have none of them. Such a condition is enough by itself, and is kept as a rule, so it is shown again as it was made; a version without them skips the filter rather than take it for its opposite.
+
+### Fixed
+
+- **Filters follow a renamed folder.** Over IMAP a folder's id is its name, so once it was renamed, or a folder it is in, a filter that moves mail there left it in the inbox. `filters::follow` gives the account's filters the new ids, and the new name where a search looks in the label (`in:Name`), on every kind of account. `Engine::rename_label` does it by itself in Swift and Kotlin; `labels` or `mailboxes`, then `filters`, have them after.
+
+### Breaking
+
+- `rules::How` (`RuleHow` in Swift and Kotlin) has six more cases, so code that matches it must take them in.
+
 ## [0.1.132006] - 2026-12-28
 
 ### Added

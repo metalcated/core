@@ -18,8 +18,8 @@ use nimbra_core::scheduled::{Audience, Scheduled};
 use nimbra_core::settings::{AccountRef, Settings};
 use nimbra_core::store::Store;
 use nimbra_core::{
-    accounts, avatars, blocking, contacts, discover, gmail, imap_mail, jmap, listing, mail,
-    microsoft, paths, sending, servers, settings, signature, snooze, store,
+    accounts, avatars, blocking, contacts, discover, filters, gmail, imap_mail, jmap, listing,
+    mail, microsoft, paths, sending, servers, settings, signature, snooze, store,
 };
 
 use crate::error::{AppPasswordProvider, NimbraError, Result};
@@ -1467,9 +1467,9 @@ impl Engine {
 
     /// Renames a label by its path: "Parent/Child" moves it inside Parent (made when it is
     /// not there), a path without "/" to the top. The labels inside it move along, on every
-    /// kind of account. The labels are read again after, as those inside are renamed (and
-    /// an IMAP folder's id is its name): call `labels` or `mailboxes` for the new ones.
-    /// Network.
+    /// kind of account, and the account's filters follow. The labels are read again after,
+    /// as those inside are renamed (and an IMAP folder's id is its name): call `labels` or
+    /// `mailboxes` for the new ones, and `filters`. Network.
     pub fn rename_label(&self, account_id: String, label_id: String, name: String) -> Result<()> {
         let name = name.trim().to_string();
         let open = self.connect(&account_id)?;
@@ -1480,6 +1480,7 @@ impl Engine {
                 listing::sort_labels(&mut labels);
                 if let Some(old) = before.labels.iter().find(|l| l.id == label_id) {
                     self.move_label_colors(&account_id, &before.labels, &labels, old, &name)?;
+                    filters::follow(&open.store, &before.labels, &labels, old, &name)?;
                 }
                 Self::keep_labels(&open, |kept| *kept = labels)
             }
@@ -4597,6 +4598,64 @@ pub(crate) mod tests {
         assert_eq!(settings.label_color(&id, "Money/Bonds"), Some("#4a86e8"));
         assert_eq!(settings.label_color(&id, "Other"), Some("#999999"));
         assert_eq!(settings.label_color(&id, "Finance"), None);
+    }
+
+    #[test]
+    fn a_filter_follows_a_label_renamed_on_the_phone() {
+        // Another test counts every account's filters.
+        let _held = locked(&PREFERENCES);
+        let engine = engine();
+        let (id, fake) = fake_account(&engine, "follow@example.com");
+        locked(&fake.labels).push(mail::Label::new("Label_1", "Orders"));
+        engine.labels(id.clone()).unwrap();
+        let filter = crate::filters::MailFilter {
+            query: "invoice in:Orders".into(),
+            label_ids: vec!["Label_1".into()],
+            ..Default::default()
+        };
+        engine.save_filter(id.clone(), filter).unwrap();
+        engine
+            .rename_label(id.clone(), "Label_1".into(), "Shop/Orders".into())
+            .unwrap();
+        let kept = engine.filters(id).unwrap();
+        assert_eq!(kept[0].query, "invoice in:Shop/Orders");
+        assert_eq!(kept[0].label_ids, ["Label_1"]);
+    }
+
+    #[test]
+    fn a_filter_moves_mail_to_the_folder_it_did_once_that_is_renamed() {
+        use nimbra_core::testing::Fake;
+        use std::sync::atomic::Ordering;
+        // Another test counts every account's filters.
+        let _held = locked(&PREFERENCES);
+        let engine = engine();
+        let (id, fake) = fake_account(&engine, "folders@example.com");
+        fake.folders.store(true, Ordering::Relaxed);
+        for name in ["Orders", "Orders/Shipped"] {
+            locked(&fake.labels).push(mail::Label::new(name, name));
+        }
+        engine.labels(id.clone()).unwrap();
+        let filter = crate::filters::MailFilter {
+            query: "from:shop".into(),
+            move_to: Some("Orders/Shipped".into()),
+            ..Default::default()
+        };
+        engine.save_filter(id.clone(), filter).unwrap();
+        engine
+            .rename_label(id.clone(), "Orders".into(), "Bought".into())
+            .unwrap();
+        let kept = engine.filters(id.clone()).unwrap();
+        assert_eq!(kept[0].move_to.as_deref(), Some("Bought/Shipped"));
+        let first = engine.check_for_changes(id.clone(), None).unwrap();
+        fake.add(Fake::thread("shop", &["INBOX", "UNREAD"], now_ms()));
+        *locked(&fake.changes) = nimbra_core::mail::Changes {
+            latest: "9".into(),
+            threads: vec!["shop".into()],
+            new_unread_inbox: vec!["shop".into()],
+            ..Default::default()
+        };
+        engine.check_for_changes(id, Some(first.cursor)).unwrap();
+        assert_eq!(fake.labels_of("shop"), ["UNREAD", "Bought/Shipped"]);
     }
 
     #[test]

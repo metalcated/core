@@ -2230,9 +2230,9 @@ public protocol EngineProtocol: AnyObject, Sendable {
     /**
      * Renames a label by its path: "Parent/Child" moves it inside Parent (made when it is
      * not there), a path without "/" to the top. The labels inside it move along, on every
-     * kind of account. The labels are read again after, as those inside are renamed (and
-     * an IMAP folder's id is its name): call `labels` or `mailboxes` for the new ones.
-     * Network.
+     * kind of account, and the account's filters follow. The labels are read again after,
+     * as those inside are renamed (and an IMAP folder's id is its name): call `labels` or
+     * `mailboxes` for the new ones, and `filters`. Network.
      */
     func renameLabel(accountId: String, labelId: String, name: String) throws 
     
@@ -5743,9 +5743,9 @@ open func removeAlias(accountId: String, address: String)throws   {try rustCallW
     /**
      * Renames a label by its path: "Parent/Child" moves it inside Parent (made when it is
      * not there), a path without "/" to the top. The labels inside it move along, on every
-     * kind of account. The labels are read again after, as those inside are renamed (and
-     * an IMAP folder's id is its name): call `labels` or `mailboxes` for the new ones.
-     * Network.
+     * kind of account, and the account's filters follow. The labels are read again after,
+     * as those inside are renamed (and an IMAP folder's id is its name): call `labels` or
+     * `mailboxes` for the new ones, and `filters`. Network.
      */
 open func renameLabel(accountId: String, labelId: String, name: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
         uniffiCallStatus in
@@ -17171,7 +17171,8 @@ public struct RuleCondition: Equatable, Hashable {
     public var field: RuleField
     public var how: RuleHow
     /**
-     * Any one of them is enough. None for `Attachment`.
+     * Any one of them is enough, or for a `how` that says not, none of them may be so.
+     * None for `Attachment`.
      */
     public var values: [String]
 
@@ -17179,7 +17180,8 @@ public struct RuleCondition: Equatable, Hashable {
     // declare one manually.
     public init(field: RuleField, how: RuleHow, 
         /**
-         * Any one of them is enough. None for `Attachment`.
+         * Any one of them is enough, or for a `how` that says not, none of them may be so.
+         * None for `Attachment`.
          */values: [String]) {
         self.field = field
         self.how = how
@@ -23948,6 +23950,12 @@ public enum RuleHow: Equatable, Hashable {
      * Matches a regular expression.
      */
     case pattern
+    case hasNot
+    case isNot
+    case atNot
+    case startsNot
+    case endsNot
+    case patternNot
 
 
 
@@ -23981,6 +23989,18 @@ public struct FfiConverterTypeRuleHow: FfiConverterRustBuffer {
         
         case 6: return .pattern
         
+        case 7: return .hasNot
+        
+        case 8: return .isNot
+        
+        case 9: return .atNot
+        
+        case 10: return .startsNot
+        
+        case 11: return .endsNot
+        
+        case 12: return .patternNot
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -24011,6 +24031,30 @@ public struct FfiConverterTypeRuleHow: FfiConverterRustBuffer {
         
         case .pattern:
             writeInt(&buf, Int32(6))
+        
+        
+        case .hasNot:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .isNot:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .atNot:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .startsNot:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .endsNot:
+            writeInt(&buf, Int32(11))
+        
+        
+        case .patternNot:
+            writeInt(&buf, Int32(12))
         
         }
     }
@@ -30917,7 +30961,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_remove_alias() != 10695) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_rename_label() != 64902) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_rename_label() != 54657) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_save_draft() != 49151) {
