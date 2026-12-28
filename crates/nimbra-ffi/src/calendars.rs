@@ -28,7 +28,7 @@ use nimbra_core::calendar_signin::{Authorization, Client, Tokens, Trouble};
 use nimbra_core::phone_setup::{CalendarLook, CalendarPassword, CalendarSignIn, SignIns};
 use nimbra_core::settings::{AccountRef, Settings};
 use nimbra_core::store::Store;
-use nimbra_core::{dns, mail, microsoft, paths, servers};
+use nimbra_core::{dns, mail, microsoft, paths, phone_setup, servers};
 
 use crate::calendar_types::*;
 use crate::engine::{self, Engine, locked};
@@ -118,6 +118,19 @@ pub(crate) struct Desk {
     /// Those whose sign-in was not given for their calendars. Not asked again until they sign
     /// in again, or the app starts again.
     unasked: HashSet<String>,
+}
+
+/// What a computer and this phone both call a calendar account or link. `None` for one that
+/// comes with its mail, or is on this device alone. The desktop says the same of its own.
+fn mark_of(kind: &Kind) -> Option<String> {
+    let mark = |kind: &str, at: &[&str]| Some(phone_setup::calendar_mark(kind, at));
+    match kind {
+        Kind::Here | Kind::Microsoft { mail: Some(_), .. } => None,
+        Kind::Link { url } => mark("link", &[url]),
+        Kind::Dav { home, user, .. } => mark("dav", &[home, user]),
+        Kind::Microsoft { user, .. } => mark("microsoft", &[&user.to_lowercase()]),
+        Kind::Google { user, .. } => mark("google", &[&user.to_lowercase()]),
+    }
 }
 
 /// What became of a computer's calendars (`Engine::keep_phone_calendars`).
@@ -619,6 +632,17 @@ impl Engine {
                 eprintln!("nimbra: a removed account's calendars are still here: {why}");
             }
         }
+    }
+
+    /// The marks of the calendars here a computer could give too (`phone_setup::Hello`). Disk
+    /// and Keychain the first time.
+    pub(crate) fn calendar_marks(&self) -> Vec<String> {
+        let desk = self.desk();
+        let marks = desk.map(|desk| {
+            let marks = desk.book.sources().iter().filter_map(|s| mark_of(&s.kind));
+            marks.collect()
+        });
+        marks.unwrap_or_default()
     }
 
     /// Adds the calendar accounts that came from the computer this phone is set up from. One
@@ -2650,6 +2674,12 @@ DTEND;TZID=Asia/Tokyo:20270108T060000\r\nRRULE:FREQ=MONTHLY;BYDAY=TH;BYSETPOS=1;
         let problem = phone.problem(&kept.signed_out[0]);
         assert_eq!(problem, Some(CalendarProblem::SignIn));
         assert!(kept.no_way_in.is_empty());
+
+        // A computer that has the same says the same of them (its `calendar::phone`).
+        let marks = phone.calendar_marks();
+        for mark in ["Uca0xLu2tWGvpUHsFqQrBg", "76nzQaTwMqAtadADN3NQrg"] {
+            assert!(marks.iter().any(|m| m == mark), "{marks:?}");
+        }
 
         // An app Google does not know could never sign in to it.
         phone.engine.google = None;

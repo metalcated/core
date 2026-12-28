@@ -14,6 +14,22 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 - `Filter` has `rule`, and `FilterProblem` has `BadPattern` and `TooLong` (a search that is too long was `NotASearch`), so code that makes or matches them must take them in.
 
+## [0.1.132004] - 2026-12-28
+
+### Added
+
+- **A phone that scanned a computer's code stays paired with it**, and gets the accounts added there later without another code. The computer hands it a key with the sign-ins (`phone_setup::Pairing`), which both keep in their keychain. `phone_setup::Delivery` waits on the local network with what the computer's user picked for a phone, only while there is something, and `phone_setup::collect` is the phone's side: it proves that it has the key, says what it has, and takes the rest sealed. Neither side names itself to the network. `PairedPhone` says for each account whether the phone has it, waits for it, or is not to have it. In the Swift and Kotlin APIs: `Engine::new_from_computers` asks for what is new, `paired_computers` lists them, and `forget_computer` ends one.
+- **A code scanned again adds only what is new.** `Engine::tell_phone_setup` has the phone say what it has when it scans (`phone_setup::Hello`), so the computer can offer the rest, and `review_computer_settings` and `import_computer_settings` leave a phone that is in use its preferences and the accounts it has. What it says are hashes: a computer learns of no account that it does not have itself.
+
+### Changed
+
+- **A Google account's calendars open with an app password**, the one its mail uses, also those that come from a computer (`nimbra-calendar` as in the desktop app now).
+
+### Breaking
+
+- `phone_setup::receive` takes a `Hello` in place of the device's name, `SignIns` has `pairing`, and `Settings` has `paired_phones`, `phone_port` and `paired_computers`. The Swift and Kotlin APIs only gain calls.
+- `Offer::open_asking` shows codes of a new version. An older phone app says that it needs an update; a phone with this version still reads the codes of older computers.
+
 ## [0.1.132003] - 2026-12-27
 
 ### Added

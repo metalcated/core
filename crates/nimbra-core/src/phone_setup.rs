@@ -27,6 +27,10 @@
 //! hash until the phone has said what it uses, so nobody can look for a secret that gives a
 //! number they saw.
 //!
+//! Since version 3 of the code the phone also says, sealed, what it has already (`Hello`), so
+//! that the computer can offer what is new, and a yes pairs the two: `paired` then brings
+//! accounts added later without another code.
+//!
 //! The code is no link (`SCHEME` is registered to no app), and the apps must only take one
 //! from their own camera: a link in an email could otherwise bring someone else's settings.
 
@@ -49,8 +53,13 @@ use sha2::{Digest, Sha256};
 use crate::backup::{self, Backup};
 
 mod calendars;
+mod paired;
 mod sign_ins;
 pub use calendars::{CalendarLook, CalendarPassword, CalendarSignIn};
+pub use paired::{
+    Delivery, Hello, Here, OnPhone, PairedComputer, PairedPhone, Pairing, Parcel, Reply,
+    calendar_mark, collect, forget_pairing, free_port, keep_pairing, mail_mark, stored_pairing,
+};
 pub use sign_ins::{Secret, SignIn, SignIns, keep_sign_ins, stored_sign_ins};
 
 /// How long a code works.
@@ -61,8 +70,12 @@ const SCHEME: &str = "nimbra-setup:";
 const VERSION: &str = "1";
 /// The same when the sign-ins come too, and the computer asks its user first.
 const VERSION_ASKING: &str = "2";
+/// The same when the phone says what it has, and is paired. What a computer shows by now; a
+/// phone still reads the one before.
+const VERSION_PAIRING: &str = "3";
 const MAGIC: &[u8; 8] = b"NIMBRA/1";
 const MAGIC_ASKING: &[u8; 8] = b"NIMBRA/2";
+const MAGIC_PAIRING: &[u8; 8] = b"NIMBRA/3";
 const KEY: usize = 32;
 /// What sealing adds to a message.
 const TAG: usize = 16;
@@ -71,7 +84,8 @@ const MAX_HOSTS: usize = 4;
 const MAX_CODE: usize = 256;
 /// The longest device name kept, in characters.
 const MAX_NAME: usize = 64;
-const MAX_HELLO: usize = 1024;
+/// A name, and what a phone with a few hundred accounts and calendars has (`Hello`).
+const MAX_HELLO: usize = 32 * 1024;
 /// What one phone's whole exchange may take.
 const EXCHANGE: Duration = Duration::from_secs(30);
 /// How long the computer's user has to say whether the phone may have them.
@@ -105,23 +119,51 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 // ---------------------------------------------------------------- The code
 
+/// What a code is for, by its version.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Way {
+    /// The settings alone.
+    Settings,
+    /// The sign-ins too, once the computer's user said yes.
+    Asking,
+    /// The same, and the phone says what it has and is paired.
+    Pairing,
+}
+
+impl Way {
+    fn asks(self) -> bool {
+        self != Way::Settings
+    }
+
+    fn version(self) -> &'static str {
+        match self {
+            Way::Settings => VERSION,
+            Way::Asking => VERSION_ASKING,
+            Way::Pairing => VERSION_PAIRING,
+        }
+    }
+
+    /// How the computer greets a phone.
+    fn magic(self) -> &'static [u8; 8] {
+        match self {
+            Way::Settings => MAGIC,
+            Way::Asking => MAGIC_ASKING,
+            Way::Pairing => MAGIC_PAIRING,
+        }
+    }
+}
+
 struct Code {
-    /// The sign-ins come too, and the computer asks first (`VERSION_ASKING`).
-    asking: bool,
+    way: Way,
     key: [u8; KEY],
     port: u16,
     hosts: Vec<Ipv4Addr>,
 }
 
 impl Code {
-    /// How the computer greets a phone that scanned it.
-    fn magic(&self) -> &'static [u8; 8] {
-        if self.asking { MAGIC_ASKING } else { MAGIC }
-    }
-
     fn write(&self) -> String {
         let hosts: Vec<String> = self.hosts.iter().map(Ipv4Addr::to_string).collect();
-        let version = if self.asking { VERSION_ASKING } else { VERSION };
+        let version = self.way.version();
         format!(
             "{SCHEME}{version}:{}:{}:{}",
             URL_SAFE_NO_PAD.encode(self.key),
@@ -137,11 +179,12 @@ impl Code {
             .filter(|_| text.len() <= MAX_CODE)
             .ok_or(SetupError::NotACode)?;
         let (version, rest) = rest.split_once(':').ok_or(SetupError::NotACode)?;
-        let asking = match version {
-            VERSION => false,
-            VERSION_ASKING => true,
+        let way = match version {
+            VERSION => Way::Settings,
+            VERSION_ASKING => Way::Asking,
+            VERSION_PAIRING => Way::Pairing,
             _ => {
-                let newer = version.parse::<u32>().is_ok_and(|v| v > 2);
+                let newer = version.parse::<u32>().is_ok_and(|v| v > 3);
                 return Err(if newer {
                     SetupError::Newer
                 } else {
@@ -149,11 +192,11 @@ impl Code {
                 });
             }
         };
-        Code::read_rest(asking, rest).ok_or(SetupError::NotACode)
+        Code::read_rest(way, rest).ok_or(SetupError::NotACode)
     }
 
-    /// What follows the version, in both.
-    fn read_rest(asking: bool, rest: &str) -> Option<Code> {
+    /// What follows the version, in all of them.
+    fn read_rest(way: Way, rest: &str) -> Option<Code> {
         let mut parts = rest.split(':');
         let key = URL_SAFE_NO_PAD.decode(parts.next()?).ok()?;
         let port = parts.next()?.parse().ok().filter(|port| *port != 0)?;
@@ -168,7 +211,7 @@ impl Code {
             return None;
         }
         Some(Code {
-            asking,
+            way,
             key: key.try_into().ok()?,
             port,
             hosts,
@@ -452,21 +495,49 @@ struct Inside {
     settings: Option<Vec<u8>>,
     /// What goes after them (`SignIn`s, written), once the user said yes to the phone.
     sign_ins: Vec<u8>,
+    /// What the phone the user is asked about said of itself.
+    hello: Option<Hello>,
     /// A phone is being given them: no other is until that fails.
     claimed: bool,
 }
 
 struct Shared {
-    /// Its user is asked before a phone gets anything (`Offer::open_asking`).
-    asking: bool,
+    /// Whether its user is asked before a phone gets anything (`Offer::open_asking`).
+    way: Way,
     key: [u8; KEY],
     until: Deadline,
     inside: Mutex<Inside>,
     changed: Condvar,
     /// The offer is over: every connection stops, one being given the settings too.
     over: AtomicBool,
-    /// How many connections are being answered, by where they come from.
-    connections: Mutex<HashMap<IpAddr, usize>>,
+    places: Places,
+}
+
+/// How many connections are being answered, by where they come from.
+#[derive(Default)]
+struct Places(Mutex<HashMap<IpAddr, usize>>);
+
+impl Places {
+    /// Takes a place for a connection from `peer`, when there is one.
+    fn admit(&self, peer: IpAddr) -> bool {
+        let mut connections = locked(&self.0);
+        let from_it = connections.get(&peer).copied().unwrap_or(0);
+        if from_it >= MAX_FROM_ONE || connections.values().sum::<usize>() >= MAX_CONNECTIONS {
+            return false;
+        }
+        connections.insert(peer, from_it + 1);
+        true
+    }
+
+    fn leave(&self, peer: IpAddr) {
+        let mut connections = locked(&self.0);
+        if let Some(from_it) = connections.get_mut(&peer) {
+            *from_it -= 1;
+            if *from_it == 0 {
+                connections.remove(&peer);
+            }
+        }
+    }
 }
 
 impl Shared {
@@ -490,31 +561,11 @@ impl Shared {
     fn next(&self) {
         let mut inside = locked(&self.inside);
         inside.claimed = false;
-        if self.asking && inside.state.is_open() {
+        if self.way.asks() && inside.state.is_open() {
             inside.state = OfferState::Waiting;
             inside.settings = None;
             inside.sign_ins.clear();
-        }
-    }
-
-    /// Takes a place for a connection from `peer`, when there is one.
-    fn admit(&self, peer: IpAddr) -> bool {
-        let mut connections = locked(&self.connections);
-        let from_it = connections.get(&peer).copied().unwrap_or(0);
-        if from_it >= MAX_FROM_ONE || connections.values().sum::<usize>() >= MAX_CONNECTIONS {
-            return false;
-        }
-        connections.insert(peer, from_it + 1);
-        true
-    }
-
-    fn leave(&self, peer: IpAddr) {
-        let mut connections = locked(&self.connections);
-        if let Some(from_it) = connections.get_mut(&peer) {
-            *from_it -= 1;
-            if *from_it == 0 {
-                connections.remove(&peer);
-            }
+            inside.hello = None;
         }
     }
 }
@@ -542,11 +593,7 @@ impl Offer {
     }
 
     fn open_here(settings: Option<Vec<u8>>) -> Result<Offer> {
-        let mut hosts = local_hosts();
-        // Tests run on machines without a network too.
-        if hosts.is_empty() && cfg!(any(test, feature = "test-support")) {
-            hosts.push(Ipv4Addr::LOCALHOST);
-        }
+        let hosts = local_hosts();
         if hosts.is_empty() {
             bail!("not connected to a local network");
         }
@@ -560,7 +607,19 @@ impl Offer {
         lifetime: Duration,
     ) -> Result<Offer> {
         let settings = settings.into();
-        let asking = settings.is_none();
+        let way = match settings {
+            Some(_) => Way::Settings,
+            None => Way::Pairing,
+        };
+        Offer::open_as(way, settings, hosts, lifetime)
+    }
+
+    fn open_as(
+        way: Way,
+        settings: Option<Vec<u8>>,
+        hosts: Vec<Ipv4Addr>,
+        lifetime: Duration,
+    ) -> Result<Offer> {
         if settings.as_ref().is_some_and(|s| too_large(s)) {
             bail!("the settings are too large to hand over");
         }
@@ -569,7 +628,7 @@ impl Offer {
         let key = random()?;
         let port = listener.local_addr()?.port();
         let shared = Arc::new(Shared {
-            asking,
+            way,
             key,
             until: Deadline::after(lifetime),
             inside: Mutex::new(Inside {
@@ -578,11 +637,12 @@ impl Offer {
                 taken: None,
                 settings,
                 sign_ins: Vec::new(),
+                hello: None,
                 claimed: false,
             }),
             changed: Condvar::new(),
             over: AtomicBool::new(false),
-            connections: Mutex::default(),
+            places: Places::default(),
         });
         let listening = shared.clone();
         let here = hosts.clone();
@@ -591,7 +651,7 @@ impl Offer {
             .spawn(move || listen(&listener, &here, &listening))?;
         Ok(Offer {
             code: Code {
-                asking,
+                way,
                 key,
                 port,
                 hosts,
@@ -643,7 +703,7 @@ impl Offer {
         }
         let mut inside = locked(&self.shared.inside);
         inside.number += 1;
-        if inside.state == OfferState::Waiting && !self.shared.asking {
+        if inside.state == OfferState::Waiting && !self.shared.way.asks() {
             inside.settings = Some(settings);
         }
         self.shared.changed.notify_all();
@@ -658,6 +718,12 @@ impl Offer {
 
     pub fn state(&self) -> OfferState {
         locked(&self.shared.inside).state.clone()
+    }
+
+    /// While `Asking`, and once `Sent`: what that phone said of itself, so that what it has
+    /// already need not be offered again.
+    pub fn hello(&self) -> Option<Hello> {
+        locked(&self.shared.inside).hello.clone()
     }
 
     /// How long the code still works.
@@ -697,7 +763,7 @@ fn listen(listener: &TcpListener, here: &[Ipv4Addr], shared: &Arc<Shared>) {
                     continue;
                 }
                 let peer = peer.ip();
-                if !shared.admit(peer) {
+                if !shared.places.admit(peer) {
                     continue;
                 }
                 let answering = shared.clone();
@@ -706,10 +772,10 @@ fn listen(listener: &TcpListener, here: &[Ipv4Addr], shared: &Arc<Shared>) {
                     .spawn(move || {
                         // Why one failed is nobody's to see: a stray, or a phone that left.
                         let _ = answer(stream, &answering);
-                        answering.leave(peer);
+                        answering.places.leave(peer);
                     });
                 if spawned.is_err() {
-                    shared.leave(peer);
+                    shared.places.leave(peer);
                 }
             }
             Err(_) => std::thread::sleep(ACCEPT_EVERY),
@@ -722,21 +788,26 @@ fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
     let mut line = Line::new(stream, Deadline::after(GREETING), &shared.over)?;
     let agreed = greet(&mut line, shared)?;
     let hello = line.take(&agreed.sealer(HELLO), MAX_HELLO)?;
-    let device = device_name(&String::from_utf8_lossy(&hello));
+    let hello = match shared.way {
+        Way::Pairing => Hello::read(&hello)?,
+        Way::Settings | Way::Asking => Hello::named(&String::from_utf8_lossy(&hello)),
+    };
+    let device = hello.name.clone();
 
     // It has the code.
-    line.until = Deadline::after(if shared.asking { ANSWER } else { EXCHANGE });
+    line.until = Deadline::after(if shared.way.asks() { ANSWER } else { EXCHANGE });
     {
         let mut inside = locked(&shared.inside);
         if inside.claimed || inside.state != OfferState::Waiting || shared.until.passed() {
             bail!("the code was used");
         }
         inside.claimed = true;
-        if shared.asking {
+        if shared.way.asks() {
             inside.state = OfferState::Asking {
                 device: device.clone(),
                 number: agreed.number(),
             };
+            inside.hello = Some(hello);
         }
     }
     let Some((settings, sign_ins)) = ready(shared, &line) else {
@@ -747,7 +818,7 @@ fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
     // From here on it may have them, whatever comes back.
     let given = line
         .send(&agreed.sealer(SETTINGS), &settings)
-        .and_then(|()| match shared.asking {
+        .and_then(|()| match shared.way.asks() {
             true => line.send(&agreed.sealer(SIGN_INS), &sign_ins),
             false => Ok(()),
         })
@@ -762,7 +833,7 @@ fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
 /// The computer's side of the greeting.
 fn greet(line: &mut Line, shared: &Shared) -> Result<Agreed> {
     let mut theirs = [0; KEY];
-    if !shared.asking {
+    if !shared.way.asks() {
         let ours: [u8; KEY] = random()?;
         line.write(MAGIC)?;
         line.write(&ours)?;
@@ -773,7 +844,7 @@ fn greet(line: &mut Line, shared: &Shared) -> Result<Agreed> {
         });
     }
     let ours = Half::new()?;
-    line.write(MAGIC_ASKING)?;
+    line.write(shared.way.magic())?;
     line.write(&Half::promise(&ours.public))?;
     line.read(&mut theirs)?;
     line.write(&ours.public)?;
@@ -794,7 +865,7 @@ fn ready(shared: &Shared, line: &Line) -> Option<(Vec<u8>, Vec<u8>)> {
             inside.taken = Some(inside.number);
             return Some((settings, inside.sign_ins.clone()));
         }
-        if shared.asking && line.left() {
+        if shared.way.asks() && line.left() {
             return None;
         }
         let wait = line.until.left().min(LOOK_AGAIN);
@@ -816,10 +887,15 @@ fn device_name(name: &str) -> String {
 /// This computer's addresses a phone on the same network may reach, the likeliest first.
 fn local_hosts() -> Vec<Ipv4Addr> {
     let interfaces = if_addrs::get_if_addrs().unwrap_or_default();
-    ranked(interfaces.into_iter().filter_map(|i| match i.ip() {
+    let mut hosts = ranked(interfaces.into_iter().filter_map(|i| match i.ip() {
         IpAddr::V4(ip) => Some((i.name, ip)),
         IpAddr::V6(_) => None,
-    }))
+    }));
+    // Tests run on machines without a network too.
+    if hosts.is_empty() && cfg!(any(test, feature = "test-support")) {
+        hosts.push(Ipv4Addr::LOCALHOST);
+    }
+    hosts
 }
 
 fn ranked(interfaces: impl Iterator<Item = (String, Ipv4Addr)>) -> Vec<Ipv4Addr> {
@@ -899,21 +975,21 @@ pub struct Received {
     pub sign_ins: SignIns,
 }
 
-/// The phone's side: what the computer that shows `code` gives. `device` is this phone's name,
-/// for the computer to show. When the computer asks its user first, `asked` is called with the
-/// number to show until this returns: the user compares it with the computer's. Goes to the
-/// local network and blocks: over half a minute when nothing answers, as long again for the
-/// exchange, and while the computer's user is asked. Setting `cancel` ends that early, within
-/// two seconds.
+/// The phone's side: what the computer that shows `code` gives. `hello` is this phone's name,
+/// for the computer to show, with what it has already, which only a computer that pairs is
+/// told. When the computer asks its user first, `asked` is called with the number to show
+/// until this returns: the user compares it with the computer's. Goes to the local network and
+/// blocks: over half a minute when nothing answers, as long again for the exchange, and while
+/// the computer's user is asked. Setting `cancel` ends that early, within two seconds.
 pub fn receive(
     code: &str,
-    device: &str,
+    hello: &Hello,
     cancel: &AtomicBool,
     asked: impl Fn(&str),
 ) -> Result<Received, SetupError> {
     let code = Code::read(code)?;
     let stream = connect(&code, cancel, LOOK_FOR)?;
-    let received = exchange(stream, &code, &device_name(device), cancel, asked);
+    let received = exchange(stream, &code, hello, cancel, asked);
     if cancel.load(Ordering::SeqCst) {
         return Err(SetupError::Cancelled);
     }
@@ -923,22 +999,35 @@ pub fn receive(
 fn connect(code: &Code, cancel: &AtomicBool, wait: Duration) -> Result<TcpStream, SetupError> {
     let until = Instant::now() + wait;
     loop {
-        for host in &code.hosts {
-            if cancel.load(Ordering::SeqCst) {
-                return Err(SetupError::Cancelled);
-            }
-            let address = SocketAddr::from((*host, code.port));
-            if let Ok(stream) = TcpStream::connect_timeout(&address, CONNECT)
-                && let Some(stream) = greeted(stream, code.magic(), cancel)
-            {
-                return Ok(stream);
-            }
+        if let Some(stream) = try_each(&code.hosts, code.port, code.way.magic(), cancel)? {
+            return Ok(stream);
         }
         if Instant::now() >= until {
             return Err(SetupError::NotFound);
         }
         std::thread::sleep(LOOK_AGAIN);
     }
+}
+
+/// The first of `hosts` where Nimbra answers.
+fn try_each(
+    hosts: &[Ipv4Addr],
+    port: u16,
+    magic: &[u8; 8],
+    cancel: &AtomicBool,
+) -> Result<Option<TcpStream>, SetupError> {
+    for host in hosts {
+        if cancel.load(Ordering::SeqCst) {
+            return Err(SetupError::Cancelled);
+        }
+        let address = SocketAddr::from((*host, port));
+        if let Ok(stream) = TcpStream::connect_timeout(&address, CONNECT)
+            && let Some(stream) = greeted(stream, magic, cancel)
+        {
+            return Ok(Some(stream));
+        }
+    }
+    Ok(None)
 }
 
 /// The connection, if it is Nimbra at the other end: the same address can be someone else's
@@ -953,19 +1042,23 @@ fn greeted(stream: TcpStream, expected: &[u8; 8], cancel: &AtomicBool) -> Option
 fn exchange(
     stream: TcpStream,
     code: &Code,
-    device: &str,
+    hello: &Hello,
     cancel: &AtomicBool,
     asked: impl Fn(&str),
 ) -> Result<Received> {
     let mut line = Line::new(stream, Deadline::after(EXCHANGE), cancel)?;
     let agreed = answer_greeting(&mut line, code)?;
-    line.send(&agreed.sealer(HELLO), device.as_bytes())?;
-    if code.asking {
+    let hello = match code.way {
+        Way::Pairing => hello.write()?,
+        Way::Settings | Way::Asking => device_name(&hello.name).into_bytes(),
+    };
+    line.send(&agreed.sealer(HELLO), &hello)?;
+    if code.way.asks() {
         asked(&agreed.number());
         line.until = Deadline::after(ANSWER + EXCHANGE);
     }
     let settings = line.take(&agreed.sealer(SETTINGS), backup::MAX_BYTES)?;
-    let sign_ins = match code.asking {
+    let sign_ins = match code.way.asks() {
         true => sign_ins::read(&line.take(&agreed.sealer(SIGN_INS), sign_ins::MAX_BYTES)?)?,
         false => SignIns::default(),
     };
@@ -979,7 +1072,7 @@ fn exchange(
 fn answer_greeting(line: &mut Line, code: &Code) -> Result<Agreed> {
     let mut first = [0; KEY];
     line.read(&mut first)?;
-    if !code.asking {
+    if !code.way.asks() {
         let ours: [u8; KEY] = random()?;
         line.write(&ours)?;
         return Ok(Agreed {
@@ -1018,7 +1111,13 @@ mod tests {
     }
 
     fn scan(code: &str) -> Result<Vec<u8>, SetupError> {
-        receive(code, "Camille's iPhone", &AtomicBool::new(false), |_| {}).map(|got| got.settings)
+        receive(
+            code,
+            &Hello::named("Camille's iPhone"),
+            &AtomicBool::new(false),
+            |_| {},
+        )
+        .map(|got| got.settings)
     }
 
     /// `receive` without the half minute it looks for a computer that is not there.
@@ -1036,7 +1135,7 @@ mod tests {
     }
 
     fn answering(shared: &Shared) -> usize {
-        locked(&shared.connections).values().sum()
+        locked(&shared.places.0).values().sum()
     }
 
     fn settled(offer: &Offer) -> OfferState {
@@ -1083,7 +1182,7 @@ mod tests {
         let offer = offer(settings(10));
         let real = Code::read(offer.code()).unwrap();
         let guess = Code {
-            asking: false,
+            way: Way::Settings,
             key: [7; KEY],
             port: real.port,
             hosts: real.hosts,
@@ -1181,7 +1280,8 @@ mod tests {
         let code = offer.code().to_string();
         let cancel = Arc::new(AtomicBool::new(false));
         let cancelled = cancel.clone();
-        let phone = std::thread::spawn(move || receive(&code, "Gone", &cancelled, |_| {}));
+        let phone =
+            std::thread::spawn(move || receive(&code, &Hello::named("Gone"), &cancelled, |_| {}));
         wait_for(|| locked(&offer.shared.inside).claimed);
         cancel.store(true, Ordering::SeqCst);
         assert_eq!(phone.join().unwrap(), Err(SetupError::Cancelled));
@@ -1209,6 +1309,7 @@ mod tests {
                 url: "https://example.com/rota.ics".into(),
             }],
             looks: Vec::new(),
+            pairing: None,
         }
     }
 
@@ -1222,7 +1323,7 @@ mod tests {
         let (shown, number) = std::sync::mpsc::channel();
         let (code, cancel) = (offer.code().to_string(), cancel.clone());
         let phone = std::thread::spawn(move || {
-            receive(&code, "Camille's iPhone", &cancel, |n| {
+            receive(&code, &Hello::named("Camille's iPhone"), &cancel, |n| {
                 shown.send(n.into()).unwrap()
             })
         });
@@ -1263,6 +1364,18 @@ mod tests {
                 }
         });
         assert!(offer.give(&number, settings(20), &password()).is_err());
+    }
+
+    #[test]
+    fn a_computer_that_does_not_pair_yet_still_gives_them() {
+        let offer = Offer::open_as(Way::Asking, None, vec![HERE], LIFETIME).unwrap();
+        let (phone, _shown) = phone(&offer, &Arc::default());
+        let number = asks(&offer);
+        assert_eq!(offer.hello(), Some(Hello::named("Camille's iPhone")));
+        offer.give(&number, settings(10), &password()).unwrap();
+        let received = phone.join().unwrap().unwrap();
+        assert_eq!(received.sign_ins, password());
+        assert_eq!(received.sign_ins.pairing, None);
     }
 
     #[test]
@@ -1338,14 +1451,14 @@ mod tests {
     fn a_computer_that_shows_another_half_than_it_promised_is_left() {
         let listener = TcpListener::bind((HERE, 0)).unwrap();
         let code = Code {
-            asking: true,
+            way: Way::Pairing,
             key: [1; KEY],
             port: listener.local_addr().unwrap().port(),
             hosts: vec![HERE],
         };
         let between = std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
-            stream.write_all(MAGIC_ASKING).unwrap();
+            stream.write_all(MAGIC_PAIRING).unwrap();
             let promised = Half::promise(&Half::new().unwrap().public);
             stream.write_all(&promised).unwrap();
             stream.read_exact(&mut [0; KEY]).unwrap();
@@ -1356,7 +1469,12 @@ mod tests {
             rest
         });
         let shown = |_: &str| panic!("no number is shown");
-        let got = receive(&code.write(), "", &AtomicBool::new(false), shown);
+        let got = receive(
+            &code.write(),
+            &Hello::default(),
+            &AtomicBool::new(false),
+            shown,
+        );
         assert_eq!(got, Err(SetupError::Interrupted));
         assert!(between.join().unwrap().is_empty());
     }
@@ -1401,13 +1519,13 @@ mod tests {
         let from = |n: u8| IpAddr::V4(Ipv4Addr::new(192, 168, 1, n));
         let admitted = |n| {
             (0..MAX_CONNECTIONS)
-                .filter(|_| offer.shared.admit(from(n)))
+                .filter(|_| offer.shared.places.admit(from(n)))
                 .count()
         };
         assert_eq!(admitted(1), MAX_FROM_ONE);
-        assert!(offer.shared.admit(from(2)));
-        offer.shared.leave(from(1));
-        assert!(offer.shared.admit(from(1)) && !offer.shared.admit(from(1)));
+        assert!(offer.shared.places.admit(from(2)));
+        offer.shared.places.leave(from(1));
+        assert!(offer.shared.places.admit(from(1)) && !offer.shared.places.admit(from(1)));
     }
 
     #[test]
@@ -1436,13 +1554,13 @@ mod tests {
     #[test]
     fn a_cancelled_scan_stops_looking() {
         let code = Code {
-            asking: false,
+            way: Way::Settings,
             key: [1; KEY],
             port: 9,
             hosts: vec![HERE],
         };
         let cancelled = AtomicBool::new(true);
-        let got = receive(&code.write(), "", &cancelled, |_| {});
+        let got = receive(&code.write(), &Hello::default(), &cancelled, |_| {});
         assert_eq!(got, Err(SetupError::Cancelled));
     }
 
@@ -1453,13 +1571,16 @@ mod tests {
         let code = Code::read(&good).unwrap();
         assert_eq!(code.write(), good);
         assert_eq!((code.port, code.hosts.len()), (5000, 2));
-        let asking = good.replace("setup:1", "setup:2");
-        assert!(Code::read(&asking).unwrap().asking && !code.asking);
-        assert_eq!(Code::read(&asking).unwrap().write(), asking);
-        assert!(is_code(&good) && is_code("nimbra-setup:3:other"));
+        assert_eq!(code.way, Way::Settings);
+        for (version, way) in [("2", Way::Asking), ("3", Way::Pairing)] {
+            let other = good.replace("setup:1", &format!("setup:{version}"));
+            assert_eq!(Code::read(&other).unwrap().way, way);
+            assert_eq!(Code::read(&other).unwrap().write(), other);
+        }
+        assert!(is_code(&good) && is_code("nimbra-setup:4:other"));
         assert!(!is_code("https://nimbra.me"));
         let why = |text: &str| Code::read(text).err();
-        assert_eq!(why("nimbra-setup:3:other"), Some(SetupError::Newer));
+        assert_eq!(why("nimbra-setup:4:other"), Some(SetupError::Newer));
         for bad in [
             "nimbra-setup:2:other".to_string(),
             "nimbra-setup:0:other".to_string(),
