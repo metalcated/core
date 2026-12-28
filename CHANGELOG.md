@@ -4,6 +4,21 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **A phone set up from a computer can be signed in too.** `phone_setup::Offer::open_asking` shows a code whose phone asks first: the computer says which phone it is and a number that phone shows too (`OfferState::Asking`), and once its user says yes, `Offer::give` hands over the settings with the accounts' passwords and tokens (`stored_sign_ins`), sealed with a secret that is not in the code. On the phone, `PhoneSetup::number` is the number to show, `PhoneSetup::signed_in` says whose sign-ins came, and `Engine::keep_phone_sign_ins` keeps them after the import. `Offer::open` and its codes stay as they were, with no sign-in in them.
+- **The computer's calendars come with them.** `SignIns::calendars` holds its calendar accounts and links, with the passwords (or that a mail account's is used), and `SignIns::looks` the names and colors its calendars have there, which they get on the phone once they sync. `PhoneSetup::calendars` names them, and says which came signed in.
+- **What Google signed in to on the computer needs signing in to again on the phone**, as its tokens belong to the app that got them. `PhoneSignIns` says which calendar accounts were added and wait for that, and which could not be added.
+- **Which accounts take an app password.** `Engine::app_password_provider` says whose, for an account that needs signing in to.
+
+### Changed
+
+- **Importing settings on iOS and Android no longer adds an account that can't be signed in to there.** A Google or Microsoft account needs its provider's page, and an app without a client id for it (`EngineConfig`) has none: the account was added signed out for good. A Google account is now added to be read with an app password instead. A Microsoft account, which takes no password, is named in `BackupReview::missing`.
+
+### Breaking
+
+- `phone_setup::receive` takes what to call with that number, and gives `Received`, the settings and the sign-ins. `OfferState` has `Asking`. The Swift and Kotlin APIs only gain calls.
+
 ## [0.1.132002] - 2026-12-27
 
 ### Added

@@ -17,6 +17,16 @@
 //! The offer is spent from the first byte of the settings, whether or not the phone's word
 //! comes back: it may have them all the same.
 //!
+//! With the sign-ins (`Offer::open_asking`), so that the accounts work on the phone at once,
+//! seeing the code is not enough. The code says so by its version, and in step 1 and 2 both
+//! sides also agree on a secret of their own (X25519), which is in no code: a picture of the
+//! screen opens nothing that was sent. Then the computer asks its user, and nothing leaves it,
+//! nor is a password read, before they say yes (`OfferState::Asking`, `Offer::give`). It and
+//! the phone show the same number while they ask, made from that secret: another phone, or
+//! someone in between, has another number. The computer shows what it will use only as a
+//! hash until the phone has said what it uses, so nobody can look for a secret that gives a
+//! number they saw.
+//!
 //! The code is no link (`SCHEME` is registered to no app), and the apps must only take one
 //! from their own camera: a link in an email could otherwise bring someone else's settings.
 
@@ -29,11 +39,19 @@ use std::time::{Duration, Instant, SystemTime};
 
 use anyhow::{Result, anyhow, bail};
 use aws_lc_rs::aead::{Aad, CHACHA20_POLY1305, LessSafeKey, Nonce, UnboundKey};
+use aws_lc_rs::agreement::{EphemeralPrivateKey, UnparsedPublicKey, X25519, agree_ephemeral};
 use aws_lc_rs::hkdf;
+use aws_lc_rs::rand::SystemRandom;
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use sha2::{Digest, Sha256};
 
 use crate::backup::{self, Backup};
+
+mod calendars;
+mod sign_ins;
+pub use calendars::{CalendarLook, CalendarPassword, CalendarSignIn};
+pub use sign_ins::{Secret, SignIn, SignIns, keep_sign_ins, stored_sign_ins};
 
 /// How long a code works.
 pub const LIFETIME: Duration = Duration::from_secs(120);
@@ -41,7 +59,10 @@ pub const LIFETIME: Duration = Duration::from_secs(120);
 const SCHEME: &str = "nimbra-setup:";
 /// The code's and the exchange's version.
 const VERSION: &str = "1";
+/// The same when the sign-ins come too, and the computer asks its user first.
+const VERSION_ASKING: &str = "2";
 const MAGIC: &[u8; 8] = b"NIMBRA/1";
+const MAGIC_ASKING: &[u8; 8] = b"NIMBRA/2";
 const KEY: usize = 32;
 /// What sealing adds to a message.
 const TAG: usize = 16;
@@ -53,6 +74,8 @@ const MAX_NAME: usize = 64;
 const MAX_HELLO: usize = 1024;
 /// What one phone's whole exchange may take.
 const EXCHANGE: Duration = Duration::from_secs(30);
+/// How long the computer's user has to say whether the phone may have them.
+const ANSWER: Duration = Duration::from_secs(90);
 /// How long a connection has to show that it knows the code: a stray does not keep its
 /// place for the whole exchange.
 const GREETING: Duration = Duration::from_secs(3);
@@ -72,6 +95,9 @@ const LOOK_AGAIN: Duration = Duration::from_millis(400);
 const HELLO: &[u8] = b"nimbra phone setup 1: hello";
 const SETTINGS: &[u8] = b"nimbra phone setup 1: settings";
 const RECEIVED: &[u8] = b"nimbra phone setup 1: received";
+const SIGN_INS: &[u8] = b"nimbra phone setup 2: sign-ins";
+const NUMBER: &[u8] = b"nimbra phone setup 2: number";
+const PROMISE: &[u8] = b"nimbra phone setup 2: promise";
 
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -80,16 +106,24 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 // ---------------------------------------------------------------- The code
 
 struct Code {
+    /// The sign-ins come too, and the computer asks first (`VERSION_ASKING`).
+    asking: bool,
     key: [u8; KEY],
     port: u16,
     hosts: Vec<Ipv4Addr>,
 }
 
 impl Code {
+    /// How the computer greets a phone that scanned it.
+    fn magic(&self) -> &'static [u8; 8] {
+        if self.asking { MAGIC_ASKING } else { MAGIC }
+    }
+
     fn write(&self) -> String {
         let hosts: Vec<String> = self.hosts.iter().map(Ipv4Addr::to_string).collect();
+        let version = if self.asking { VERSION_ASKING } else { VERSION };
         format!(
-            "{SCHEME}{VERSION}:{}:{}:{}",
+            "{SCHEME}{version}:{}:{}:{}",
             URL_SAFE_NO_PAD.encode(self.key),
             self.port,
             hosts.join(",")
@@ -103,19 +137,23 @@ impl Code {
             .filter(|_| text.len() <= MAX_CODE)
             .ok_or(SetupError::NotACode)?;
         let (version, rest) = rest.split_once(':').ok_or(SetupError::NotACode)?;
-        if version != VERSION {
-            let newer = version.parse::<u32>().is_ok_and(|v| v > 1);
-            return Err(if newer {
-                SetupError::Newer
-            } else {
-                SetupError::NotACode
-            });
-        }
-        Code::read_first(rest).ok_or(SetupError::NotACode)
+        let asking = match version {
+            VERSION => false,
+            VERSION_ASKING => true,
+            _ => {
+                let newer = version.parse::<u32>().is_ok_and(|v| v > 2);
+                return Err(if newer {
+                    SetupError::Newer
+                } else {
+                    SetupError::NotACode
+                });
+            }
+        };
+        Code::read_rest(asking, rest).ok_or(SetupError::NotACode)
     }
 
-    /// What follows the version in the first one.
-    fn read_first(rest: &str) -> Option<Code> {
+    /// What follows the version, in both.
+    fn read_rest(asking: bool, rest: &str) -> Option<Code> {
         let mut parts = rest.split(':');
         let key = URL_SAFE_NO_PAD.decode(parts.next()?).ok()?;
         let port = parts.next()?.parse().ok().filter(|port| *port != 0)?;
@@ -130,6 +168,7 @@ impl Code {
             return None;
         }
         Some(Code {
+            asking,
             key: key.try_into().ok()?,
             port,
             hosts,
@@ -162,14 +201,80 @@ fn random<const N: usize>() -> Result<[u8; N]> {
     Ok(bytes)
 }
 
+/// What both sides have after the greeting, and no one else: every key is made from it.
+struct Agreed {
+    secret: Vec<u8>,
+    salts: Vec<u8>,
+}
+
 /// The key for one message of one exchange: it seals only that, so its nonce is always zero.
-fn sealer(key: &[u8; KEY], salts: &[u8], what: &[u8]) -> LessSafeKey {
+fn sealer(key: &[u8], salts: &[u8], what: &[u8]) -> LessSafeKey {
     let key = hkdf::Salt::new(hkdf::HKDF_SHA256, salts).extract(key);
     let info = [what];
     let key = key
         .expand(&info, &CHACHA20_POLY1305)
         .expect("a key is shorter than HKDF's limit");
     LessSafeKey::new(UnboundKey::from(key))
+}
+
+impl Agreed {
+    fn sealer(&self, what: &[u8]) -> LessSafeKey {
+        sealer(&self.secret, &self.salts, what)
+    }
+
+    /// What both sides show while the computer asks: "482 913".
+    fn number(&self) -> String {
+        struct Eight;
+        impl hkdf::KeyType for Eight {
+            fn len(&self) -> usize {
+                8
+            }
+        }
+        let key = hkdf::Salt::new(hkdf::HKDF_SHA256, &self.salts).extract(&self.secret);
+        let mut bytes = [0; 8];
+        key.expand(&[NUMBER], Eight)
+            .and_then(|made| made.fill(&mut bytes))
+            .expect("eight bytes are within HKDF's limit");
+        let number = u64::from_be_bytes(bytes) % 1_000_000;
+        format!("{:03} {:03}", number / 1000, number % 1000)
+    }
+}
+
+/// One side's half of a secret for one exchange (X25519).
+struct Half {
+    private: EphemeralPrivateKey,
+    public: [u8; KEY],
+}
+
+impl Half {
+    fn new() -> Result<Half> {
+        let made = EphemeralPrivateKey::generate(&X25519, &SystemRandom::new());
+        let private = made.map_err(|_| anyhow!("no secure random source"))?;
+        let public = private.compute_public_key();
+        let public = public.map_err(|_| anyhow!("could not make a key"))?;
+        Ok(Half {
+            public: public.as_ref().try_into()?,
+            private,
+        })
+    }
+
+    /// The hash the computer shows first, which holds it to this half.
+    fn promise(public: &[u8; KEY]) -> [u8; KEY] {
+        let mut hash = Sha256::new();
+        hash.update(PROMISE);
+        hash.update(public);
+        hash.finalize().into()
+    }
+
+    /// The secret made with the other side's half, on top of the code's `key`. `salts` is
+    /// both halves, the computer's first.
+    fn agree(self, theirs: &[u8; KEY], key: &[u8; KEY], salts: Vec<u8>) -> Result<Agreed> {
+        let theirs = UnparsedPublicKey::new(&X25519, theirs);
+        let secret = agree_ephemeral(self.private, theirs, anyhow!("not a key"), |made| {
+            Ok([key, made].concat())
+        })?;
+        Ok(Agreed { secret, salts })
+    }
 }
 
 fn nonce() -> Nonce {
@@ -297,6 +402,17 @@ impl<'a> Line<'a> {
         sealed.truncate(opened);
         Ok(sealed)
     }
+
+    /// Whether the other side closed the connection, while nothing is expected from it.
+    fn left(&self) -> bool {
+        match self.stream.peek(&mut [0]) {
+            Ok(n) => n == 0,
+            Err(e) => !matches!(
+                e.kind(),
+                std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
+            ),
+        }
+    }
 }
 
 // ---------------------------------------------------------------- The computer
@@ -306,6 +422,10 @@ impl<'a> Line<'a> {
 pub enum OfferState {
     /// The code can be scanned.
     Waiting,
+    /// The phone of this name scanned the code, and its user sees this number: ask whether it
+    /// may have the accounts and their sign-ins, then `Offer::give`, or `Offer::close` for a
+    /// no. Only of `Offer::open_asking`. If the phone leaves meanwhile it is `Waiting` again.
+    Asking { device: String, number: String },
     /// The phone of this name has the settings. The code no longer works.
     Sent { device: String },
     /// They went to the phone of this name, which never said it has them: the connection was
@@ -313,6 +433,13 @@ pub enum OfferState {
     Unconfirmed { device: String },
     /// Two minutes went by, or it was closed: make another.
     Expired,
+}
+
+impl OfferState {
+    /// The offer is not over: a phone can still get what it is for.
+    fn is_open(&self) -> bool {
+        matches!(self, OfferState::Waiting | OfferState::Asking { .. })
+    }
 }
 
 struct Inside {
@@ -323,11 +450,15 @@ struct Inside {
     taken: Option<u64>,
     /// `None` while they are being made again.
     settings: Option<Vec<u8>>,
+    /// What goes after them (`SignIn`s, written), once the user said yes to the phone.
+    sign_ins: Vec<u8>,
     /// A phone is being given them: no other is until that fails.
     claimed: bool,
 }
 
 struct Shared {
+    /// Its user is asked before a phone gets anything (`Offer::open_asking`).
+    asking: bool,
     key: [u8; KEY],
     until: Deadline,
     inside: Mutex<Inside>,
@@ -341,16 +472,29 @@ struct Shared {
 impl Shared {
     fn finish(&self, state: OfferState) {
         let mut inside = locked(&self.inside);
-        if inside.state == OfferState::Waiting {
+        if inside.state.is_open() {
             inside.state = state;
             inside.settings = None;
+            inside.sign_ins.clear();
         }
         self.over.store(true, Ordering::SeqCst);
         self.changed.notify_all();
     }
 
-    fn waiting(&self) -> bool {
-        locked(&self.inside).state == OfferState::Waiting
+    fn is_open(&self) -> bool {
+        locked(&self.inside).state.is_open()
+    }
+
+    /// The phone that had its turn did not get anything: the next may have one, and its user
+    /// is asked for again.
+    fn next(&self) {
+        let mut inside = locked(&self.inside);
+        inside.claimed = false;
+        if self.asking && inside.state.is_open() {
+            inside.state = OfferState::Waiting;
+            inside.settings = None;
+            inside.sign_ins.clear();
+        }
     }
 
     /// Takes a place for a connection from `peer`, when there is one.
@@ -387,6 +531,17 @@ impl Offer {
     /// error says there is no network to do it on, that listening was refused, or that they are
     /// larger than a phone takes (`backup::MAX_BYTES`).
     pub fn open(settings: Vec<u8>) -> Result<Offer> {
+        Offer::open_here(Some(settings))
+    }
+
+    /// Starts offering the settings with their accounts' sign-ins on the local network, to a
+    /// phone this computer's user says yes to: `OfferState::Asking` says which one asks, and
+    /// `give` gives it both. Nothing is made or read before that. An error as `open`'s.
+    pub fn open_asking() -> Result<Offer> {
+        Offer::open_here(None)
+    }
+
+    fn open_here(settings: Option<Vec<u8>>) -> Result<Offer> {
         let mut hosts = local_hosts();
         // Tests run on machines without a network too.
         if hosts.is_empty() && cfg!(any(test, feature = "test-support")) {
@@ -398,8 +553,15 @@ impl Offer {
         Offer::open_on(settings, hosts, LIFETIME)
     }
 
-    fn open_on(settings: Vec<u8>, hosts: Vec<Ipv4Addr>, lifetime: Duration) -> Result<Offer> {
-        if settings.len() > backup::MAX_BYTES {
+    /// Without `settings`, one that asks.
+    fn open_on(
+        settings: impl Into<Option<Vec<u8>>>,
+        hosts: Vec<Ipv4Addr>,
+        lifetime: Duration,
+    ) -> Result<Offer> {
+        let settings = settings.into();
+        let asking = settings.is_none();
+        if settings.as_ref().is_some_and(|s| too_large(s)) {
             bail!("the settings are too large to hand over");
         }
         let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, 0))?;
@@ -407,13 +569,15 @@ impl Offer {
         let key = random()?;
         let port = listener.local_addr()?.port();
         let shared = Arc::new(Shared {
+            asking,
             key,
             until: Deadline::after(lifetime),
             inside: Mutex::new(Inside {
                 state: OfferState::Waiting,
                 number: 0,
                 taken: None,
-                settings: Some(settings),
+                settings,
+                sign_ins: Vec::new(),
                 claimed: false,
             }),
             changed: Condvar::new(),
@@ -426,7 +590,13 @@ impl Offer {
             .name("phone-setup".into())
             .spawn(move || listen(&listener, &here, &listening))?;
         Ok(Offer {
-            code: Code { key, port, hosts }.write(),
+            code: Code {
+                asking,
+                key,
+                port,
+                hosts,
+            }
+            .write(),
             shared,
         })
     }
@@ -442,15 +612,38 @@ impl Offer {
         locked(&self.shared.inside).settings = None;
     }
 
+    /// The user said yes to the phone that showed `number` (`OfferState::Asking`): it gets
+    /// `settings` (`backup::export_with`'s bytes), and with them `sign_ins`
+    /// (`stored_sign_ins`, and those of its calendars). Nothing is given, and it says so, when that phone left meanwhile,
+    /// another one asks by now, or the offer is over. Settings larger than a phone takes are
+    /// an error that ends the offer.
+    pub fn give(&self, number: &str, settings: Vec<u8>, sign_ins: &SignIns) -> Result<()> {
+        let sign_ins = sign_ins::write(sign_ins)?;
+        if too_large(&settings) || sign_ins.len() > sign_ins::MAX_BYTES {
+            self.close();
+            bail!("the settings are too large to hand over");
+        }
+        let mut inside = locked(&self.shared.inside);
+        let asks = matches!(&inside.state, OfferState::Asking { number: n, .. } if n == number);
+        if !asks {
+            bail!("the phone is not there any more");
+        }
+        inside.settings = Some(settings);
+        inside.sign_ins = sign_ins;
+        self.shared.changed.notify_all();
+        Ok(())
+    }
+
     /// The settings to give from now on. The code stays the same. Returns their number, for
     /// `taken`. Settings larger than a phone takes end the offer (`Expired`): `open` then says why.
+    /// Not for `open_asking`'s, which gives them to the phone its user said yes to (`give`).
     pub fn put(&self, settings: Vec<u8>) -> u64 {
-        if settings.len() > backup::MAX_BYTES {
+        if too_large(&settings) {
             self.close();
         }
         let mut inside = locked(&self.shared.inside);
         inside.number += 1;
-        if inside.state == OfferState::Waiting {
+        if inside.state == OfferState::Waiting && !self.shared.asking {
             inside.settings = Some(settings);
         }
         self.shared.changed.notify_all();
@@ -479,6 +672,10 @@ impl Offer {
     }
 }
 
+fn too_large(settings: &[u8]) -> bool {
+    settings.len() > backup::MAX_BYTES
+}
+
 impl Drop for Offer {
     fn drop(&mut self) {
         self.close();
@@ -486,7 +683,7 @@ impl Drop for Offer {
 }
 
 fn listen(listener: &TcpListener, here: &[Ipv4Addr], shared: &Arc<Shared>) {
-    while shared.waiting() {
+    while shared.is_open() {
         // A phone that came in time is let finish.
         if shared.until.passed() && !locked(&shared.inside).claimed {
             shared.finish(OfferState::Expired);
@@ -523,32 +720,38 @@ fn listen(listener: &TcpListener, here: &[Ipv4Addr], shared: &Arc<Shared>) {
 /// One connection, from the greeting to the phone's word that it has the settings.
 fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
     let mut line = Line::new(stream, Deadline::after(GREETING), &shared.over)?;
-    let ours: [u8; KEY] = random()?;
-    line.write(MAGIC)?;
-    line.write(&ours)?;
-    let mut theirs = [0; KEY];
-    line.read(&mut theirs)?;
-    let salts = [ours, theirs].concat();
-    let hello = line.take(&sealer(&shared.key, &salts, HELLO), MAX_HELLO)?;
+    let agreed = greet(&mut line, shared)?;
+    let hello = line.take(&agreed.sealer(HELLO), MAX_HELLO)?;
     let device = device_name(&String::from_utf8_lossy(&hello));
 
     // It has the code.
-    line.until = Deadline::after(EXCHANGE);
+    line.until = Deadline::after(if shared.asking { ANSWER } else { EXCHANGE });
     {
         let mut inside = locked(&shared.inside);
         if inside.claimed || inside.state != OfferState::Waiting || shared.until.passed() {
             bail!("the code was used");
         }
         inside.claimed = true;
+        if shared.asking {
+            inside.state = OfferState::Asking {
+                device: device.clone(),
+                number: agreed.number(),
+            };
+        }
     }
-    let Some(settings) = ready(shared, line.until) else {
-        locked(&shared.inside).claimed = false;
+    let Some((settings, sign_ins)) = ready(shared, &line) else {
+        shared.next();
         bail!("closed");
     };
+    line.until = Deadline::after(EXCHANGE);
     // From here on it may have them, whatever comes back.
     let given = line
-        .send(&sealer(&shared.key, &salts, SETTINGS), &settings)
-        .and_then(|()| line.take(&sealer(&shared.key, &salts, RECEIVED), 0));
+        .send(&agreed.sealer(SETTINGS), &settings)
+        .and_then(|()| match shared.asking {
+            true => line.send(&agreed.sealer(SIGN_INS), &sign_ins),
+            false => Ok(()),
+        })
+        .and_then(|()| line.take(&agreed.sealer(RECEIVED), 0));
     shared.finish(match given {
         Ok(_) => OfferState::Sent { device },
         Err(_) => OfferState::Unconfirmed { device },
@@ -556,18 +759,48 @@ fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
     given.map(drop)
 }
 
-/// The settings, once they are made, counted as taken. `None` when the offer is over or they
-/// did not come by `until`.
-fn ready(shared: &Shared, until: Deadline) -> Option<Vec<u8>> {
-    let (mut inside, _) = shared
-        .changed
-        .wait_timeout_while(locked(&shared.inside), until.left(), |inside| {
-            inside.settings.is_none() && inside.state == OfferState::Waiting
-        })
-        .unwrap_or_else(PoisonError::into_inner);
-    let settings = inside.settings.clone().filter(|_| !until.passed())?;
-    inside.taken = Some(inside.number);
-    Some(settings)
+/// The computer's side of the greeting.
+fn greet(line: &mut Line, shared: &Shared) -> Result<Agreed> {
+    let mut theirs = [0; KEY];
+    if !shared.asking {
+        let ours: [u8; KEY] = random()?;
+        line.write(MAGIC)?;
+        line.write(&ours)?;
+        line.read(&mut theirs)?;
+        return Ok(Agreed {
+            secret: shared.key.to_vec(),
+            salts: [ours, theirs].concat(),
+        });
+    }
+    let ours = Half::new()?;
+    line.write(MAGIC_ASKING)?;
+    line.write(&Half::promise(&ours.public))?;
+    line.read(&mut theirs)?;
+    line.write(&ours.public)?;
+    let salts = [ours.public, theirs].concat();
+    ours.agree(&theirs, &shared.key, salts)
+}
+
+/// The settings and the sign-ins, once they are made and its user said yes, counted as taken.
+/// `None` when the offer is over, they did not come in the line's time, or the phone left
+/// while its user was asked for.
+fn ready(shared: &Shared, line: &Line) -> Option<(Vec<u8>, Vec<u8>)> {
+    let mut inside = locked(&shared.inside);
+    loop {
+        if line.until.passed() || !inside.state.is_open() {
+            return None;
+        }
+        if let Some(settings) = inside.settings.clone() {
+            inside.taken = Some(inside.number);
+            return Some((settings, inside.sign_ins.clone()));
+        }
+        if shared.asking && line.left() {
+            return None;
+        }
+        let wait = line.until.left().min(LOOK_AGAIN);
+        let woken = shared.changed.wait_timeout(inside, wait);
+        inside = woken.unwrap_or_else(PoisonError::into_inner).0;
+    }
 }
 
 /// A phone's name as shown: one line, not too long.
@@ -656,18 +889,35 @@ impl std::fmt::Display for SetupError {
 
 impl std::error::Error for SetupError {}
 
-/// The phone's side: the settings of the computer that shows `code`, as a backup's bytes,
-/// checked to be one (`Backup::read`). `device` is this phone's name, for the computer to
-/// show. Goes to the local network and blocks: over half a minute when nothing answers, and as
-/// long again for the exchange. Setting `cancel` ends that early, within two seconds.
-pub fn receive(code: &str, device: &str, cancel: &AtomicBool) -> Result<Vec<u8>, SetupError> {
+/// What a computer gave.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Received {
+    /// A backup's bytes, checked to be one (`Backup::read`).
+    pub settings: Vec<u8>,
+    /// The sign-ins of its accounts, for `keep_sign_ins` once the settings are in place. None
+    /// from a computer that gives the settings alone.
+    pub sign_ins: SignIns,
+}
+
+/// The phone's side: what the computer that shows `code` gives. `device` is this phone's name,
+/// for the computer to show. When the computer asks its user first, `asked` is called with the
+/// number to show until this returns: the user compares it with the computer's. Goes to the
+/// local network and blocks: over half a minute when nothing answers, as long again for the
+/// exchange, and while the computer's user is asked. Setting `cancel` ends that early, within
+/// two seconds.
+pub fn receive(
+    code: &str,
+    device: &str,
+    cancel: &AtomicBool,
+    asked: impl Fn(&str),
+) -> Result<Received, SetupError> {
     let code = Code::read(code)?;
     let stream = connect(&code, cancel, LOOK_FOR)?;
-    let settings = exchange(stream, &code.key, &device_name(device), cancel);
+    let received = exchange(stream, &code, &device_name(device), cancel, asked);
     if cancel.load(Ordering::SeqCst) {
         return Err(SetupError::Cancelled);
     }
-    settings.map_err(|_| SetupError::Interrupted)
+    received.map_err(|_| SetupError::Interrupted)
 }
 
 fn connect(code: &Code, cancel: &AtomicBool, wait: Duration) -> Result<TcpStream, SetupError> {
@@ -679,7 +929,7 @@ fn connect(code: &Code, cancel: &AtomicBool, wait: Duration) -> Result<TcpStream
             }
             let address = SocketAddr::from((*host, code.port));
             if let Ok(stream) = TcpStream::connect_timeout(&address, CONNECT)
-                && let Some(stream) = greeted(stream, cancel)
+                && let Some(stream) = greeted(stream, code.magic(), cancel)
             {
                 return Ok(stream);
             }
@@ -693,31 +943,59 @@ fn connect(code: &Code, cancel: &AtomicBool, wait: Duration) -> Result<TcpStream
 
 /// The connection, if it is Nimbra at the other end: the same address can be someone else's
 /// on this network.
-fn greeted(stream: TcpStream, cancel: &AtomicBool) -> Option<TcpStream> {
+fn greeted(stream: TcpStream, expected: &[u8; 8], cancel: &AtomicBool) -> Option<TcpStream> {
     let mut magic = [0; MAGIC.len()];
     let mut line = Line::new(stream, Deadline::after(CONNECT), cancel).ok()?;
     line.read(&mut magic).ok()?;
-    (&magic == MAGIC).then_some(line.stream)
+    (&magic == expected).then_some(line.stream)
 }
 
 fn exchange(
     stream: TcpStream,
-    key: &[u8; KEY],
+    code: &Code,
     device: &str,
     cancel: &AtomicBool,
-) -> Result<Vec<u8>> {
+    asked: impl Fn(&str),
+) -> Result<Received> {
     let mut line = Line::new(stream, Deadline::after(EXCHANGE), cancel)?;
-    let mut theirs = [0; KEY];
-    line.read(&mut theirs)?;
-    let ours: [u8; KEY] = random()?;
-    let salts = [theirs, ours].concat();
-    line.write(&ours)?;
-    line.send(&sealer(key, &salts, HELLO), device.as_bytes())?;
-    let settings = line.take(&sealer(key, &salts, SETTINGS), backup::MAX_BYTES)?;
+    let agreed = answer_greeting(&mut line, code)?;
+    line.send(&agreed.sealer(HELLO), device.as_bytes())?;
+    if code.asking {
+        asked(&agreed.number());
+        line.until = Deadline::after(ANSWER + EXCHANGE);
+    }
+    let settings = line.take(&agreed.sealer(SETTINGS), backup::MAX_BYTES)?;
+    let sign_ins = match code.asking {
+        true => sign_ins::read(&line.take(&agreed.sealer(SIGN_INS), sign_ins::MAX_BYTES)?)?,
+        false => SignIns::default(),
+    };
     Backup::read(&settings)?;
     // Not once cancelled: the computer must not say that a phone has them.
-    line.send(&sealer(key, &salts, RECEIVED), &[])?;
-    Ok(settings)
+    line.send(&agreed.sealer(RECEIVED), &[])?;
+    Ok(Received { settings, sign_ins })
+}
+
+/// The phone's side of the greeting, after the magic (`greeted`).
+fn answer_greeting(line: &mut Line, code: &Code) -> Result<Agreed> {
+    let mut first = [0; KEY];
+    line.read(&mut first)?;
+    if !code.asking {
+        let ours: [u8; KEY] = random()?;
+        line.write(&ours)?;
+        return Ok(Agreed {
+            secret: code.key.to_vec(),
+            salts: [first, ours].concat(),
+        });
+    }
+    let ours = Half::new()?;
+    line.write(&ours.public)?;
+    let mut theirs = [0; KEY];
+    line.read(&mut theirs)?;
+    if Half::promise(&theirs) != first {
+        bail!("the computer changed its half");
+    }
+    let salts = [theirs, ours.public].concat();
+    ours.agree(&theirs, &code.key, salts)
 }
 
 #[cfg(test)]
@@ -740,7 +1018,7 @@ mod tests {
     }
 
     fn scan(code: &str) -> Result<Vec<u8>, SetupError> {
-        receive(code, "Camille's iPhone", &AtomicBool::new(false))
+        receive(code, "Camille's iPhone", &AtomicBool::new(false), |_| {}).map(|got| got.settings)
     }
 
     /// `receive` without the half minute it looks for a computer that is not there.
@@ -805,6 +1083,7 @@ mod tests {
         let offer = offer(settings(10));
         let real = Code::read(offer.code()).unwrap();
         let guess = Code {
+            asking: false,
             key: [7; KEY],
             port: real.port,
             hosts: real.hosts,
@@ -902,12 +1181,184 @@ mod tests {
         let code = offer.code().to_string();
         let cancel = Arc::new(AtomicBool::new(false));
         let cancelled = cancel.clone();
-        let phone = std::thread::spawn(move || receive(&code, "Gone", &cancelled));
+        let phone = std::thread::spawn(move || receive(&code, "Gone", &cancelled, |_| {}));
         wait_for(|| locked(&offer.shared.inside).claimed);
         cancel.store(true, Ordering::SeqCst);
         assert_eq!(phone.join().unwrap(), Err(SetupError::Cancelled));
         offer.put(settings(10));
         assert_eq!(settled(&offer), unconfirmed());
+    }
+
+    // ---- With the sign-ins, once the computer's user said yes
+
+    fn asking() -> Offer {
+        Offer::open_on(None, vec![HERE], LIFETIME).unwrap()
+    }
+
+    fn password() -> SignIns {
+        SignIns {
+            accounts: vec![SignIn {
+                email: "camille@example.com".into(),
+                secret: Secret::Jmap {
+                    session_url: "https://jmap.example.com".into(),
+                    token: "open sesame".into(),
+                },
+            }],
+            calendars: vec![CalendarSignIn::Link {
+                name: "Rota".into(),
+                url: "https://example.com/rota.ics".into(),
+            }],
+            looks: Vec::new(),
+        }
+    }
+
+    type Phone = std::thread::JoinHandle<Result<Received, SetupError>>;
+
+    /// A phone that scans `offer`'s code, and the number it shows.
+    fn phone(
+        offer: &Offer,
+        cancel: &Arc<AtomicBool>,
+    ) -> (Phone, std::sync::mpsc::Receiver<String>) {
+        let (shown, number) = std::sync::mpsc::channel();
+        let (code, cancel) = (offer.code().to_string(), cancel.clone());
+        let phone = std::thread::spawn(move || {
+            receive(&code, "Camille's iPhone", &cancel, |n| {
+                shown.send(n.into()).unwrap()
+            })
+        });
+        (phone, number)
+    }
+
+    fn asks(offer: &Offer) -> String {
+        wait_for(|| offer.state() != OfferState::Waiting);
+        match offer.state() {
+            OfferState::Asking { device, number } => {
+                assert_eq!(device, "Camille's iPhone");
+                number
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_sign_ins_come_too_once_the_user_says_yes_to_the_number_both_show() {
+        let offer = asking();
+        let (phone, shown) = phone(&offer, &Arc::default());
+        let number = asks(&offer);
+        assert_eq!(shown.recv().unwrap(), number);
+        assert_eq!(number.len(), 7);
+        // Nothing before the yes, nor for another number, nor by `put`.
+        offer.put(settings(10));
+        assert!(offer.give("another", settings(10), &password()).is_err());
+        std::thread::sleep(LOOK_AGAIN);
+        assert!(!phone.is_finished());
+        offer.give(&number, settings(20), &password()).unwrap();
+        let got = phone.join().unwrap().unwrap();
+        assert_eq!((got.settings, got.sign_ins), (settings(20), password()));
+        let device = "Camille's iPhone".to_string();
+        wait_for(|| {
+            offer.state()
+                == OfferState::Sent {
+                    device: device.clone(),
+                }
+        });
+        assert!(offer.give(&number, settings(20), &password()).is_err());
+    }
+
+    #[test]
+    fn a_no_gives_nothing() {
+        let offer = asking();
+        let (phone, _shown) = phone(&offer, &Arc::default());
+        asks(&offer);
+        offer.close();
+        assert_eq!(phone.join().unwrap(), Err(SetupError::Interrupted));
+        assert_eq!(offer.state(), OfferState::Expired);
+    }
+
+    #[test]
+    fn a_phone_that_leaves_while_the_user_is_asked_gives_the_next_no_yes_of_its_own() {
+        let offer = asking();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let (first, _shown) = phone(&offer, &cancel);
+        let old = asks(&offer);
+        cancel.store(true, Ordering::SeqCst);
+        assert_eq!(first.join().unwrap(), Err(SetupError::Cancelled));
+        wait_for(|| offer.state() == OfferState::Waiting);
+        assert!(offer.give(&old, settings(10), &password()).is_err());
+
+        let (second, _shown) = phone(&offer, &Arc::default());
+        let new = asks(&offer);
+        assert_ne!(old, new);
+        assert!(offer.give(&old, settings(10), &password()).is_err());
+        offer.give(&new, settings(10), &SignIns::default()).unwrap();
+        assert_eq!(second.join().unwrap().unwrap().sign_ins, SignIns::default());
+    }
+
+    #[test]
+    fn another_phone_cannot_take_the_place_of_the_one_the_user_is_asked_about() {
+        let offer = asking();
+        let (first, _shown) = phone(&offer, &Arc::default());
+        let number = asks(&offer);
+        let (second, _other) = phone(&offer, &Arc::default());
+        assert_eq!(second.join().unwrap(), Err(SetupError::Interrupted));
+        assert_eq!(asks(&offer), number);
+        offer.give(&number, settings(10), &password()).unwrap();
+        assert!(first.join().unwrap().is_ok());
+    }
+
+    #[test]
+    fn a_picture_of_the_code_opens_nothing_that_was_sent() {
+        // What someone sees who has the code's key and every byte on the network.
+        let key = [5; KEY];
+        let (computer, phone) = (Half::new().unwrap(), Half::new().unwrap());
+        let (ours, theirs) = (computer.public, phone.public);
+        let salts = [ours, theirs].concat();
+        let agreed = computer.agree(&theirs, &key, salts.clone()).unwrap();
+        let there = phone.agree(&ours, &key, salts.clone()).unwrap();
+        assert_eq!(agreed.secret, there.secret);
+        assert_eq!(agreed.number(), there.number());
+        let mut sealed = b"open sesame".to_vec();
+        let seal = agreed.sealer(SIGN_INS);
+        seal.seal_in_place_append_tag(nonce(), Aad::empty(), &mut sealed)
+            .unwrap();
+        let guess = sealer(&key, &salts, SIGN_INS);
+        assert!(
+            guess
+                .open_in_place(nonce(), Aad::empty(), &mut sealed.clone())
+                .is_err()
+        );
+        let opened = there.sealer(SIGN_INS);
+        let opened = opened
+            .open_in_place(nonce(), Aad::empty(), &mut sealed)
+            .unwrap();
+        assert_eq!(opened, b"open sesame");
+    }
+
+    #[test]
+    fn a_computer_that_shows_another_half_than_it_promised_is_left() {
+        let listener = TcpListener::bind((HERE, 0)).unwrap();
+        let code = Code {
+            asking: true,
+            key: [1; KEY],
+            port: listener.local_addr().unwrap().port(),
+            hosts: vec![HERE],
+        };
+        let between = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream.write_all(MAGIC_ASKING).unwrap();
+            let promised = Half::promise(&Half::new().unwrap().public);
+            stream.write_all(&promised).unwrap();
+            stream.read_exact(&mut [0; KEY]).unwrap();
+            // Made once the phone's is known.
+            let _ = stream.write_all(&Half::new().unwrap().public);
+            let mut rest = Vec::new();
+            let _ = stream.read_to_end(&mut rest);
+            rest
+        });
+        let shown = |_: &str| panic!("no number is shown");
+        let got = receive(&code.write(), "", &AtomicBool::new(false), shown);
+        assert_eq!(got, Err(SetupError::Interrupted));
+        assert!(between.join().unwrap().is_empty());
     }
 
     #[test]
@@ -985,12 +1436,13 @@ mod tests {
     #[test]
     fn a_cancelled_scan_stops_looking() {
         let code = Code {
+            asking: false,
             key: [1; KEY],
             port: 9,
             hosts: vec![HERE],
         };
         let cancelled = AtomicBool::new(true);
-        let got = receive(&code.write(), "", &cancelled);
+        let got = receive(&code.write(), "", &cancelled, |_| {});
         assert_eq!(got, Err(SetupError::Cancelled));
     }
 
@@ -1001,11 +1453,16 @@ mod tests {
         let code = Code::read(&good).unwrap();
         assert_eq!(code.write(), good);
         assert_eq!((code.port, code.hosts.len()), (5000, 2));
-        assert!(is_code(&good) && is_code("nimbra-setup:2:other"));
+        let asking = good.replace("setup:1", "setup:2");
+        assert!(Code::read(&asking).unwrap().asking && !code.asking);
+        assert_eq!(Code::read(&asking).unwrap().write(), asking);
+        assert!(is_code(&good) && is_code("nimbra-setup:3:other"));
         assert!(!is_code("https://nimbra.me"));
         let why = |text: &str| Code::read(text).err();
-        assert_eq!(why("nimbra-setup:2:other"), Some(SetupError::Newer));
+        assert_eq!(why("nimbra-setup:3:other"), Some(SetupError::Newer));
         for bad in [
+            "nimbra-setup:2:other".to_string(),
+            "nimbra-setup:0:other".to_string(),
             "https://nimbra.me".to_string(),
             "nimbra://message/x".to_string(),
             "nimbra-setup:".to_string(),

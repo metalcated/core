@@ -1750,6 +1750,13 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func aliasSignature(accountId: String, address: String)  -> AliasSignatureChoice
     
     /**
+     * Whose app password an account signs in with, to say so and where to make one when it
+     * needs signing in to: Gmail's, Yahoo's, AOL's and iCloud's servers take no other. `None`
+     * for any other account, and for one that signs in on its provider's page. Memory only.
+     */
+    func appPasswordProvider(accountId: String)  -> AppPasswordProvider?
+    
+    /**
      * Done, star, read and the like. Offline, it waits in the account's queue and is made
      * once the server can be reached (`catch_up`), as on the Mac. So does one on a thread
      * that has a change waiting already, also online: an Undo is made after what it undoes
@@ -2801,6 +2808,19 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * mail to its addresses is encrypted to it from now on. Disk.
      */
     func verifyOpenpgpKey(fingerprint: String) throws 
+    
+    /**
+     * Keeps the sign-ins that came with a computer's settings in the Keychain, after
+     * `import_settings_backup` with what `setup` received, and adds its calendar accounts. A
+     * mail account that had a sign-in here keeps it, and one that is reached another way here
+     * than on the computer gets none; a calendar account that is here already stays as it is.
+     * A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
+     * calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
+     * sign-in, and `sync_calendars`, which gives the calendars the names and colours they
+     * have on the computer. Each is kept once: `setup` has none left after. Keychain and
+     * disk.
+     */
+    func keepPhoneSignIns(setup: PhoneSetup)  -> PhoneSignIns
     
     /**
      * Stops pushing the account to this device: call it before `remove_account` and when
@@ -4678,6 +4698,21 @@ open func aliasSignature(accountId: String, address: String) -> AliasSignatureCh
             self.uniffiCloneHandle(),
         FfiConverterString.lower(accountId),
         FfiConverterString.lower(address),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whose app password an account signs in with, to say so and where to make one when it
+     * needs signing in to: Gmail's, Yahoo's, AOL's and iCloud's servers take no other. `None`
+     * for any other account, and for one that signs in on its provider's page. Memory only.
+     */
+open func appPasswordProvider(accountId: String) -> AppPasswordProvider?  {
+    return try!  FfiConverterOptionTypeAppPasswordProvider.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_app_password_provider(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),uniffiCallStatus
     )
 })
 }
@@ -6854,6 +6889,27 @@ open func verifyOpenpgpKey(fingerprint: String)throws   {try rustCallWithError(F
 }
     
     /**
+     * Keeps the sign-ins that came with a computer's settings in the Keychain, after
+     * `import_settings_backup` with what `setup` received, and adds its calendar accounts. A
+     * mail account that had a sign-in here keeps it, and one that is reached another way here
+     * than on the computer gets none; a calendar account that is here already stays as it is.
+     * A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
+     * calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
+     * sign-in, and `sync_calendars`, which gives the calendars the names and colours they
+     * have on the computer. Each is kept once: `setup` has none left after. Keychain and
+     * disk.
+     */
+open func keepPhoneSignIns(setup: PhoneSetup) -> PhoneSignIns  {
+    return try!  FfiConverterTypePhoneSignIns_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_keep_phone_sign_ins(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePhoneSetup_lower(setup),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Stops pushing the account to this device: call it before `remove_account` and when
      * the user turns its notifications off. The server forgets it first (that needs no
      * sign-in); then Gmail stops watching when no device is left for the address, or the
@@ -8187,9 +8243,23 @@ public func FfiConverterTypeOutgoingSend_lift(_ handle: UInt64) throws -> Outgoi
 public protocol PhoneSetupProtocol: AnyObject, Sendable {
     
     /**
+     * Once `receive` is done: the calendar accounts and links that came too, by what the
+     * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
+     * only.
+     */
+    func calendars()  -> [PhoneCalendar]
+    
+    /**
      * Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
      */
     func cancel() 
+    
+    /**
+     * While `receive` waits for the computer's user: the number both screens show ("482
+     * 913"), for them to compare. `None` before and after, and for a computer that does not
+     * ask. Look again a few times a second. Memory only.
+     */
+    func number()  -> String?
     
     /**
      * The settings of the computer showing `code`, as a backup's bytes for
@@ -8197,9 +8267,16 @@ public protocol PhoneSetupProtocol: AnyObject, Sendable {
      * the computer shows this phone as. Changes nothing here. Local network: it blocks for
      * over half a minute while the computer does not answer (the first time, iOS asks
      * whether the app may use the local network meanwhile), and as long again on a slow
-     * network: never on the main thread.
+     * network: never on the main thread. A computer that gives the sign-ins too asks its user
+     * first, which can take a minute and a half more: show `number` meanwhile.
      */
     func receive(code: String, deviceName: String) throws  -> Data
+    
+    /**
+     * Once `receive` is done: the addresses whose sign-ins came with the settings. Memory
+     * only.
+     */
+    func signedIn()  -> [String]
     
 }
 /**
@@ -8267,6 +8344,20 @@ public convenience init() {
 
     
     /**
+     * Once `receive` is done: the calendar accounts and links that came too, by what the
+     * computer calls them. Not those of a Microsoft mail account, which come with it. Memory
+     * only.
+     */
+open func calendars() -> [PhoneCalendar]  {
+    return try!  FfiConverterSequenceTypePhoneCalendar.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_phonesetup_calendars(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
      */
 open func cancel()  {try! rustCall() {
@@ -8278,12 +8369,27 @@ open func cancel()  {try! rustCall() {
 }
     
     /**
+     * While `receive` waits for the computer's user: the number both screens show ("482
+     * 913"), for them to compare. `None` before and after, and for a computer that does not
+     * ask. Look again a few times a second. Memory only.
+     */
+open func number() -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_phonesetup_number(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The settings of the computer showing `code`, as a backup's bytes for
      * `Engine::review_settings_backup` and `import_settings_backup`. `device_name` is what
      * the computer shows this phone as. Changes nothing here. Local network: it blocks for
      * over half a minute while the computer does not answer (the first time, iOS asks
      * whether the app may use the local network meanwhile), and as long again on a slow
-     * network: never on the main thread.
+     * network: never on the main thread. A computer that gives the sign-ins too asks its user
+     * first, which can take a minute and a half more: show `number` meanwhile.
      */
 open func receive(code: String, deviceName: String)throws  -> Data  {
     return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypePhoneSetupError_lift) {
@@ -8292,6 +8398,19 @@ open func receive(code: String, deviceName: String)throws  -> Data  {
             self.uniffiCloneHandle(),
         FfiConverterString.lower(code),
         FfiConverterString.lower(deviceName),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Once `receive` is done: the addresses whose sign-ins came with the settings. Memory
+     * only.
+     */
+open func signedIn() -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_phonesetup_signed_in(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -9935,8 +10054,11 @@ public struct BackupReview: Equatable, Hashable {
      */
     public var added: [String]
     /**
-     * The file's accounts that are not here and that it cannot add (it has no connection
-     * for them, as a file from before connections were kept): add them, then import again.
+     * The file's accounts that are not here and that it cannot add: it has no connection for
+     * them (a file from before those were kept), or they sign in on Microsoft's page and this
+     * app has no client id for it (`EngineConfig`). Add them, then import again. One that
+     * signs in on Google's page, in an app with no client id for that, is among `added`, with
+     * Gmail's servers: it takes an app password.
      */
     public var missing: [String]
     /**
@@ -9985,8 +10107,11 @@ public struct BackupReview: Equatable, Hashable {
          * for its kind).
          */added: [String], 
         /**
-         * The file's accounts that are not here and that it cannot add (it has no connection
-         * for them, as a file from before connections were kept): add them, then import again.
+         * The file's accounts that are not here and that it cannot add: it has no connection for
+         * them (a file from before those were kept), or they sign in on Microsoft's page and this
+         * app has no client id for it (`EngineConfig`). Add them, then import again. One that
+         * signs in on Google's page, in an app with no client id for that, is among `added`, with
+         * Gmail's servers: it takes an app password.
          */missing: [String], 
         /**
          * How many Spaces the file brings, replacing the device's ("Its 3 Spaces replace
@@ -15158,6 +15283,174 @@ public func FfiConverterTypePerson_lift(_ buf: RustBuffer) throws -> Person {
 #endif
 @Sendable public func FfiConverterTypePerson_lower(_ value: Person) -> RustBuffer {
     return FfiConverterTypePerson.lower(value)
+}
+
+
+/**
+ * A calendar account or link that came from a computer, before it is added.
+ */
+public struct PhoneCalendar: Equatable, Hashable {
+    /**
+     * What the computer calls it.
+     */
+    public var name: String
+    /**
+     * Whether its sign-in came with it. One of Google's never does: `keep_phone_sign_ins`
+     * says whether it can be signed in to here, or is left out.
+     */
+    public var signedIn: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What the computer calls it.
+         */name: String, 
+        /**
+         * Whether its sign-in came with it. One of Google's never does: `keep_phone_sign_ins`
+         * says whether it can be signed in to here, or is left out.
+         */signedIn: Bool) {
+        self.name = name
+        self.signedIn = signedIn
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PhoneCalendar: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePhoneCalendar: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PhoneCalendar {
+        return
+            try PhoneCalendar(
+                name: FfiConverterString.read(from: &buf), 
+                signedIn: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PhoneCalendar, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.signedIn, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePhoneCalendar_lift(_ buf: RustBuffer) throws -> PhoneCalendar {
+    return try FfiConverterTypePhoneCalendar.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePhoneCalendar_lower(_ value: PhoneCalendar) -> RustBuffer {
+    return FfiConverterTypePhoneCalendar.lower(value)
+}
+
+
+/**
+ * What `Engine::keep_phone_sign_ins` did.
+ */
+public struct PhoneSignIns: Equatable, Hashable {
+    /**
+     * The mail accounts that can be read now, by id.
+     */
+    public var accounts: [String]
+    /**
+     * The calendar accounts and links added, by their source's id.
+     */
+    public var calendars: [String]
+    /**
+     * Calendar accounts added too, that need signing in to again first: Google's
+     * (`begin_calendar_sign_in`), and any whose sign-in the computer could not read
+     * (`set_calendar_password`, for `CalendarOrigin::Account`).
+     */
+    public var calendarsToSignIn: [String]
+    /**
+     * Google's calendar accounts that were not added, by address: this app has no client id
+     * for Google's page (`EngineConfig`), and Google takes no password for calendars. Each
+     * can be added by its secret link.
+     */
+    public var calendarsLeftOut: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The mail accounts that can be read now, by id.
+         */accounts: [String], 
+        /**
+         * The calendar accounts and links added, by their source's id.
+         */calendars: [String], 
+        /**
+         * Calendar accounts added too, that need signing in to again first: Google's
+         * (`begin_calendar_sign_in`), and any whose sign-in the computer could not read
+         * (`set_calendar_password`, for `CalendarOrigin::Account`).
+         */calendarsToSignIn: [String], 
+        /**
+         * Google's calendar accounts that were not added, by address: this app has no client id
+         * for Google's page (`EngineConfig`), and Google takes no password for calendars. Each
+         * can be added by its secret link.
+         */calendarsLeftOut: [String]) {
+        self.accounts = accounts
+        self.calendars = calendars
+        self.calendarsToSignIn = calendarsToSignIn
+        self.calendarsLeftOut = calendarsLeftOut
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PhoneSignIns: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePhoneSignIns: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PhoneSignIns {
+        return
+            try PhoneSignIns(
+                accounts: FfiConverterSequenceString.read(from: &buf), 
+                calendars: FfiConverterSequenceString.read(from: &buf), 
+                calendarsToSignIn: FfiConverterSequenceString.read(from: &buf), 
+                calendarsLeftOut: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PhoneSignIns, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.accounts, into: &buf)
+        FfiConverterSequenceString.write(value.calendars, into: &buf)
+        FfiConverterSequenceString.write(value.calendarsToSignIn, into: &buf)
+        FfiConverterSequenceString.write(value.calendarsLeftOut, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePhoneSignIns_lift(_ buf: RustBuffer) throws -> PhoneSignIns {
+    return try FfiConverterTypePhoneSignIns.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePhoneSignIns_lower(_ value: PhoneSignIns) -> RustBuffer {
+    return FfiConverterTypePhoneSignIns.lower(value)
 }
 
 
@@ -22291,8 +22584,9 @@ enum PhoneSetupError: Swift.Error, Equatable, Hashable, Foundation.LocalizedErro
      */
     case NotFound
     /**
-     * The computer answered but the settings did not come: the code was already used, or the
-     * connection was lost. A new code is needed if this one was used.
+     * The computer answered but the settings did not come: its user said no or did not
+     * answer, the code was already used, or the connection was lost. A new code is needed,
+     * unless it still shows this one.
      */
     case Interrupted
     /**
@@ -26063,6 +26357,30 @@ fileprivate struct FfiConverterOptionTypeTimeOfDay: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeAppPasswordProvider: FfiConverterRustBuffer {
+    typealias SwiftType = AppPasswordProvider?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAppPasswordProvider.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAppPasswordProvider.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeCalendarProblem: FfiConverterRustBuffer {
     typealias SwiftType = CalendarProblem?
 
@@ -27316,6 +27634,31 @@ fileprivate struct FfiConverterSequenceTypePerson: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePerson.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePhoneCalendar: FfiConverterRustBuffer {
+    typealias SwiftType = [PhoneCalendar]
+
+    public static func write(_ value: [PhoneCalendar], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePhoneCalendar.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PhoneCalendar] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PhoneCalendar]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePhoneCalendar.read(from: &buf))
         }
         return seq
     }
@@ -29113,6 +29456,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_alias_signature() != 57237) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_app_password_provider() != 912) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_apply() != 29992) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29503,6 +29849,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_verify_openpgp_key() != 16952) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_keep_phone_sign_ins() != 63637) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_disable_push() != 43053) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29680,10 +30029,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_watch() != 41545) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_calendars() != 61836) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_phonesetup_cancel() != 11312) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_phonesetup_receive() != 54964) {
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_number() != 52144) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_receive() != 40913) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_signed_in() != 7374) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_pushpeek_peek_gmail() != 23684) {

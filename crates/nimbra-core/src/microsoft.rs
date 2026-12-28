@@ -148,7 +148,7 @@ impl Config {
         self
     }
 
-    pub(crate) fn client_id(&self) -> &str {
+    pub fn client_id(&self) -> &str {
         &self.client_id
     }
 
@@ -203,6 +203,12 @@ pub fn stored_refresh_token(account: &str) -> Result<Option<String>> {
 fn store_refresh_token(account: &str, token: &str) -> Result<()> {
     crate::secret_store::save(KEYCHAIN_SERVICE, &keychain_user(account)?, token)
         .context("saving the sign-in to the system keychain")
+}
+
+/// Keeps a sign-in that another device of the user's handed over, given to this same app
+/// (`phone_setup`). Blocking (Keychain).
+pub(crate) fn keep_refresh_token(account: &str, token: &str) -> Result<()> {
+    store_refresh_token(account, token)
 }
 
 pub fn forget_refresh_token(account: &str) {

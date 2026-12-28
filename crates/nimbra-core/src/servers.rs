@@ -170,7 +170,27 @@ impl Servers {
         self.smtp.username.as_deref().unwrap_or(&self.username)
     }
 
-    /// Gmail's own servers, both of them, which take an app password.
+    /// Whose app password these servers take: Google's, Yahoo's, AOL's or iCloud's own. A
+    /// Google account without 2-Step Verification has none to make, and its own password is
+    /// refused too.
+    pub fn app_password_provider(&self) -> Option<AppPasswordProvider> {
+        if self.is_gmail() {
+            Some(AppPasswordProvider::Google)
+        } else {
+            self.imap.app_password_provider()
+        }
+    }
+
+    /// Gmail's own servers, for an app password.
+    pub fn gmail(address: &str) -> Servers {
+        Servers {
+            username: address.to_string(),
+            imap: Server::new("imap.gmail.com", 993, Security::Tls),
+            smtp: Server::new("smtp.gmail.com", 465, Security::Tls),
+        }
+    }
+
+    /// Whether they are Gmail's own servers, both of them, which take an app password.
     pub fn is_gmail(&self) -> bool {
         matches!(
             self.imap.host.as_str(),
@@ -589,6 +609,22 @@ mod tests {
         for host in ["imap.gmail.com", "imap.gmail.com.evil.net", "gmail.com"] {
             assert!(!on(host).is_gmail(), "{host}");
         }
+    }
+
+    #[test]
+    fn an_account_on_a_big_providers_servers_takes_that_providers_app_password() {
+        let google = Servers::gmail("jo@example.com");
+        assert_eq!(
+            google.app_password_provider(),
+            Some(AppPasswordProvider::Google)
+        );
+        let on = |imap: &str| Servers {
+            imap: Server::new(imap, 993, Security::Tls),
+            ..google.clone()
+        };
+        let apple = on("imap.mail.me.com").app_password_provider();
+        assert_eq!(apple, Some(AppPasswordProvider::Apple));
+        assert_eq!(on("imap.example.com").app_password_provider(), None);
     }
 
     #[test]

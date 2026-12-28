@@ -25,7 +25,8 @@ use nimbra_calendar::time::{self, When};
 use nimbra_core::accounts::Kind as AccountKind;
 use nimbra_core::calendar_http;
 use nimbra_core::calendar_signin::{Authorization, Client, Tokens, Trouble};
-use nimbra_core::settings::AccountRef;
+use nimbra_core::phone_setup::{CalendarLook, CalendarPassword, CalendarSignIn, SignIns};
+use nimbra_core::settings::{AccountRef, Settings};
 use nimbra_core::store::Store;
 use nimbra_core::{dns, mail, microsoft, paths, servers};
 
@@ -39,6 +40,8 @@ const INDEX: &str = "calendars";
 /// The mail accounts, by id, whose calendars came with them once, or were not wanted: they do
 /// not come again by themselves.
 const CAME: &str = "came-with-mail";
+/// How calendars looked on the computer this phone was set up from, until they are here.
+const LOOKS: &str = "looks";
 
 /// The record of a calendar's events.
 fn record(calendar: &str) -> String {
@@ -110,9 +113,23 @@ pub(crate) struct Desk {
     updated: Option<Timestamp>,
     /// The mail accounts of `CAME`.
     came: Vec<String>,
+    /// Those of `LOOKS`.
+    looks: Vec<CalendarLook>,
     /// Those whose sign-in was not given for their calendars. Not asked again until they sign
     /// in again, or the app starts again.
     unasked: HashSet<String>,
+}
+
+/// What became of a computer's calendars (`Engine::keep_phone_calendars`).
+#[derive(Default)]
+pub(crate) struct PhoneCalendars {
+    /// The sources added, by id, that can be read.
+    pub(crate) added: Vec<String>,
+    /// Those added that need signing in to first.
+    pub(crate) signed_out: Vec<String>,
+    /// Google's, by address, in an app that is no client of Google's: nothing here could
+    /// sign in to them, so they are not added.
+    pub(crate) no_way_in: Vec<String>,
 }
 
 impl Desk {
@@ -134,6 +151,7 @@ impl Desk {
             let files = |id: &str| store.load::<Files>(&record(id));
             self.book = Book::new(index, files, &self.here());
             self.came = store.load(CAME).unwrap_or_default();
+            self.looks = store.load(LOOKS).unwrap_or_default();
             self.store = Some(store);
         }
         self.opened = true;
@@ -161,6 +179,35 @@ impl Desk {
         let came = self.came.clone();
         self.store()?.save_soon(CAME, came);
         Ok(())
+    }
+
+    /// Gives the calendars that are here by now the look they had on the computer this phone
+    /// was set up from, each once: a change made here since stays.
+    fn put_looks(&mut self) -> Result<()> {
+        let (book, mut dirty) = (&mut self.book, Dirty::default());
+        let before = self.looks.len();
+        self.looks.retain(|look| {
+            let Some(calendar) = book.calendars().iter().find(|c| c.url == look.url) else {
+                return true;
+            };
+            let id = calendar.id.clone();
+            let mut change = |change: Dirty| dirty = std::mem::take(&mut dirty).and(change);
+            if let Some(name) = &look.name {
+                change(book.set_name(&id, name));
+            }
+            if let Some(color) = look.color {
+                change(book.set_color(&id, color & 0xff_ffff));
+            }
+            if look.hidden {
+                change(book.set_shown(&id, false));
+            }
+            false
+        });
+        if self.looks.len() != before {
+            let looks = self.looks.clone();
+            self.store()?.save_soon(LOOKS, looks);
+        }
+        self.keep(&dirty)
     }
 
     /// The Microsoft accounts here that use a mail account's sign-in.
@@ -574,6 +621,151 @@ impl Engine {
         }
     }
 
+    /// Adds the calendar accounts that came from the computer this phone is set up from. One
+    /// that is here already stays as it is, and one that cannot be kept is left out.
+    /// `settings` has the mail accounts that came with them. Keychain and disk.
+    pub(crate) fn keep_phone_calendars(
+        &self,
+        settings: &Settings,
+        given: SignIns,
+    ) -> PhoneCalendars {
+        let mut kept = PhoneCalendars::default();
+        if given.calendars.is_empty() && given.looks.is_empty() {
+            return kept;
+        }
+        let done = self.desk().and_then(|mut desk| {
+            let book = &desk.book;
+            let here = |look: &CalendarLook| book.calendars().iter().any(|c| c.url == look.url);
+            let looks = given.looks.into_iter().filter(|look| !here(look)).collect();
+            desk.looks = looks;
+            for calendar in &given.calendars {
+                if matches!(calendar, CalendarSignIn::Google { .. }) && self.google.is_none() {
+                    kept.no_way_in.push(calendar.name().to_string());
+                    continue;
+                }
+                match self.keep_phone_calendar(&mut desk, settings, calendar)? {
+                    Some((id, true)) => kept.added.push(id),
+                    Some((id, false)) => kept.signed_out.push(id),
+                    None => {}
+                }
+            }
+            let looks = desk.looks.clone();
+            desk.store()?.save_soon(LOOKS, looks);
+            // A link's calendar is here before it was ever read.
+            desk.put_looks()
+        });
+        if let Err(why) = done {
+            eprintln!("nimbra: the computer's calendars were not all kept: {why}");
+        }
+        kept
+    }
+
+    /// Its source's id, and whether it can be read without signing in to it.
+    fn keep_phone_calendar(
+        &self,
+        desk: &mut Desk,
+        settings: &Settings,
+        given: &CalendarSignIn,
+    ) -> Result<Option<(String, bool)>> {
+        let https = |url: &str| Url::parse(url).ok().filter(|u| u.scheme() == "https");
+        // What it signs in with, kept as its own; and whether anything does.
+        let ((id, dirty), secret, way_in) = match given {
+            CalendarSignIn::Dav {
+                name,
+                address,
+                home,
+                user,
+                emails,
+                invites,
+                password,
+            } => {
+                let there = desk.book.sources().iter().any(|s| {
+                    matches!(&s.kind, Kind::Dav { home: h, user: u, .. } if h == home && u == user)
+                });
+                let (Some(address), Some(_), false) = (https(address), https(home), there) else {
+                    return Ok(None);
+                };
+                let place = Place {
+                    home: home.clone(),
+                    emails: emails.clone(),
+                    invites: *invites,
+                };
+                let (mail, secret) = match password {
+                    None => (None, None),
+                    Some(CalendarPassword::Own(password)) => (None, Some(password)),
+                    Some(CalendarPassword::OfMail(email)) => {
+                        let mut accounts = settings.accounts.iter();
+                        let account = accounts.find(|a| {
+                            a.kind() == AccountKind::Imap
+                                && a.email.trim().eq_ignore_ascii_case(email.trim())
+                        });
+                        let Some(account) = account else {
+                            return Ok(None);
+                        };
+                        (Some(account.id.as_str()), None)
+                    }
+                };
+                let added = desk.book.add_dav(&address, &place, user, name, mail);
+                (added, secret, secret.is_some() || mail.is_some())
+            }
+            CalendarSignIn::Microsoft {
+                emails,
+                client,
+                refresh,
+            } => {
+                let ours = (self.microsoft.as_ref())
+                    .is_some_and(|app| app.client_id().eq_ignore_ascii_case(client));
+                if !ours || emails.is_empty() || desk.book.microsoft(emails).is_some() {
+                    return Ok(None);
+                }
+                let account = graph::Account {
+                    name: String::new(),
+                    emails: emails.clone(),
+                };
+                let added = desk.book.add_microsoft(&account, None);
+                (added, refresh.as_ref(), refresh.is_some())
+            }
+            CalendarSignIn::Google { user, home } => {
+                let there = desk.book.sources().iter().any(
+                    |s| matches!(&s.kind, Kind::Google { user: u, .. } if u.eq_ignore_ascii_case(user)),
+                );
+                let googles = Url::parse(book::GOOGLE).ok().map(|url| url.origin());
+                if there || https(home).map(|url| url.origin()) != googles {
+                    return Ok(None);
+                }
+                let place = Place {
+                    home: home.clone(),
+                    emails: Vec::new(),
+                    invites: true,
+                };
+                (desk.book.add_google(user, &place), None, false)
+            }
+            CalendarSignIn::Link { name, url } => {
+                let there = |url: &Url| {
+                    let mut all = desk.book.sources().iter();
+                    all.any(|s| matches!(&s.kind, Kind::Link { url: u } if u == url.as_str()))
+                };
+                let Some(url) = dav::feed_address(url).filter(|url| !there(url)) else {
+                    return Ok(None);
+                };
+                (desk.book.add_link(&url, name), None, true)
+            }
+        };
+        if let Some(secret) = secret
+            && let Err(why) = servers::store_calendar_password(&id, secret)
+        {
+            // Without it, it would only ask to sign in again: adding it by hand says why.
+            eprintln!("nimbra: a calendar's sign-in was not kept: {why:#}");
+            let _ = desk.book.remove_source(&id);
+            return Ok(None);
+        }
+        if !way_in {
+            desk.problems.insert(id.clone(), Failure::SignIn);
+        }
+        desk.keep(&dirty)?;
+        Ok(Some((id, way_in)))
+    }
+
     /// The account `source_id` is at `address` from now on, with `password` as its own when
     /// it is given one. Keychain and disk.
     fn move_calendar_account(
@@ -663,6 +855,7 @@ impl Engine {
                     let (dirty, said_no) = desk.book.take(report, &here);
                     desk.refused.extend(said_no);
                     desk.keep(&dirty)?;
+                    desk.put_looks()?;
                     failure
                 }
                 Err(failure) => Some(failure),
@@ -2301,6 +2494,170 @@ DTEND;TZID=Asia/Tokyo:20270108T060000\r\nRRULE:FREQ=MONTHLY;BYDAY=TH;BYSETPOS=1;
         class.rule = Some(both);
         let class = event_draft_starting(class, "2027-01-08T12:00".into()).unwrap();
         assert_eq!(days(class.rule.as_ref().unwrap()), [2, 5]);
+    }
+
+    // ----------------------------------------------- From the computer it is set up from
+
+    const APP: &str = "11111111-2222-3333-4444-555555555555";
+
+    fn dav(user: &str, password: Option<CalendarPassword>) -> CalendarSignIn {
+        CalendarSignIn::Dav {
+            name: "Home".into(),
+            address: "https://cal.example.com/".into(),
+            home: format!("https://cal.example.com{}", nimbra_calendar::fake::HOME),
+            user: user.into(),
+            emails: vec!["ann@example.com".into()],
+            invites: true,
+            password,
+        }
+    }
+
+    fn own(password: &str) -> Option<CalendarPassword> {
+        Some(CalendarPassword::Own(password.into()))
+    }
+
+    fn calendars(all: Vec<CalendarSignIn>) -> SignIns {
+        SignIns {
+            calendars: all,
+            ..SignIns::default()
+        }
+    }
+
+    impl Phone {
+        fn given(&self, given: SignIns) -> PhoneCalendars {
+            let settings = locked(&self.settings).clone();
+            self.keep_phone_calendars(&settings, given)
+        }
+
+        fn problem(&self, source: &str) -> Option<CalendarProblem> {
+            let sources = self.calendars().unwrap().sources;
+            let source = sources.into_iter().find(|s| s.id == source);
+            source.expect("it is here").problem
+        }
+    }
+
+    #[test]
+    fn a_computers_calendar_account_syncs_at_once_and_looks_as_it_did_there() {
+        let phone = Phone::new();
+        let lunch = "SUMMARY:Lunch\r\nDTSTART:20270106T170000Z\r\nDTEND:20270106T180000Z\r\n";
+        phone
+            .server
+            .write(&format!("{WORK}a.ics"), &file("a", lunch));
+        let look = |url: &str, name: Option<&str>, hidden: bool| CalendarLook {
+            url: url.into(),
+            name: name.map(str::to_string),
+            color: name.map(|_| 0x12_34_56),
+            hidden,
+        };
+        let work = format!("https://cal.example.com{WORK}");
+        let link = "https://rota.example.com/team.ics";
+        let given = SignIns {
+            calendars: vec![
+                dav("ann", own("secret")),
+                CalendarSignIn::Link {
+                    name: "Rota".into(),
+                    url: link.into(),
+                },
+            ],
+            looks: vec![look(&work, Some("Desk"), false), look(link, None, true)],
+            ..SignIns::default()
+        };
+        let kept = phone.given(given.clone());
+        assert_eq!((kept.added.len(), kept.signed_out.len()), (2, 0));
+        // The link's calendar is there before anything is asked of its server.
+        let shown = |url: &str| {
+            let desk = locked(&phone.engine.calendars);
+            let calendar = desk.book.calendars().iter().find(|c| c.url == url).cloned();
+            calendar.map(|c| (c.name, c.color, c.shown))
+        };
+        let (name, _, on) = shown(link).unwrap();
+        assert_eq!((name.as_str(), on), ("Rota", false));
+        assert_eq!(shown(&work), None);
+
+        phone.sync_calendars(Some(kept.added[0].clone())).unwrap();
+        assert_eq!(phone.problem(&kept.added[0]), None);
+        assert_eq!(shown(&work), Some(("Desk".into(), 0x12_34_56, true)));
+        assert!(locked(&phone.engine.calendars).looks.is_empty());
+
+        // Changed here since, and scanned again: what is here stays as it is.
+        let id = {
+            let desk = locked(&phone.engine.calendars);
+            let mut all = desk.book.calendars().iter();
+            all.find(|c| c.url == work).unwrap().id.clone()
+        };
+        phone.set_calendar_name(id, "Mine".into()).unwrap();
+        let again = phone.given(given);
+        assert!(again.added.is_empty() && again.signed_out.is_empty());
+        phone.sync_calendars(Some(kept.added[0].clone())).unwrap();
+        assert_eq!(shown(&work).unwrap().0, "Mine");
+        assert!(locked(&phone.engine.calendars).looks.is_empty());
+    }
+
+    #[test]
+    fn a_calendar_that_comes_without_a_sign_in_says_so_and_takes_one_here() {
+        let phone = Phone::new();
+        let kept = phone.given(calendars(vec![dav("ann", None)]));
+        assert_eq!((kept.added.len(), kept.signed_out.len()), (0, 1));
+        let id = &kept.signed_out[0];
+        assert_eq!(phone.problem(id), Some(CalendarProblem::SignIn));
+        phone.sync_calendars(Some(id.clone())).unwrap();
+        assert_eq!(phone.problem(id), Some(CalendarProblem::SignIn));
+        let password = "secret".to_string();
+        phone.set_calendar_password(id.clone(), password).unwrap();
+        phone.sync_calendars(Some(id.clone())).unwrap();
+        assert_eq!(phone.problem(id), None);
+    }
+
+    #[test]
+    fn a_calendar_uses_the_password_of_the_mail_account_that_came_with_it() {
+        let phone = Phone::new();
+        servers::store_password("ca1e000000000001", "secret").unwrap();
+        let of = |email: &str| Some(CalendarPassword::OfMail(email.into()));
+        let stranger = dav("ann", of("nobody@example.com"));
+        assert!(phone.given(calendars(vec![stranger])).added.is_empty());
+        let kept = phone.given(calendars(vec![dav("ann", of("Me@example.com"))]));
+        phone.sync_calendars(Some(kept.added[0].clone())).unwrap();
+        assert_eq!(phone.problem(&kept.added[0]), None);
+        assert!(!phone.work().is_empty());
+        servers::forget_password("ca1e000000000001");
+    }
+
+    #[test]
+    fn microsofts_come_signed_in_to_the_same_app_and_googles_to_sign_in_again() {
+        let mut phone = Phone::new();
+        phone.engine.microsoft = microsoft::Config::new(APP);
+        let outlook = |client: &str| CalendarSignIn::Microsoft {
+            emails: vec!["ann@outlook.com".into()],
+            client: client.into(),
+            refresh: Some("refresh".into()),
+        };
+        let google = |home: &str| CalendarSignIn::Google {
+            user: "ann@gmail.com".into(),
+            home: home.into(),
+        };
+        let home = "https://apidata.googleusercontent.com/caldav/v2/ann%40gmail.com/user";
+        let others = vec![
+            outlook(&APP.replace('1', "2")),
+            google("https://evil.example/"),
+        ];
+        let none = phone.given(calendars(others));
+        assert!(none.added.is_empty() && none.signed_out.is_empty());
+
+        let kept = phone.given(calendars(vec![outlook(APP), google(home)]));
+        assert_eq!((kept.added.len(), kept.signed_out.len()), (1, 1));
+        let refresh = servers::stored_calendar_password(&kept.added[0]).unwrap();
+        assert_eq!(refresh.as_deref(), Some("refresh"));
+        let problem = phone.problem(&kept.signed_out[0]);
+        assert_eq!(problem, Some(CalendarProblem::SignIn));
+        assert!(kept.no_way_in.is_empty());
+
+        // An app Google does not know could never sign in to it.
+        phone.engine.google = None;
+        let id = kept.signed_out[0].clone();
+        phone.remove_calendar_source(id).unwrap();
+        let kept = phone.given(calendars(vec![google(home)]));
+        assert_eq!(kept.no_way_in, ["ann@gmail.com"]);
+        assert!(kept.added.is_empty() && kept.signed_out.is_empty());
     }
 
     // ------------------------------------------------------- Microsoft 365 and Google
