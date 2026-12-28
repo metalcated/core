@@ -627,7 +627,7 @@ impl Engine {
         let id = mail::new_account_id()?;
         store_passwords(&id, &password, smtp_password.as_deref())
             .inspect_err(|_| servers::forget_password(&id))?;
-        self.keep_account(AccountRef {
+        let account = AccountRef {
             space: None,
             shared_mailboxes: Vec::new(),
             mailboxes: Default::default(),
@@ -642,7 +642,10 @@ impl Engine {
             aliases: Vec::new(),
             jmap: None,
             own: Default::default(),
-        })
+        };
+        let added = self.keep_account(account.clone())?;
+        self.mail_took_password(&account);
+        Ok(added)
     }
 
     /// Finds where an address's JMAP session is: Fastmail's for its own domains and for a
@@ -841,6 +844,7 @@ impl Engine {
         store_passwords(&account_id, &password, smtp_password.as_deref())?;
         // The connection opens again with it; the store stays as it is.
         locked(&self.open).remove(&account_id);
+        self.mail_took_password(&account);
         self.accounts()
             .into_iter()
             .find(|a| a.id == account_id)

@@ -1,8 +1,9 @@
 //! Filters: what to do with new mail that matches a search, as Gmail's filters do, on
 //! every kind of account. Each account keeps its own, in its store on this device.
 //!
-//! - A filter is a search (`query::Query`: the words the search field takes) and what to
-//!   do: skip the inbox, mark read, star, add labels, move to one folder, or Trash.
+//! - A filter is a search (`query::Query`: the words the search field takes), or where none
+//!   says it a rule (`rules::Rule`: patterns, exact matches, exceptions), and what to do:
+//!   skip the inbox, mark read, star, add labels, move to one folder, or Trash.
 //! - Only new mail is filtered: a message that reaches the inbox, from someone else, after
 //!   the filter was made. Each message once (`Kept::handled`), so a conversation the user
 //!   puts back in the inbox stays there. `screen` filters mail as it arrives (with the
@@ -25,10 +26,11 @@
 use crate::listing;
 use crate::mail::{self, Change, Message, Summary};
 use crate::query::{self, Flag, Place, Query, What};
+use crate::rules::{self, Problem, Ready, Rule};
 use crate::store::Store;
 use anyhow::{Result, bail};
 use chrono::NaiveDate;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use std::cell::OnceCell;
 use std::collections::{HashMap, VecDeque};
 
@@ -63,8 +65,16 @@ const CLOCKS_MS: i64 = 10 * 60 * 1000;
 pub struct Filter {
     /// Its own id, to edit or delete it by.
     pub id: String,
-    /// The search it matches, as typed (`Query::parse`).
+    /// The search it matches, as typed (`Query::parse`). Empty when `rule` says it.
     pub query: String,
+    /// What it matches where no search says it. One that cannot be read (a newer version's)
+    /// is none, and the filter then matches nothing.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "readable"
+    )]
+    pub rule: Option<Rule>,
     /// Skip the inbox (archive it).
     #[serde(default)]
     pub archive: bool,
@@ -104,22 +114,40 @@ impl Filter {
     pub fn search(&self) -> Result<Query> {
         let query = Query::parse(&self.query)?;
         if query.terms().any(|t| matches!(t.what, What::Gmail(_))) {
-            bail!("A filter cannot use a search word only Gmail knows.");
+            return Err(Problem::OnlyGmailKnows.into());
         }
-        let picks = |term: &query::Term| {
-            !term.not
-                && !matches!(
-                    term.what,
-                    What::In(Place::Inbox | Place::Anywhere)
-                        | What::Is(_)
-                        | What::Since(_)
-                        | What::Before(_)
-                )
-        };
-        if !query.groups.iter().any(|g| g.0.iter().all(picks)) {
-            bail!("Add something mail must have to match.");
+        if !picks(&query) {
+            return Err(Problem::MatchesEverything.into());
         }
         Ok(query)
+    }
+
+    /// What it matches, as a rule: its own, or its search as conditions.
+    pub fn as_rule(&self) -> Rule {
+        match &self.rule {
+            Some(rule) => rule.clone(),
+            None => Rule::of_search(&self.query),
+        }
+    }
+
+    /// What it matches, read: its rule, else its search. An error as `search`'s, or a
+    /// `rules::Problem`.
+    fn asks(&self) -> Result<Asks> {
+        Ok(match &self.rule {
+            Some(rule) => Asks::Rule(Ready::of(rule)?),
+            None => Asks::Search(self.search()?),
+        })
+    }
+
+    /// Why it cannot be used, if so, for an app to say in its own words.
+    pub fn problem(&self) -> Option<Problem> {
+        let error = self.asks().err()?;
+        // The only other one: words that are no search.
+        Some(match error.downcast::<Problem>() {
+            Ok(problem) => problem,
+            Err(_) if self.query.len() > query::MAX_LEN => Problem::TooLong,
+            Err(_) => Problem::NotASearch,
+        })
     }
 
     /// Whether it applies to a message dated `since` (`None`: one that just arrived,
@@ -133,6 +161,85 @@ impl Filter {
     /// The labels and folders it names (to tell when one is gone).
     pub fn places(&self) -> impl Iterator<Item = &str> {
         self.labels.iter().chain(&self.move_to).map(String::as_str)
+    }
+}
+
+/// Whether a search tells some new mail from the rest.
+pub(crate) fn picks(query: &Query) -> bool {
+    let picks = |term: &query::Term| {
+        !term.not
+            && !matches!(
+                term.what,
+                What::In(Place::Inbox | Place::Anywhere)
+                    | What::Is(_)
+                    | What::Since(_)
+                    | What::Before(_)
+            )
+    };
+    query.groups.iter().any(|g| g.0.iter().all(picks))
+}
+
+/// A rule, or none when it is not one this version reads.
+fn readable<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Rule>, D::Error> {
+    let value = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(value).ok())
+}
+
+/// What a filter matches, read once to judge many messages with.
+enum Asks {
+    Search(Query),
+    Rule(Ready),
+}
+
+impl Asks {
+    fn searches(&self) -> Vec<&Query> {
+        match self {
+            Asks::Search(query) => vec![query],
+            Asks::Rule(rule) => rule.searches().collect(),
+        }
+    }
+
+    fn searches_mut(&mut self) -> Vec<&mut Query> {
+        match self {
+            Asks::Search(query) => vec![query],
+            Asks::Rule(rule) => rule.searches_mut().collect(),
+        }
+    }
+
+    fn matches(&self, probe: &Probe, label: &impl Fn(&str) -> Option<String>) -> Option<bool> {
+        match self {
+            Asks::Search(query) => probe.matches(query, label),
+            Asks::Rule(rule) => rule.matches(probe, label),
+        }
+    }
+
+    /// Whether it says `me`.
+    fn says_me(&self) -> bool {
+        self.searches().into_iter().any(rules::says_me)
+    }
+
+    /// `me` in it as the user's own addresses.
+    fn name_me(&mut self, own: &[String]) {
+        let own: Vec<&str> = own.iter().map(String::as_str).collect();
+        for query in self.searches_mut() {
+            *query = query.with_me(&own);
+        }
+    }
+
+    /// Whether it leaves mail out by the user's own addresses ("not to me").
+    fn leaves_me_out(&self) -> bool {
+        match self {
+            Asks::Search(query) => query.groups.iter().any(|group| {
+                let left_out = Query {
+                    groups: (group.0.iter().filter(|t| t.not))
+                        .map(|t| query::Group(vec![t.clone()]))
+                        .collect(),
+                };
+                rules::says_me(&left_out)
+            }),
+            // An exception, or a word left out in one: any `me` in it.
+            Asks::Rule(_) => self.says_me(),
+        }
     }
 }
 
@@ -210,7 +317,17 @@ pub fn checked(mut filter: Filter) -> Result<Filter> {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ");
-    filter.search()?;
+    if let Some(rule) = filter.rule.take() {
+        // As a search when one says the same: that is read everywhere.
+        match rule.to_search() {
+            Some(search) => filter.query = search,
+            None => {
+                filter.query = String::new();
+                filter.rule = Some(rule.tidied());
+            }
+        }
+    }
+    filter.asks()?;
     if !filter.acts() {
         bail!("Choose something for the filter to do.");
     }
@@ -244,7 +361,7 @@ pub(crate) fn missing_from(kept: &[Filter], brought: &[Filter]) -> Brought {
         same.labels.sort();
         same.labels.dedup();
         // As it is read, however it was typed.
-        let query = filter.search().ok();
+        let query = filter.search().ok().filter(|_| filter.rule.is_none());
         if query.is_some() {
             same.query = String::new();
         }
@@ -447,17 +564,22 @@ enum Step<'a> {
 
 /// What is known of one message to judge it by: all of it (`Probe::message`), or what a
 /// list row says of the latest (`Probe::row`), where the rest is unknown (`None`).
-struct Probe {
+pub(crate) struct Probe {
     /// Its sender's name and address.
-    from: (String, String),
-    to: Option<Vec<(String, String)>>,
-    cc: Option<Vec<(String, String)>>,
-    subject: String,
+    pub(crate) from: (String, String),
+    pub(crate) to: Option<Vec<(String, String)>>,
+    pub(crate) cc: Option<Vec<(String, String)>>,
+    pub(crate) subject: String,
     /// Its words, lowercased: all of them (`whole`), or only some.
     text: String,
-    whole: bool,
-    attached: Option<bool>,
-    files: Option<Vec<String>>,
+    /// The text it was sent with, as written (`read`), or the list's preview of it.
+    pub(crate) body: String,
+    /// `body` in lowercase with single spaces, once asked for (`folded`).
+    folded: OnceCell<String>,
+    pub(crate) read: bool,
+    pub(crate) whole: bool,
+    pub(crate) attached: Option<bool>,
+    pub(crate) files: Option<Vec<String>>,
     labels: Vec<String>,
     unread: bool,
     starred: bool,
@@ -469,6 +591,28 @@ fn pair(person: &mail::Person) -> (String, String) {
 }
 
 impl Probe {
+    /// Of nothing yet, for the rules' tests.
+    #[cfg(test)]
+    pub(crate) fn blank() -> Probe {
+        Probe {
+            from: Default::default(),
+            to: None,
+            cc: None,
+            subject: String::new(),
+            text: String::new(),
+            body: String::new(),
+            folded: OnceCell::new(),
+            read: false,
+            whole: false,
+            attached: None,
+            files: None,
+            labels: Vec::new(),
+            unread: false,
+            starred: false,
+            day: None,
+        }
+    }
+
     /// From the message's own row (`New::row`).
     fn row(thread: &Summary) -> Probe {
         Probe {
@@ -481,6 +625,9 @@ impl Probe {
                 thread.sender, thread.sender_address, thread.subject, thread.snippet
             )
             .to_lowercase(),
+            body: thread.snippet.clone(),
+            folded: OnceCell::new(),
+            read: false,
             whole: false,
             // Its files' names, and whether some are only an invitation, need the message.
             attached: (thread.has_attachments == Some(false) && thread.has_invite != Some(true))
@@ -525,9 +672,10 @@ impl Probe {
             text.push(' ');
             text.push_str(&attachment.name);
         }
+        let mut body = String::new();
         for block in &message.blocks {
-            text.push('\n');
-            text.push_str(&block.text);
+            body.push('\n');
+            body.push_str(&block.text);
         }
         if let Some(html) = message
             .html
@@ -535,9 +683,12 @@ impl Probe {
             .filter(|_| message.blocks.is_empty())
         {
             whole &= html.len() < crate::signature::HTML_LIMIT;
-            text.push('\n');
-            text.push_str(&crate::signature::to_text(html));
+            body.push('\n');
+            body.push_str(&crate::signature::to_text(html));
         }
+        text.push_str(&body);
+        // Its first line begins it.
+        body.drain(..body.len().min(1));
         Probe {
             from: pair(&message.from),
             to: Some(to),
@@ -547,6 +698,9 @@ impl Probe {
                 .clone()
                 .unwrap_or_else(|| thread.subject.clone()),
             text: text.to_lowercase(),
+            body,
+            folded: OnceCell::new(),
+            read: true,
             whole,
             // An invitation is a file too, as the search finds it.
             attached: Some(!message.attachments.is_empty()),
@@ -558,8 +712,20 @@ impl Probe {
         }
     }
 
+    /// Its text in lowercase, each run of spaces and line breaks one space.
+    pub(crate) fn folded(&self) -> &str {
+        self.folded.get_or_init(|| {
+            let words: Vec<&str> = self.body.split_whitespace().collect();
+            words.join(" ").to_lowercase()
+        })
+    }
+
     /// Whether the message matches `query`: `None` when what is known cannot tell.
-    fn matches(&self, query: &Query, label: &impl Fn(&str) -> Option<String>) -> Option<bool> {
+    pub(crate) fn matches(
+        &self,
+        query: &Query,
+        label: &impl Fn(&str) -> Option<String>,
+    ) -> Option<bool> {
         let today = query::today();
         let has = |who: &str, people: &[(String, String)]| {
             let who = who.to_lowercase();
@@ -751,10 +917,21 @@ fn places_now(client: &mail::Client) -> Result<Vec<String>> {
     Ok(client.labels()?.into_iter().map(|l| l.id).collect())
 }
 
-/// The filters ready to judge with (each with its search read), and what the label names
-/// a named `in:` gives are, from the account's labels.
+/// The account's addresses, its own first, and whether these are all of them; `None` when
+/// not even that one is known. Blocking (network).
+fn own_addresses(client: &mail::Client) -> Option<(Vec<String>, bool)> {
+    let (email, _) = client.profile().ok()?;
+    let aliases = client.send_as();
+    let sure = aliases.is_ok();
+    let mut own = vec![email];
+    own.extend(aliases.unwrap_or_default().into_iter().map(|a| a.address));
+    Some((own, sure))
+}
+
+/// The filters ready to judge with (each with its search or rule read), and what the label
+/// names a named `in:` gives are, from the account's labels.
 struct Judge {
-    filters: Vec<(Filter, Query)>,
+    filters: Vec<(Filter, Asks)>,
     names: Vec<(String, String)>,
     /// The labels and folders there now, asked for once, when a filter first needs them
     /// (`None`: they could not be listed).
@@ -779,41 +956,23 @@ impl Judge {
             })
             .unwrap_or_default();
         // One that names a label that is gone can tell nothing.
-        let named = |query: &Query| {
-            query.terms().all(|t| match &t.what {
-                What::In(Place::Named(name)) => {
-                    let name = name.to_lowercase();
-                    names.iter().any(|(n, _)| *n == name)
-                }
-                _ => true,
-            })
+        let named = |asks: &Asks| {
+            let mut named = asks.searches().into_iter().flat_map(rules::names);
+            named.all(|name| names.iter().any(|(n, _)| *n == name))
         };
-        let mut filters: Vec<(Filter, Query)> = kept
+        let mut filters: Vec<(Filter, Asks)> = kept
             .filters
             .iter()
             .filter(|f| f.acts())
-            .filter_map(|f| Some((f.clone(), f.search().ok()?)))
-            .filter(|(_, query)| named(query))
+            .filter_map(|f| Some((f.clone(), f.asks().ok()?)))
+            .filter(|(_, asks)| named(asks))
             .collect();
-        let says_me = |query: &Query| query.with_me(&["someone@example.com"]) != *query;
-        if filters.iter().any(|(_, query)| says_me(query)) {
-            let (email, _) = client.profile().ok()?;
-            let aliases = client.send_as();
+        if filters.iter().any(|(_, asks)| asks.says_me()) {
             // Without all of its addresses, "not to me" cannot be told.
-            let sure = aliases.is_ok();
-            let mut own = vec![email];
-            own.extend(aliases.unwrap_or_default().into_iter().map(|a| a.address));
-            let own: Vec<&str> = own.iter().map(String::as_str).collect();
-            filters.retain(|(_, query)| {
-                let left_out = Query {
-                    groups: (query.terms().filter(|t| t.not))
-                        .map(|t| query::Group(vec![t.clone()]))
-                        .collect(),
-                };
-                sure || !says_me(&left_out)
-            });
-            for (_, query) in &mut filters {
-                *query = query.with_me(&own);
+            let (own, sure) = own_addresses(client)?;
+            filters.retain(|(_, asks)| sure || !asks.leaves_me_out());
+            for (_, asks) in &mut filters {
+                asks.name_me(&own);
             }
         }
         if filters.is_empty() {
@@ -852,11 +1011,11 @@ impl Judge {
     fn matched(&self, probe: &Probe, since: Option<i64>) -> Option<Vec<&Filter>> {
         let label = self.label();
         let mut matched = Vec::new();
-        for (filter, query) in &self.filters {
+        for (filter, asks) in &self.filters {
             if !filter.applies_since(since) {
                 continue;
             }
-            match probe.matches(query, &label) {
+            match asks.matches(probe, &label) {
                 Some(true) => matched.push(filter),
                 Some(false) => {}
                 None => return None,
@@ -907,7 +1066,7 @@ impl Judge {
                 self.filters
                     .iter()
                     .filter(|(f, _)| f.applies_since(since))
-                    .filter(|(_, q)| probe.matches(q, &label) == Some(true))
+                    .filter(|(_, asks)| asks.matches(&probe, &label) == Some(true))
                     .map(|(f, _)| f)
                     .collect()
             }
@@ -1109,6 +1268,194 @@ pub fn apply_to(client: &mail::Client, _store: &Store, filter: &Filter, rows: &[
             .map(|ids| plan.apply_many(client, ids))
             .sum()
     })
+}
+
+/// How far `matching` goes before it gives what it has.
+#[derive(Clone, Copy, Debug)]
+pub struct Effort {
+    /// The most messages found.
+    pub most: usize,
+    /// The most rows a rule is judged on.
+    pub rows: usize,
+    /// The most messages read whole, for a rule their rows cannot settle.
+    pub reads: usize,
+}
+
+impl Effort {
+    /// To say how many there are, while the user types.
+    pub const COUNT: Effort = Effort {
+        most: 500,
+        rows: 1000,
+        reads: 40,
+    };
+    /// To do a filter to them, in the background.
+    pub const APPLY: Effort = Effort {
+        most: 5000,
+        rows: 10_000,
+        reads: 1000,
+    };
+}
+
+/// The mail a filter matches now.
+#[derive(Clone, Default)]
+pub struct Found {
+    /// Its messages, each its own row (`mail::message_row`), newest first.
+    pub rows: Vec<Summary>,
+    /// Nothing was left unlooked at: these are all.
+    pub all: bool,
+}
+
+impl Found {
+    /// Their row ids, for `apply_to`.
+    pub fn ids(&self) -> Vec<String> {
+        self.rows.iter().map(|row| row.id.clone()).collect()
+    }
+
+    /// How many conversations they are in.
+    pub fn conversations(&self) -> usize {
+        let threads: std::collections::HashSet<&str> =
+            (self.rows.iter().map(|row| mail::thread_of_row(&row.id))).collect();
+        threads.len()
+    }
+}
+
+/// The messages a filter matches now, as far as `effort` goes: only those that match, never
+/// the rest of their conversations, and none the user wrote, as with new mail. Trash and
+/// Spam are left out, as search leaves them. A search is the account's own; a rule is judged
+/// here, on what the account's search narrows it down to (`Rule::narrowed`), else on all
+/// mail, the newest first. Blocking (network: pages of the list, and for a rule the messages
+/// their rows cannot settle).
+pub fn matching(client: &mail::Client, filter: &Filter, effort: Effort) -> Result<Found> {
+    let mut asks = filter.asks()?;
+    let (view, search) = match &filter.rule {
+        None => (mail::View::Search, Some(filter.query.clone())),
+        Some(rule) => match rule.narrowed() {
+            Some(search) => (mail::View::Search, Some(search)),
+            None => (mail::View::AllMail, None),
+        },
+    };
+    // What a rule's own searches say of the user and their labels, as `Judge::load` has it.
+    let mut names = Vec::new();
+    if filter.rule.is_some() {
+        if asks.says_me()
+            && let Some((own, _)) = own_addresses(client)
+        {
+            asks.name_me(&own);
+        }
+        if asks.searches().into_iter().flat_map(rules::names).count() > 0 {
+            let labels = client.labels()?.into_iter();
+            names.extend(labels.map(|l| (l.name.to_lowercase(), l.id)));
+        }
+    }
+    let label = |name: &str| {
+        let name = name.to_lowercase();
+        let found = names.iter().find(|(n, _)| *n == name);
+        found.map(|(_, id)| id.clone())
+    };
+    let mut found = Found::default();
+    let mut left = effort;
+    let mut unsure = false;
+    let mut page: Option<String> = None;
+    loop {
+        let (messages, next) =
+            client.messages_page(view, search.as_deref(), SWEEP_PAGE, page.as_deref())?;
+        for row in messages {
+            let has = |label: &str| row.labels.iter().any(|l| l == label);
+            if ["SENT", "DRAFT", "TRASH", "SPAM"].into_iter().any(has)
+                || !mail::is_message_row(&row.id)
+            {
+                continue;
+            }
+            // What the account's search found is what matches a search.
+            if filter.rule.is_some() {
+                if left.rows == 0 {
+                    return Ok(found);
+                }
+                left.rows -= 1;
+                let mut answer = asks.matches(&Probe::row(&row), &label);
+                if answer.is_none()
+                    && left.reads > 0
+                    && let Ok(message) = client.message(&row.id)
+                {
+                    left.reads -= 1;
+                    let read = asks.matches(&Probe::message(&message, &row), &label);
+                    answer = read.or(Some(false));
+                }
+                unsure |= answer.is_none();
+                if answer != Some(true) {
+                    continue;
+                }
+            }
+            if found.rows.len() == effort.most {
+                return Ok(found);
+            }
+            found.rows.push(row);
+        }
+        page = next;
+        if page.is_none() {
+            found.all = !unsure;
+            return Ok(found);
+        }
+    }
+}
+
+/// One message, read, to make a rule from and try it on.
+pub struct Sample {
+    message: Message,
+    row: Summary,
+}
+
+impl Sample {
+    /// The message a row stands for (`mail::message_row`), or of a conversation its newest
+    /// from someone else. `None` when there is none. Blocking (network, or what the provider
+    /// keeps of it).
+    pub fn load(client: &mail::Client, id: &str) -> Result<Option<Sample>> {
+        let thread = mail::thread_of_row(id).to_string();
+        let listed = client.message_rows(std::slice::from_ref(&thread), false)?;
+        let rows = listed.into_iter().flatten().next().unwrap_or_default();
+        let theirs = |row: &&Summary| !row.labels.iter().any(|l| l == "SENT" || l == "DRAFT");
+        let row = if mail::is_message_row(id) {
+            rows.iter().find(|row| row.id == id)
+        } else {
+            rows.iter().rev().find(theirs)
+        };
+        if let Some(row) = row {
+            let message = client.message(&row.id)?;
+            let row = row.clone();
+            return Ok(Some(Sample { message, row }));
+        }
+        let messages = client.thread(&thread)?;
+        let message = messages.into_iter().rev().find(|m| !m.own_copy && !m.draft);
+        let Some(message) = message else {
+            return Ok(None);
+        };
+        let row = client.summary(&thread, false)?;
+        Ok(Some(Sample { message, row }))
+    }
+
+    /// Whether a filter matches it: `None` when it cannot be told here (it names a label or
+    /// says `me`), or the filter cannot be used.
+    pub fn matches(&self, filter: &Filter) -> Option<bool> {
+        let asks = filter.asks().ok().filter(|asks| !asks.says_me())?;
+        asks.matches(&Probe::message(&self.message, &self.row), &|_| None)
+    }
+
+    /// The conditions worth offering for mail like it (`rules::suggestions`).
+    pub fn suggestions(&self, own: &[String]) -> Vec<(rules::Suggested, rules::Condition)> {
+        let mut to: Vec<mail::Person> = self.message.to.clone();
+        to.extend(self.message.cc.iter().cloned());
+        for address in &self.message.delivered_to {
+            if !to.iter().any(|p| p.address.eq_ignore_ascii_case(address)) {
+                to.push(mail::Person {
+                    name: String::new(),
+                    address: address.clone(),
+                });
+            }
+        }
+        let subject = self.message.protected_subject.as_ref();
+        let subject = subject.unwrap_or(&self.row.subject);
+        rules::suggestions(&self.message.from, &to, subject, own)
+    }
 }
 
 #[cfg(test)]

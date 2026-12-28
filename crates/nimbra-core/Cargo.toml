@@ -42,6 +42,9 @@ flate2 = "1"
 mail-parser = { version = "1.0", features = ["full_encoding"] }
 # The Public Suffix List, compiled in: a sender's organisational domain (`mail::organisation`).
 psl = "2.1.266"
+# A rule's patterns (`rules`), already built for `imap`: matched in time linear in the text,
+# whatever the pattern, so none can hang the app.
+regex = "1"
 # Draws SVG logos and icons into PNGs, without text, raster images or file access.
 resvg = { version = "0.51.0", default-features = false }
 # The XML parser resvg uses, to check an SVG is plain drawing before it is drawn.
@@ -117,8 +120,6 @@ zbus-secret-service-keyring-store = { version = "1", features = ["rt-async-io-cr
 secret-service = { version = "5", features = ["rt-async-io-crypto-rust"] }
 
 [dev-dependencies]
-# Already built for `imap`: the push server's own format regexes, checked against ours.
-regex = "1"
 # Mozilla's roots, for the test of the ones iOS and Android trust (`smime::trust`).
 webpki-root-certs = "1"
 

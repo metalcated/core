@@ -855,6 +855,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_use_dns_resolver(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_filter_rule(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_rule_hows(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_func_fetch_remote_image(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_is_nimbra_link(
@@ -1251,6 +1255,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_delete_filter(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_filter_matches(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_filter_matches_message(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_filter_problem(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_filters(
@@ -1258,6 +1266,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_nimbra_ffi_checksum_method_engine_move_filter(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_save_filter(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_suggest_conditions(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_sweep_filters(
     ): Int
@@ -1906,6 +1916,10 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_fn_method_engine_delete_filter(`ptr`: Long,`accountId`: RustBuffer.ByValue,`filterId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_filter_matches(`ptr`: Long,`accountId`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_filter_matches_message(`ptr`: Long,`accountId`: RustBuffer.ByValue,`rowId`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_filter_problem(`ptr`: Long,`accountId`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_filters(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -1913,6 +1927,8 @@ internal object UniffiLib {
     external fun uniffi_nimbra_ffi_fn_method_engine_move_filter(`ptr`: Long,`accountId`: RustBuffer.ByValue,`filterId`: RustBuffer.ByValue,`to`: Int,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_save_filter(`ptr`: Long,`accountId`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_suggest_conditions(`ptr`: Long,`accountId`: RustBuffer.ByValue,`rowId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_sweep_filters(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Int
@@ -2268,6 +2284,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_use_dns_resolver(`resolver`: Long,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_func_filter_rule(`filter`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_rule_hows(`field`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_fetch_remote_image(`url`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_is_nimbra_link(`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2531,6 +2551,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_func_use_dns_resolver() and 0xFFFF) != 43950) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_filter_rule() and 0xFFFF) != 41609) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_rule_hows() and 0xFFFF) != 18741) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_func_fetch_remote_image() and 0xFFFF) != 62596) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2681,7 +2707,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup() and 0xFFFF) != 53960) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() and 0xFFFF) != 55656) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() and 0xFFFF) != 59428) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_add_calendar_link() and 0xFFFF) != 50100) {
@@ -2708,16 +2734,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() and 0xFFFF) != 18904) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() and 0xFFFF) != 37611) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() and 0xFFFF) != 48567) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() and 0xFFFF) != 31067) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() and 0xFFFF) != 36037) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() and 0xFFFF) != 54306) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() and 0xFFFF) != 45196) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() and 0xFFFF) != 15261) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_calendar_providers() and 0xFFFF) != 5247) {
@@ -3125,6 +3151,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_delete_filter() and 0xFFFF) != 25742) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_filter_matches() and 0xFFFF) != 33749) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_filter_matches_message() and 0xFFFF) != 47586) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_filter_problem() and 0xFFFF) != 21216) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3135,6 +3167,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_save_filter() and 0xFFFF) != 43449) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_suggest_conditions() and 0xFFFF) != 20377) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_sweep_filters() and 0xFFFF) != 14360) {
@@ -4947,7 +4982,9 @@ public interface EngineInterface {
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
     fun `addCalendarAccount`(`account`: CalendarAccount): kotlin.String
     
@@ -5007,10 +5044,11 @@ public interface EngineInterface {
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
     fun `bringMailCalendars`(): MailCalendars
     
@@ -5023,15 +5061,17 @@ public interface EngineInterface {
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
     fun `calendarMailLogins`(): List<CalendarMailLogin>
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */
     fun `calendarProviderOf`(`address`: kotlin.String): CalendarProvider?
     
@@ -6123,6 +6163,21 @@ public interface EngineInterface {
     fun `deleteFilter`(`accountId`: kotlin.String, `filterId`: kotlin.String)
     
     /**
+     * The mail a filter, saved or not, matches now, its first `limit` rows (0 for only how
+     * many): never the user's own, nor what is in Trash or Spam. A rule is tried here on
+     * what the account's search narrows it down to, or on the newest 1,000 messages, so it
+     * can take a while. Network.
+     */
+    fun `filterMatches`(`accountId`: kotlin.String, `filter`: MailFilter, `limit`: kotlin.UInt): FilterMatches
+    
+    /**
+     * Whether a filter, saved or not, matches one message (`row_id` as for
+     * `suggest_conditions`), to try a rule on the mail it is made from: `nil` when that
+     * cannot be told (it says `me`, or cannot be used). Network, or what is kept of it.
+     */
+    fun `filterMatchesMessage`(`accountId`: kotlin.String, `rowId`: kotlin.String, `filter`: MailFilter): kotlin.Boolean?
+    
+    /**
      * Why a filter cannot be saved as it is; `nil` when it can. For the editor, as it
      * changes. Disk.
      */
@@ -6147,6 +6202,13 @@ public interface EngineInterface {
      * needs no Skip the inbox). One with a `filter_problem` is `invalid`. Disk.
      */
     fun `saveFilter`(`accountId`: kotlin.String, `filter`: MailFilter): MailFilter
+    
+    /**
+     * The conditions worth offering for a new rule about mail like one message (`row_id`: a
+     * message's row, or a conversation's for its newest message from someone else), the
+     * best first; none when there is no such message. Network, or what is kept of it.
+     */
+    fun `suggestConditions`(`accountId`: kotlin.String, `rowId`: kotlin.String): List<SuggestedCondition>
     
     /**
      * Filters what came while the app was closed and `check_for_changes` did not name: call
@@ -7576,7 +7638,9 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
     @Throws(NimbraException::class)override fun `addCalendarAccount`(`account`: CalendarAccount): kotlin.String {
             return FfiConverterString.lift(
@@ -7768,10 +7832,11 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
     @Throws(NimbraException::class)override fun `bringMailCalendars`(): MailCalendars {
             return FfiConverterTypeMailCalendars.lift(
@@ -7809,8 +7874,9 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
     @Throws(NimbraException::class)override fun `calendarMailLogins`(): List<CalendarMailLogin> {
             return FfiConverterSequenceTypeCalendarMailLogin.lift(
@@ -7827,9 +7893,10 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */override fun `calendarProviderOf`(`address`: kotlin.String): CalendarProvider? {
             return FfiConverterOptionalTypeCalendarProvider.lift(
     callWithHandle {
@@ -10739,6 +10806,51 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
+     * The mail a filter, saved or not, matches now, its first `limit` rows (0 for only how
+     * many): never the user's own, nor what is in Trash or Spam. A rule is tried here on
+     * what the account's search narrows it down to, or on the newest 1,000 messages, so it
+     * can take a while. Network.
+     */
+    @Throws(NimbraException::class)override fun `filterMatches`(`accountId`: kotlin.String, `filter`: MailFilter, `limit`: kotlin.UInt): FilterMatches {
+            return FfiConverterTypeFilterMatches.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_filter_matches(
+        it,
+        
+        FfiConverterString.lower(`accountId`),
+        FfiConverterTypeMailFilter.lower(`filter`),
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether a filter, saved or not, matches one message (`row_id` as for
+     * `suggest_conditions`), to try a rule on the mail it is made from: `nil` when that
+     * cannot be told (it says `me`, or cannot be used). Network, or what is kept of it.
+     */
+    @Throws(NimbraException::class)override fun `filterMatchesMessage`(`accountId`: kotlin.String, `rowId`: kotlin.String, `filter`: MailFilter): kotlin.Boolean? {
+            return FfiConverterOptionalBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_filter_matches_message(
+        it,
+        
+        FfiConverterString.lower(`accountId`),
+        FfiConverterString.lower(`rowId`),
+        FfiConverterTypeMailFilter.lower(`filter`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Why a filter cannot be saved as it is; `nil` when it can. For the editor, as it
      * changes. Disk.
      */
@@ -10812,6 +10924,27 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         
         FfiConverterString.lower(`accountId`),
         FfiConverterTypeMailFilter.lower(`filter`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The conditions worth offering for a new rule about mail like one message (`row_id`: a
+     * message's row, or a conversation's for its newest message from someone else), the
+     * best first; none when there is no such message. Network, or what is kept of it.
+     */
+    @Throws(NimbraException::class)override fun `suggestConditions`(`accountId`: kotlin.String, `rowId`: kotlin.String): List<SuggestedCondition> {
+            return FfiConverterSequenceTypeSuggestedCondition.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_suggest_conditions(
+        it,
+        
+        FfiConverterString.lower(`accountId`),
+        FfiConverterString.lower(`rowId`),_status)
 }
     }
     )
@@ -17737,6 +17870,62 @@ public object FfiConverterTypeEventRule: FfiConverterRustBuffer<EventRule> {
 
 
 /**
+ * The mail a filter matches now (`Engine::filter_matches`).
+ */
+data class FilterMatches (
+    /**
+     * The newest, a row a message (as `messages_page` has them): as many as were asked for.
+     */
+    var `rows`: List<ThreadRow>
+    , 
+    /**
+     * How many there are: 500 at most.
+     */
+    var `count`: kotlin.UInt
+    , 
+    /**
+     * Whether that is all. False when there may be more: over 500, or mail a rule was not
+     * tried on, as too much of it would have had to be read.
+     */
+    var `all`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFilterMatches: FfiConverterRustBuffer<FilterMatches> {
+    override fun read(buf: ByteBuffer): FilterMatches {
+        return FilterMatches(
+            FfiConverterSequenceTypeThreadRow.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FilterMatches) = (
+            FfiConverterSequenceTypeThreadRow.allocationSize(value.`rows`) +
+            FfiConverterUInt.allocationSize(value.`count`) +
+            FfiConverterBoolean.allocationSize(value.`all`)
+    )
+
+    override fun write(value: FilterMatches, buf: ByteBuffer) {
+            FfiConverterSequenceTypeThreadRow.write(value.`rows`, buf)
+            FfiConverterUInt.write(value.`count`, buf)
+            FfiConverterBoolean.write(value.`all`, buf)
+    }
+}
+
+
+
+/**
  * A person a search field offers (`Engine::search_people`).
  */
 data class FoundPerson (
@@ -18274,7 +18463,7 @@ public object FfiConverterTypeLinkedMessage: FfiConverterRustBuffer<LinkedMessag
 
 
 /**
- * What came of looking for the calendars of the Microsoft accounts of the mail
+ * What came of looking for the calendars of the Microsoft and Google accounts of the mail
  * (`Engine::bring_mail_calendars`).
  */
 data class MailCalendars (
@@ -18284,9 +18473,10 @@ data class MailCalendars (
     var `added`: List<kotlin.String>
     , 
     /**
-     * Those whose sign-in was not given for their calendars: offer Microsoft's page
-     * (`Engine::begin_calendar_sign_in`), until it was used or
-     * `Engine::decline_mail_calendars`.
+     * Those to offer, until they were added or `Engine::decline_mail_calendars`: Microsoft's
+     * page where a sign-in was not given for the calendars (`Engine::begin_calendar_sign_in`),
+     * and with no provider a Google account whose app password opens them
+     * (`Engine::add_mail_account_calendars`).
      */
     var `offers`: List<CalendarMailLogin>
     
@@ -18333,9 +18523,15 @@ data class MailFilter (
     var `id`: kotlin.String
     , 
     /**
-     * The search, as typed in the search field.
+     * The search, as typed in the search field. Empty when `rule` says what it matches.
      */
     var `query`: kotlin.String
+    , 
+    /**
+     * What it matches where no search says it. Give either; a rule that a search says after
+     * all comes back from `save_filter` as that search. `filter_rule` gives any filter's.
+     */
+    var `rule`: MailRule? = null 
     , 
     /**
      * Skip the inbox.
@@ -18382,6 +18578,7 @@ public object FfiConverterTypeMailFilter: FfiConverterRustBuffer<MailFilter> {
         return MailFilter(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterOptionalTypeMailRule.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
@@ -18395,6 +18592,7 @@ public object FfiConverterTypeMailFilter: FfiConverterRustBuffer<MailFilter> {
     override fun allocationSize(value: MailFilter) = (
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`query`) +
+            FfiConverterOptionalTypeMailRule.allocationSize(value.`rule`) +
             FfiConverterBoolean.allocationSize(value.`archive`) +
             FfiConverterBoolean.allocationSize(value.`markRead`) +
             FfiConverterBoolean.allocationSize(value.`star`) +
@@ -18407,6 +18605,7 @@ public object FfiConverterTypeMailFilter: FfiConverterRustBuffer<MailFilter> {
     override fun write(value: MailFilter, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`query`, buf)
+            FfiConverterOptionalTypeMailRule.write(value.`rule`, buf)
             FfiConverterBoolean.write(value.`archive`, buf)
             FfiConverterBoolean.write(value.`markRead`, buf)
             FfiConverterBoolean.write(value.`star`, buf)
@@ -18658,6 +18857,52 @@ public object FfiConverterTypeMailMessage: FfiConverterRustBuffer<MailMessage> {
             FfiConverterBoolean.write(value.`oneClick`, buf)
             FfiConverterOptionalUInt.write(value.`quotedFrom`, buf)
             FfiConverterOptionalString.write(value.`rowId`, buf)
+    }
+}
+
+
+
+/**
+ * What mail must be like: all of `when` (or with `any`, one of them), and none of `unless`.
+ */
+data class MailRule (
+    var `any`: kotlin.Boolean = false 
+    , 
+    var `when`: List<RuleCondition>
+    , 
+    var `unless`: List<RuleCondition> = listOf() 
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMailRule: FfiConverterRustBuffer<MailRule> {
+    override fun read(buf: ByteBuffer): MailRule {
+        return MailRule(
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeRuleCondition.read(buf),
+            FfiConverterSequenceTypeRuleCondition.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MailRule) = (
+            FfiConverterBoolean.allocationSize(value.`any`) +
+            FfiConverterSequenceTypeRuleCondition.allocationSize(value.`when`) +
+            FfiConverterSequenceTypeRuleCondition.allocationSize(value.`unless`)
+    )
+
+    override fun write(value: MailRule, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`any`, buf)
+            FfiConverterSequenceTypeRuleCondition.write(value.`when`, buf)
+            FfiConverterSequenceTypeRuleCondition.write(value.`unless`, buf)
     }
 }
 
@@ -20726,6 +20971,55 @@ public object FfiConverterTypeRowCopy: FfiConverterRustBuffer<RowCopy> {
 
 
 /**
+ * One thing a message must have.
+ */
+data class RuleCondition (
+    var `field`: RuleField
+    , 
+    var `how`: RuleHow
+    , 
+    /**
+     * Any one of them is enough. None for `Attachment`.
+     */
+    var `values`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleCondition: FfiConverterRustBuffer<RuleCondition> {
+    override fun read(buf: ByteBuffer): RuleCondition {
+        return RuleCondition(
+            FfiConverterTypeRuleField.read(buf),
+            FfiConverterTypeRuleHow.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RuleCondition) = (
+            FfiConverterTypeRuleField.allocationSize(value.`field`) +
+            FfiConverterTypeRuleHow.allocationSize(value.`how`) +
+            FfiConverterSequenceString.allocationSize(value.`values`)
+    )
+
+    override fun write(value: RuleCondition, buf: ByteBuffer) {
+            FfiConverterTypeRuleField.write(value.`field`, buf)
+            FfiConverterTypeRuleHow.write(value.`how`, buf)
+            FfiConverterSequenceString.write(value.`values`, buf)
+    }
+}
+
+
+
+/**
  * A weekday a rule names.
  */
 data class RuleWeekday (
@@ -21541,6 +21835,44 @@ public object FfiConverterTypeSpace: FfiConverterRustBuffer<Space> {
             FfiConverterOptionalString.write(value.`color`, buf)
             FfiConverterBoolean.write(value.`muted`, buf)
             FfiConverterBoolean.write(value.`hiddenFromBadge`, buf)
+    }
+}
+
+
+
+data class SuggestedCondition (
+    var `offer`: RuleOffer
+    , 
+    var `condition`: RuleCondition
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSuggestedCondition: FfiConverterRustBuffer<SuggestedCondition> {
+    override fun read(buf: ByteBuffer): SuggestedCondition {
+        return SuggestedCondition(
+            FfiConverterTypeRuleOffer.read(buf),
+            FfiConverterTypeRuleCondition.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SuggestedCondition) = (
+            FfiConverterTypeRuleOffer.allocationSize(value.`offer`) +
+            FfiConverterTypeRuleCondition.allocationSize(value.`condition`)
+    )
+
+    override fun write(value: SuggestedCondition, buf: ByteBuffer) {
+            FfiConverterTypeRuleOffer.write(value.`offer`, buf)
+            FfiConverterTypeRuleCondition.write(value.`condition`, buf)
     }
 }
 
@@ -23980,51 +24312,167 @@ public object FfiConverterTypeEventScope: FfiConverterRustBuffer<EventScope> {
  * Why a filter cannot be saved (`Engine::filter_problem`), for the app to say in its
  * language.
  */
-
-enum class FilterProblem {
+sealed class FilterProblem {
     
     /**
      * Its words are no search (none, too long, or not understood).
      */
-    NOT_A_SEARCH,
+    object NotASearch : FilterProblem()
+    
+    
     /**
      * It has a word only Gmail's own search knows, which cannot be judged on this device.
      */
-    ONLY_GMAIL_KNOWS,
+    object OnlyGmailKnows : FilterProblem()
+    
+    
     /**
      * Nothing in it tells some new mail from the rest: every message would match.
      */
-    MATCHES_EVERYTHING,
+    object MatchesEverything : FilterProblem()
+    
+    
     /**
      * It does nothing.
      */
-    NO_ACTION,
+    object NoAction : FilterProblem()
+    
+    
     /**
      * The account has as many filters as it keeps (200).
      */
-    TOO_MANY;
+    object TooMany : FilterProblem()
+    
+    
+    /**
+     * A rule's pattern cannot be read: `why` is what is wrong with it, in English.
+     */
+    data class BadPattern(
+        val `pattern`: kotlin.String, 
+        val `why`: kotlin.String) : FilterProblem()
+        
+    {
+        
 
+        companion object
+    }
+    
+    /**
+     * Its search or its rule is too long.
+     */
+    object TooLong : FilterProblem()
+    
+    
+
+    
+
+    
     
 
 
     companion object
 }
 
-
 /**
  * @suppress
  */
-public object FfiConverterTypeFilterProblem: FfiConverterRustBuffer<FilterProblem> {
-    override fun read(buf: ByteBuffer) = try {
-        FilterProblem.values()[buf.getInt() - 1]
-    } catch (e: IndexOutOfBoundsException) {
-        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+public object FfiConverterTypeFilterProblem : FfiConverterRustBuffer<FilterProblem>{
+    override fun read(buf: ByteBuffer): FilterProblem {
+        return when(buf.getInt()) {
+            1 -> FilterProblem.NotASearch
+            2 -> FilterProblem.OnlyGmailKnows
+            3 -> FilterProblem.MatchesEverything
+            4 -> FilterProblem.NoAction
+            5 -> FilterProblem.TooMany
+            6 -> FilterProblem.BadPattern(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                )
+            7 -> FilterProblem.TooLong
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
     }
 
-    override fun allocationSize(value: FilterProblem) = 4UL
+    override fun allocationSize(value: FilterProblem): ULong = when(value) {
+        is FilterProblem.NotASearch -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FilterProblem.OnlyGmailKnows -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FilterProblem.MatchesEverything -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FilterProblem.NoAction -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FilterProblem.TooMany -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FilterProblem.BadPattern -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`pattern`)
+                + FfiConverterString.allocationSize(value.`why`)
+            )
+        }
+        is FilterProblem.TooLong -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
 
     override fun write(value: FilterProblem, buf: ByteBuffer) {
-        buf.putInt(value.ordinal + 1)
+        when(value) {
+            is FilterProblem.NotASearch -> {
+                buf.putInt(1)
+                Unit
+            }
+            is FilterProblem.OnlyGmailKnows -> {
+                buf.putInt(2)
+                Unit
+            }
+            is FilterProblem.MatchesEverything -> {
+                buf.putInt(3)
+                Unit
+            }
+            is FilterProblem.NoAction -> {
+                buf.putInt(4)
+                Unit
+            }
+            is FilterProblem.TooMany -> {
+                buf.putInt(5)
+                Unit
+            }
+            is FilterProblem.BadPattern -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`pattern`, buf)
+                FfiConverterString.write(value.`why`, buf)
+                Unit
+            }
+            is FilterProblem.TooLong -> {
+                buf.putInt(7)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
 
@@ -26045,6 +26493,66 @@ public object FfiConverterTypePushProvider: FfiConverterRustBuffer<PushProvider>
 
 
 
+/**
+ * The part of a message a condition looks at.
+ */
+
+enum class RuleField {
+    
+    FROM,
+    TO,
+    CC,
+    /**
+     * To or Cc.
+     */
+    RECIPIENT,
+    SUBJECT,
+    /**
+     * Its text alone.
+     */
+    BODY,
+    /**
+     * Its subject or its text.
+     */
+    TEXT,
+    /**
+     * The name of an attached file.
+     */
+    FILE,
+    ATTACHMENT,
+    /**
+     * A search, in the search field's words.
+     */
+    WORDS;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleField: FfiConverterRustBuffer<RuleField> {
+    override fun read(buf: ByteBuffer) = try {
+        RuleField.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: RuleField) = 4UL
+
+    override fun write(value: RuleField, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 
 enum class RuleFrequency {
     
@@ -26073,6 +26581,115 @@ public object FfiConverterTypeRuleFrequency: FfiConverterRustBuffer<RuleFrequenc
     override fun allocationSize(value: RuleFrequency) = 4UL
 
     override fun write(value: RuleFrequency, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * How a condition compares; upper and lower case never matter.
+ */
+
+enum class RuleHow {
+    
+    HAS,
+    /**
+     * The whole of it: for a person, their whole address or name.
+     */
+    IS,
+    /**
+     * For a person: an address at this domain, or at one under it.
+     */
+    AT,
+    STARTS,
+    ENDS,
+    /**
+     * Matches a regular expression.
+     */
+    PATTERN;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleHow: FfiConverterRustBuffer<RuleHow> {
+    override fun read(buf: ByteBuffer) = try {
+        RuleHow.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: RuleHow) = 4UL
+
+    override fun write(value: RuleHow, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * A condition offered for mail like one message (`Engine::suggest_conditions`).
+ */
+
+enum class RuleOffer {
+    
+    /**
+     * Its sender's address.
+     */
+    SENDER,
+    /**
+     * Anyone at its sender's domain.
+     */
+    DOMAIN,
+    /**
+     * Its subject's words.
+     */
+    SUBJECT,
+    /**
+     * Subjects like its own, whatever the numbers and dates in it.
+     */
+    SUBJECT_LIKE,
+    /**
+     * The tag its subject starts with ("[nimbra/desktop]").
+     */
+    TAG,
+    /**
+     * The address it was sent to: an alias, one with a "+tag", or a list's.
+     */
+    SENT_TO;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleOffer: FfiConverterRustBuffer<RuleOffer> {
+    override fun read(buf: ByteBuffer) = try {
+        RuleOffer.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: RuleOffer) = 4UL
+
+    override fun write(value: RuleOffer, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -28687,6 +29304,38 @@ public object FfiConverterOptionalTypeMailMessage: FfiConverterRustBuffer<MailMe
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeMailRule: FfiConverterRustBuffer<MailRule?> {
+    override fun read(buf: ByteBuffer): MailRule? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeMailRule.read(buf)
+    }
+
+    override fun allocationSize(value: MailRule?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeMailRule.allocationSize(value)
+        }
+    }
+
+    override fun write(value: MailRule?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeMailRule.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeMailTemplate: FfiConverterRustBuffer<MailTemplate?> {
     override fun read(buf: ByteBuffer): MailTemplate? {
         if (buf.get().toInt() == 0) {
@@ -31167,6 +31816,34 @@ public object FfiConverterSequenceTypeRowCopy: FfiConverterRustBuffer<List<RowCo
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeRuleCondition: FfiConverterRustBuffer<List<RuleCondition>> {
+    override fun read(buf: ByteBuffer): List<RuleCondition> {
+        val len = buf.getInt()
+        return List<RuleCondition>(len) {
+            FfiConverterTypeRuleCondition.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RuleCondition>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRuleCondition.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RuleCondition>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRuleCondition.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeRuleWeekday: FfiConverterRustBuffer<List<RuleWeekday>> {
     override fun read(buf: ByteBuffer): List<RuleWeekday> {
         val len = buf.getInt()
@@ -31419,6 +32096,34 @@ public object FfiConverterSequenceTypeSpace: FfiConverterRustBuffer<List<Space>>
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSuggestedCondition: FfiConverterRustBuffer<List<SuggestedCondition>> {
+    override fun read(buf: ByteBuffer): List<SuggestedCondition> {
+        val len = buf.getInt()
+        return List<SuggestedCondition>(len) {
+            FfiConverterTypeSuggestedCondition.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SuggestedCondition>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSuggestedCondition.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SuggestedCondition>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSuggestedCondition.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeSystemContact: FfiConverterRustBuffer<List<SystemContact>> {
     override fun read(buf: ByteBuffer): List<SystemContact> {
         val len = buf.getInt()
@@ -31605,6 +32310,34 @@ public object FfiConverterSequenceTypeInboxCategory: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeInboxCategory.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeRuleHow: FfiConverterRustBuffer<List<RuleHow>> {
+    override fun read(buf: ByteBuffer): List<RuleHow> {
+        val len = buf.getInt()
+        return List<RuleHow>(len) {
+            FfiConverterTypeRuleHow.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RuleHow>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRuleHow.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RuleHow>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRuleHow.write(it, buf)
         }
     }
 }
@@ -32203,6 +32936,36 @@ public object FfiConverterSequenceOptionalTypeThreadRow: FfiConverterRustBuffer<
         FfiConverterTypeDnsResolver.lower(`resolver`),_status)
 }
     
+    
+
+        /**
+         * What a filter matches, as conditions: its rule, or its search read as one (a part no
+         * condition says stays a search, in `Words`). For the page that shows and changes it. Not
+         * blocking.
+         */ fun `filterRule`(`filter`: MailFilter): MailRule {
+            return FfiConverterTypeMailRule.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_filter_rule(
+    
+        
+        FfiConverterTypeMailFilter.lower(`filter`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The ways a field can be compared, the usual one first. Not blocking.
+         */ fun `ruleHows`(`field`: RuleField): List<RuleHow> {
+            return FfiConverterSequenceTypeRuleHow.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_rule_hows(
+    
+        
+        FfiConverterTypeRuleField.lower(`field`),_status)
+}
+    )
+    }
     
 
         /**

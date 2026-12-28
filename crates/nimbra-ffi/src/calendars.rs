@@ -59,6 +59,13 @@ fn failed(error: anyhow::Error) -> NimbraError {
     }
 }
 
+/// Whether `account` is a Google one whose mail signs in with an app password.
+fn by_app_password(account: &AccountRef) -> bool {
+    account.kind() == AccountKind::Imap
+        && account.oauth.is_none()
+        && account.servers.as_ref().is_some_and(|s| s.is_gmail())
+}
+
 fn refused(failure: &Failure) -> NimbraError {
     NimbraError::Calendar {
         problem: failure.into(),
@@ -118,6 +125,9 @@ pub(crate) struct Desk {
     /// Those whose sign-in was not given for their calendars. Not asked again until they sign
     /// in again, or the app starts again.
     unasked: HashSet<String>,
+    /// The Google accounts that took an app password since the app started: their calendars
+    /// come without a question.
+    fresh: HashSet<String>,
 }
 
 /// What a computer and this phone both call a calendar account or link. `None` for one that
@@ -185,6 +195,7 @@ impl Desk {
     /// come with its mail again.
     fn came_with_mail(&mut self, account: &str) -> Result<()> {
         self.unasked.remove(account);
+        self.fresh.remove(account);
         if self.came.iter().any(|a| a == account) {
             return Ok(());
         }
@@ -223,13 +234,27 @@ impl Desk {
         self.keep(&dirty)
     }
 
-    /// The Microsoft accounts here that use a mail account's sign-in.
+    /// The Microsoft and Google accounts here that use a mail account's sign-in.
     fn with_mail(&self, account: &str) -> Vec<String> {
         let theirs = |s: &&Source| {
-            matches!(s.kind, Kind::Microsoft { .. }) && s.kind.mail() == Some(account)
+            let comes = matches!(s.kind, Kind::Microsoft { .. }) || s.kind.by_app_password();
+            comes && s.kind.mail() == Some(account)
         };
         let sources = self.book.sources().iter().filter(theirs);
         sources.map(|s| s.id.clone()).collect()
+    }
+
+    /// Whether the calendars of `account`, a Microsoft or a Google one, are here already.
+    fn has_calendars_of(&self, account: &AccountRef) -> bool {
+        match &account.servers {
+            Some(servers) if by_app_password(account) => [&servers.username, &account.email]
+                .iter()
+                .any(|user| self.book.google(user).is_some()),
+            _ => {
+                let email = std::slice::from_ref(&account.email);
+                self.book.microsoft(email).is_some()
+            }
+        }
     }
 
     /// Writes what changed. The events first: an index that names a calendar finds its
@@ -487,6 +512,11 @@ fn look(
     hosts: &[String],
     auth: &Auth,
 ) -> std::result::Result<(Url, Place), Failure> {
+    let mut usual = dav::addresses(typed, hosts);
+    // Google has them, and its password is nobody else's.
+    if let Some(google) = usual.first().filter(|url| dav::by_app_password(url)) {
+        return dav::find(transport, auth, std::slice::from_ref(google));
+    }
     let domain = typed
         .rsplit_once('@')
         .filter(|_| !typed.contains('/'))
@@ -506,7 +536,6 @@ fn look(
             told.extend(Url::parse(&url));
         }
     }
-    let mut usual = dav::addresses(typed, hosts);
     // What the provider is known to use, or the address typed, goes first.
     let first: Vec<Url> = usual.drain(..usual.len().min(1)).collect();
     let all: Vec<Url> = first.into_iter().chain(told).chain(usual).collect();
@@ -602,7 +631,8 @@ impl Engine {
         Ok(id)
     }
 
-    /// A mail account signed in at Microsoft again: so did its calendars. Disk the first time.
+    /// A mail account signed in at Microsoft or Google again: so did its calendars. Disk the
+    /// first time.
     pub(crate) fn mail_signed_in(&self, account: &str) {
         let Ok(mut desk) = self.desk() else { return };
         desk.unasked.remove(account);
@@ -612,12 +642,26 @@ impl Engine {
         }
     }
 
+    /// A mail account was added, or signed in to again, with a password: a Google one's opens
+    /// its calendars too, those here and those that come with it (`bring_mail_calendars`).
+    /// Disk the first time.
+    pub(crate) fn mail_took_password(&self, account: &AccountRef) {
+        if !by_app_password(account) {
+            return;
+        }
+        self.mail_signed_in(&account.id);
+        if let Ok(mut desk) = self.desk() {
+            desk.fresh.insert(account.id.clone());
+        }
+    }
+
     /// A mail account was removed and its sign-in is gone: the calendars that used it at
-    /// Microsoft go too. Those with a sign-in of their own stay. Disk.
+    /// Microsoft or Google go too. Those with a sign-in of their own stay. Disk.
     pub(crate) fn mail_gone(&self, account: &str) {
         let gone = {
             let Ok(mut desk) = self.desk() else { return };
             desk.unasked.remove(account);
+            desk.fresh.remove(account);
             if desk.came.iter().any(|a| a == account) {
                 desk.came.retain(|a| a != account);
                 let came = desk.came.clone();
@@ -930,8 +974,9 @@ impl Engine {
 
     /// The mail accounts whose provider may have calendars for them, without the ones used
     /// already: with the same password, for those that sign in with one to servers of their
-    /// own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-    /// Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+    /// own (`add_mail_account_calendars`) and Google's with an app password, or with a
+    /// sign-in of the calendar's own on Google's or Microsoft's page
+    /// (`begin_calendar_sign_in`). Disk the first time.
     pub fn calendar_mail_logins(&self) -> Result<Vec<CalendarMailLogin>> {
         let desk = self.desk()?;
         let settings = locked(&self.settings);
@@ -939,6 +984,7 @@ impl Engine {
             let provider = match account.kind() {
                 AccountKind::Gmail => Some(CalendarProvider::Google),
                 AccountKind::Microsoft => Some(CalendarProvider::Microsoft),
+                AccountKind::Imap if by_app_password(account) => None,
                 AccountKind::Imap if account.oauth.is_none() => {
                     let servers = account.servers.as_ref()?;
                     CalendarProvider::known(&[&account.email, &servers.imap.host])
@@ -946,6 +992,9 @@ impl Engine {
                 AccountKind::Imap | AccountKind::Jmap => return None,
             };
             if provider.is_some_and(|p| self.calendar_client(p).is_none()) {
+                return None;
+            }
+            if by_app_password(account) && desk.has_calendars_of(account) {
                 return None;
             }
             let used = desk.book.sources().iter().any(|source| match &source.kind {
@@ -976,9 +1025,10 @@ impl Engine {
             .collect()
     }
 
-    /// Whose page opens the calendars at an address or a server typed for another account,
-    /// where a password would not do. Not only those of `calendar_providers`: with the app
-    /// registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+    /// Whose page opens the calendars at an address or a server typed for another account.
+    /// Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+    /// opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+    /// would do, can only be added by their link. Memory only.
     pub fn calendar_provider_of(&self, address: String) -> Option<CalendarProvider> {
         CalendarProvider::known(&[&address])
     }
@@ -1097,7 +1147,9 @@ impl Engine {
     /// Finds the calendars of `account` and adds them: its source's id. Its events come with
     /// `sync_calendars`. `NimbraError::Calendar` says why not; with
     /// `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-    /// call this again with it as `server`. Network, Keychain and disk.
+    /// call this again with it as `server`. A Google account takes an app password: with
+    /// `google.com` as `server`, one whose address does not say that it is Google's is looked
+    /// for there too. Network, Keychain and disk.
     pub fn add_calendar_account(&self, account: CalendarAccount) -> Result<String> {
         let (user, server) = (account.user.trim(), account.server.trim());
         if user.is_empty() || account.password.is_empty() {
@@ -1106,13 +1158,19 @@ impl Engine {
         if server.is_empty() && !user.contains('@') {
             return Err(NimbraError::invalid("Enter the calendar server's address."));
         }
-        let typed = if server.is_empty() { user } else { server };
+        // Google has each account's by its address, and no other way to look for them.
+        let google = user.contains('@') && dav::of_google(server);
+        let (typed, hosts) = match server {
+            "" => (user, Vec::new()),
+            server if google => (user, vec![server.to_string()]),
+            server => (server, Vec::new()),
+        };
         let auth = Auth::Password {
             user: user.to_string(),
             password: account.password.clone(),
         };
         let transport = self.desk()?.transport();
-        let (address, place) = look(&transport, typed, &[], &auth).map_err(|f| refused(&f))?;
+        let (address, place) = look(&transport, typed, &hosts, &auth).map_err(|f| refused(&f))?;
         let id = self.change_calendars(|book| book.add_dav(&address, &place, user, user, None))?;
         servers::store_calendar_password(&id, &account.password)?;
         Ok(id)
@@ -1148,42 +1206,56 @@ impl Engine {
         };
         let transport = self.desk()?.transport();
         let (address, place) = look(&transport, typed, &hosts, &auth).map_err(|f| refused(&f))?;
-        self.change_calendars(|book| {
+        // Signed out meanwhile.
+        if self.account(&account_id)?.is_none() {
+            return Err(NimbraError::NotFound);
+        }
+        let id = self.change_calendars(|book| {
             book.add_dav(&address, &place, &user, &email, Some(&account_id))
-        })
+        })?;
+        if dav::by_app_password(&address) {
+            self.desk()?.came_with_mail(&account_id)?;
+        }
+        Ok(id)
     }
 
     /// Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-    /// sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-    /// added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-    /// nothing to look for it asks no server. Those it could not reach are looked for the next
-    /// time. Network, Keychain and disk.
+    /// sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+    /// account that was just added with an app password, which opens both. Call it after one
+    /// was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+    /// With nothing to look for it asks no server. Those it could not reach are looked for the
+    /// next time. A Google account from before is only offered. Network, Keychain and disk.
     pub fn bring_mail_calendars(&self) -> Result<MailCalendars> {
         let mut found = MailCalendars::default();
-        if self.calendar_client(CalendarProvider::Microsoft).is_none() {
-            return Ok(found);
-        }
-        let mail: Vec<(String, String)> = {
+        let microsoft = self
+            .calendar_client(CalendarProvider::Microsoft)
+            .map(|_| AccountKind::Microsoft);
+        let mail: Vec<AccountRef> = {
             let settings = locked(&self.settings);
-            let microsoft = |a: &&AccountRef| a.kind() == AccountKind::Microsoft;
-            let accounts = settings.accounts.iter().filter(microsoft);
-            accounts.map(|a| (a.id.clone(), a.email.clone())).collect()
+            let comes = |a: &&AccountRef| by_app_password(a) || Some(a.kind()) == microsoft;
+            settings.accounts.iter().filter(comes).cloned().collect()
         };
-        for (account_id, email) in mail {
+        for account in mail {
+            let (account_id, email) = (account.id.clone(), account.email.clone());
+            let google = by_app_password(&account);
             let asked = {
                 let mut desk = self.desk()?;
                 if desk.came.contains(&account_id) {
                     continue;
                 }
                 // Added by hand before: they are not to come again once they are removed.
-                if desk.book.microsoft(std::slice::from_ref(&email)).is_some() {
+                if desk.has_calendars_of(&account) {
                     desk.came_with_mail(&account_id)?;
                     continue;
                 }
-                !desk.unasked.contains(&account_id)
+                !desk.unasked.contains(&account_id) && (!google || desk.fresh.contains(&account_id))
             };
             if asked {
-                match self.use_mail_sign_in(&account_id) {
+                let used = match google {
+                    true => self.add_mail_account_calendars(account_id.clone(), String::new()),
+                    false => self.use_mail_sign_in(&account_id),
+                };
+                match used {
                     Ok(_) => {
                         found.added.push(email);
                         continue;
@@ -1197,10 +1269,14 @@ impl Engine {
                     }
                 }
             }
+            // Signed out, its mail comes first: that password brings them.
+            if google && !matches!(servers::stored_password(&account_id), Ok(Some(_))) {
+                continue;
+            }
             found.offers.push(CalendarMailLogin {
                 account_id,
                 email,
-                provider: Some(CalendarProvider::Microsoft),
+                provider: (!google).then_some(CalendarProvider::Microsoft),
             });
         }
         Ok(found)
@@ -2215,6 +2291,145 @@ DTSTAMP:20270101T000000Z\r\n{lines}END:VEVENT\r\nEND:VCALENDAR\r\n"
         assert_eq!(source.problem, Some(CalendarProblem::SignIn));
         phone.set_calendar_password(id, "secret".into()).unwrap();
         phone.sync();
+    }
+
+    const GMAIL: &str = "ca1e000000000009";
+
+    impl Phone {
+        /// With Google's server, which takes Ann's app password, and her mail there. The
+        /// password came with it from a computer.
+        fn with_gmail() -> Self {
+            let phone = Phone::new();
+            {
+                let mut google = locked(&phone.server.state);
+                google.user = "ann@work.example".into();
+                google.password = "abcdefghijklmnop".into();
+            }
+            let mut account = imap_account(GMAIL, "ann@work.example");
+            account.servers = Some(servers::Servers::gmail("ann@work.example"));
+            locked(&phone.settings).accounts = vec![account];
+            servers::store_password(GMAIL, "abcd efgh ijkl mnop").unwrap();
+            phone
+        }
+
+        fn gmail_took_password(&self) {
+            let account = locked(&self.settings).accounts[0].clone();
+            self.mail_took_password(&account);
+        }
+
+        /// The addresses whose calendars came with their mail, and those offered.
+        fn brought(&self) -> (Vec<String>, Vec<String>) {
+            let found = self.bring_mail_calendars().unwrap();
+            assert!(found.offers.iter().all(|offer| offer.provider.is_none()));
+            let offers = found.offers.into_iter().map(|offer| offer.email);
+            (found.added, offers.collect())
+        }
+    }
+
+    #[test]
+    fn a_google_account_is_added_with_an_app_password_whatever_its_address() {
+        let phone = Phone::with_gmail();
+        let google = |server: &str, password: &str| {
+            phone.add_calendar_account(CalendarAccount {
+                server: server.into(),
+                user: "ann@work.example".into(),
+                password: password.into(),
+            })
+        };
+        let refused = google("google.com", "my own password").unwrap_err();
+        assert!(matches!(
+            refused,
+            NimbraError::Calendar {
+                problem: CalendarProblem::SignIn
+            }
+        ));
+        // Refused there, it is not tried anywhere else.
+        let asked = phone.server.asked();
+        let own = |asked: &String| asked.ends_with("/calendar/dav/ann@work.example/user");
+        assert!(!asked.is_empty() && asked.iter().all(own), "{asked:?}");
+
+        let id = google("google.com", "abcd efgh ijkl mnop").unwrap();
+        phone.sync();
+        let source = &phone.calendars().unwrap().sources[0];
+        assert!(source.sends_invitations);
+        assert!(matches!(
+            &source.origin,
+            CalendarOrigin::Account { mail_account_id: None, address, .. }
+                if address == "https://www.google.com/calendar/dav/ann@work.example/user"
+        ));
+        // Its mail has nothing more to offer.
+        assert!(phone.calendar_mail_logins().unwrap().is_empty());
+        assert_eq!(phone.brought(), (vec![], vec![]));
+        phone.remove_calendar_source(id).unwrap();
+        servers::forget_password(GMAIL);
+    }
+
+    #[test]
+    fn a_google_accounts_calendars_come_with_its_mail_once_and_go_with_it() {
+        let phone = Phone::with_gmail();
+        let ann = || vec!["ann@work.example".to_string()];
+        // One from before is only offered, and nothing is asked of Google.
+        assert_eq!(phone.brought(), (vec![], ann()));
+        assert!(phone.server.asked().is_empty());
+        let logins = phone.calendar_mail_logins().unwrap();
+        assert_eq!((logins.len(), logins[0].provider), (1, None));
+        // Without its password there is nothing to offer yet.
+        servers::forget_password(GMAIL);
+        assert_eq!(phone.brought(), (vec![], vec![]));
+
+        // It is signed in to: they come, and are looked for again when Google is out of reach.
+        servers::store_password(GMAIL, "abcdefghijklmnop").unwrap();
+        phone.gmail_took_password();
+        locked(&phone.server.state).offline = true;
+        assert_eq!(phone.brought(), (vec![], vec![]));
+        locked(&phone.server.state).offline = false;
+        assert_eq!(phone.brought(), (ann(), vec![]));
+        phone.sync();
+        let source = phone.calendars().unwrap().sources[0].clone();
+        assert!(matches!(
+            &source.origin,
+            CalendarOrigin::Account { mail_account_id: Some(mail), .. } if mail == GMAIL
+        ));
+        assert_eq!(phone.brought(), (vec![], vec![]));
+
+        // Removed here, they do not come back by themselves.
+        phone.remove_calendar_source(source.id).unwrap();
+        phone.gmail_took_password();
+        assert_eq!(phone.brought(), (vec![], vec![]));
+        assert_eq!(phone.calendar_mail_logins().unwrap().len(), 1);
+        phone
+            .add_mail_account_calendars(GMAIL.into(), String::new())
+            .unwrap();
+        phone.mail_gone(GMAIL);
+        assert!(phone.calendars().unwrap().sources.is_empty());
+        servers::forget_password(GMAIL);
+    }
+
+    #[test]
+    fn google_calendars_that_a_password_does_not_open_are_offered() {
+        let phone = Phone::with_gmail();
+        phone.gmail_took_password();
+        locked(&phone.server.state).password = "another".into();
+        let ann = vec!["ann@work.example".to_string()];
+        assert_eq!(phone.brought(), (vec![], ann.clone()));
+        phone.server.asked();
+        // Not asked again by itself, until its mail is signed in to again.
+        assert_eq!(phone.brought(), (vec![], ann.clone()));
+        assert!(phone.server.asked().is_empty());
+        locked(&phone.server.state).password = "abcdefghijklmnop".into();
+        phone.gmail_took_password();
+        assert_eq!(phone.brought(), (ann, vec![]));
+        phone.mail_gone(GMAIL);
+
+        locked(&phone.settings).accounts[0].id = "ca1e000000000008".into();
+        servers::store_password("ca1e000000000008", "abcdefghijklmnop").unwrap();
+        assert_eq!(phone.brought().1.len(), 1);
+        phone
+            .decline_mail_calendars("ca1e000000000008".into())
+            .unwrap();
+        assert_eq!(phone.brought(), (vec![], vec![]));
+        servers::forget_password("ca1e000000000008");
+        servers::forget_password(GMAIL);
     }
 
     #[test]

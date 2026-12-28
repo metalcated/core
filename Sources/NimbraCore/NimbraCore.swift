@@ -1289,7 +1289,9 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
     func addCalendarAccount(account: CalendarAccount) throws  -> String
     
@@ -1349,10 +1351,11 @@ public protocol EngineProtocol: AnyObject, Sendable {
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
     func bringMailCalendars() throws  -> MailCalendars
     
@@ -1365,15 +1368,17 @@ public protocol EngineProtocol: AnyObject, Sendable {
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
     func calendarMailLogins() throws  -> [CalendarMailLogin]
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */
     func calendarProviderOf(address: String)  -> CalendarProvider?
     
@@ -2465,6 +2470,21 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func deleteFilter(accountId: String, filterId: String) throws 
     
     /**
+     * The mail a filter, saved or not, matches now, its first `limit` rows (0 for only how
+     * many): never the user's own, nor what is in Trash or Spam. A rule is tried here on
+     * what the account's search narrows it down to, or on the newest 1,000 messages, so it
+     * can take a while. Network.
+     */
+    func filterMatches(accountId: String, filter: MailFilter, limit: UInt32) throws  -> FilterMatches
+    
+    /**
+     * Whether a filter, saved or not, matches one message (`row_id` as for
+     * `suggest_conditions`), to try a rule on the mail it is made from: `nil` when that
+     * cannot be told (it says `me`, or cannot be used). Network, or what is kept of it.
+     */
+    func filterMatchesMessage(accountId: String, rowId: String, filter: MailFilter) throws  -> Bool?
+    
+    /**
      * Why a filter cannot be saved as it is; `nil` when it can. For the editor, as it
      * changes. Disk.
      */
@@ -2489,6 +2509,13 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * needs no Skip the inbox). One with a `filter_problem` is `invalid`. Disk.
      */
     func saveFilter(accountId: String, filter: MailFilter) throws  -> MailFilter
+    
+    /**
+     * The conditions worth offering for a new rule about mail like one message (`row_id`: a
+     * message's row, or a conversation's for its newest message from someone else), the
+     * best first; none when there is no such message. Network, or what is kept of it.
+     */
+    func suggestConditions(accountId: String, rowId: String) throws  -> [SuggestedCondition]
     
     /**
      * Filters what came while the app was closed and `check_for_changes` did not name: call
@@ -3759,7 +3786,9 @@ open func reviewSettingsBackup(bytes: Data)throws  -> BackupReview  {
      * Finds the calendars of `account` and adds them: its source's id. Its events come with
      * `sync_calendars`. `NimbraError::Calendar` says why not; with
      * `CalendarProblem::Elsewhere`, ask the user before the password goes to that site, then
-     * call this again with it as `server`. Network, Keychain and disk.
+     * call this again with it as `server`. A Google account takes an app password: with
+     * `google.com` as `server`, one whose address does not say that it is Google's is looked
+     * for there too. Network, Keychain and disk.
      */
 open func addCalendarAccount(account: CalendarAccount)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -3906,10 +3935,11 @@ open func beginCalendarSignIn(provider: CalendarProvider, redirectUri: String, s
     
     /**
      * Adds the calendars of the Microsoft accounts whose mail is here, each once, with the
-     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`). Call it after one was
-     * added or signed in again, and when the calendar is shown; then `sync_calendars`. With
-     * nothing to look for it asks no server. Those it could not reach are looked for the next
-     * time. Network, Keychain and disk.
+     * sign-in of their mail (`begin_microsoft_sign_in_with_calendars`), and those of a Google
+     * account that was just added with an app password, which opens both. Call it after one
+     * was added or signed in again, and when the calendar is shown; then `sync_calendars`.
+     * With nothing to look for it asks no server. Those it could not reach are looked for the
+     * next time. A Google account from before is only offered. Network, Keychain and disk.
      */
 open func bringMailCalendars()throws  -> MailCalendars  {
     return try  FfiConverterTypeMailCalendars_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -3937,8 +3967,9 @@ open func calendarForNewEvent(chosen: String?)throws  -> String?  {
     /**
      * The mail accounts whose provider may have calendars for them, without the ones used
      * already: with the same password, for those that sign in with one to servers of their
-     * own (`add_mail_account_calendars`), or with a sign-in of the calendar's own on
-     * Google's or Microsoft's page (`begin_calendar_sign_in`). Disk the first time.
+     * own (`add_mail_account_calendars`) and Google's with an app password, or with a
+     * sign-in of the calendar's own on Google's or Microsoft's page
+     * (`begin_calendar_sign_in`). Disk the first time.
      */
 open func calendarMailLogins()throws  -> [CalendarMailLogin]  {
     return try  FfiConverterSequenceTypeCalendarMailLogin.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -3950,9 +3981,10 @@ open func calendarMailLogins()throws  -> [CalendarMailLogin]  {
 }
     
     /**
-     * Whose page opens the calendars at an address or a server typed for another account,
-     * where a password would not do. Not only those of `calendar_providers`: with the app
-     * registered nowhere, a calendar of theirs can only be added by its link. Memory only.
+     * Whose page opens the calendars at an address or a server typed for another account.
+     * Not only those of `calendar_providers`: with the app registered nowhere, Google's are
+     * opened by an app password (`add_calendar_account`), and Microsoft's, where no password
+     * would do, can only be added by their link. Memory only.
      */
 open func calendarProviderOf(address: String) -> CalendarProvider?  {
     return try!  FfiConverterOptionTypeCalendarProvider.lift(try! rustCall() {
@@ -6205,6 +6237,41 @@ open func deleteFilter(accountId: String, filterId: String)throws   {try rustCal
 }
     
     /**
+     * The mail a filter, saved or not, matches now, its first `limit` rows (0 for only how
+     * many): never the user's own, nor what is in Trash or Spam. A rule is tried here on
+     * what the account's search narrows it down to, or on the newest 1,000 messages, so it
+     * can take a while. Network.
+     */
+open func filterMatches(accountId: String, filter: MailFilter, limit: UInt32)throws  -> FilterMatches  {
+    return try  FfiConverterTypeFilterMatches_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_filter_matches(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterTypeMailFilter_lower(filter),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether a filter, saved or not, matches one message (`row_id` as for
+     * `suggest_conditions`), to try a rule on the mail it is made from: `nil` when that
+     * cannot be told (it says `me`, or cannot be used). Network, or what is kept of it.
+     */
+open func filterMatchesMessage(accountId: String, rowId: String, filter: MailFilter)throws  -> Bool?  {
+    return try  FfiConverterOptionBool.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_filter_matches_message(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterString.lower(rowId),
+        FfiConverterTypeMailFilter_lower(filter),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Why a filter cannot be saved as it is; `nil` when it can. For the editor, as it
      * changes. Disk.
      */
@@ -6261,6 +6328,22 @@ open func saveFilter(accountId: String, filter: MailFilter)throws  -> MailFilter
             self.uniffiCloneHandle(),
         FfiConverterString.lower(accountId),
         FfiConverterTypeMailFilter_lower(filter),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The conditions worth offering for a new rule about mail like one message (`row_id`: a
+     * message's row, or a conversation's for its newest message from someone else), the
+     * best first; none when there is no such message. Network, or what is kept of it.
+     */
+open func suggestConditions(accountId: String, rowId: String)throws  -> [SuggestedCondition]  {
+    return try  FfiConverterSequenceTypeSuggestedCondition.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_suggest_conditions(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterString.lower(rowId),uniffiCallStatus
     )
 })
 }
@@ -12808,6 +12891,87 @@ public func FfiConverterTypeEventRule_lift(_ buf: RustBuffer) throws -> EventRul
 
 
 /**
+ * The mail a filter matches now (`Engine::filter_matches`).
+ */
+public struct FilterMatches: Equatable, Hashable {
+    /**
+     * The newest, a row a message (as `messages_page` has them): as many as were asked for.
+     */
+    public var rows: [ThreadRow]
+    /**
+     * How many there are: 500 at most.
+     */
+    public var count: UInt32
+    /**
+     * Whether that is all. False when there may be more: over 500, or mail a rule was not
+     * tried on, as too much of it would have had to be read.
+     */
+    public var all: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The newest, a row a message (as `messages_page` has them): as many as were asked for.
+         */rows: [ThreadRow], 
+        /**
+         * How many there are: 500 at most.
+         */count: UInt32, 
+        /**
+         * Whether that is all. False when there may be more: over 500, or mail a rule was not
+         * tried on, as too much of it would have had to be read.
+         */all: Bool) {
+        self.rows = rows
+        self.count = count
+        self.all = all
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FilterMatches: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFilterMatches: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FilterMatches {
+        return
+            try FilterMatches(
+                rows: FfiConverterSequenceTypeThreadRow.read(from: &buf), 
+                count: FfiConverterUInt32.read(from: &buf), 
+                all: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FilterMatches, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeThreadRow.write(value.rows, into: &buf)
+        FfiConverterUInt32.write(value.count, into: &buf)
+        FfiConverterBool.write(value.all, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFilterMatches_lift(_ buf: RustBuffer) throws -> FilterMatches {
+    return try FfiConverterTypeFilterMatches.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFilterMatches_lower(_ value: FilterMatches) -> RustBuffer {
+    return FfiConverterTypeFilterMatches.lower(value)
+}
+
+
+/**
  * A person a search field offers (`Engine::search_people`).
  */
 public struct FoundPerson: Equatable, Hashable {
@@ -13555,7 +13719,7 @@ public func FfiConverterTypeLinkedMessage_lift(_ buf: RustBuffer) throws -> Link
 
 
 /**
- * What came of looking for the calendars of the Microsoft accounts of the mail
+ * What came of looking for the calendars of the Microsoft and Google accounts of the mail
  * (`Engine::bring_mail_calendars`).
  */
 public struct MailCalendars: Equatable, Hashable {
@@ -13564,9 +13728,10 @@ public struct MailCalendars: Equatable, Hashable {
      */
     public var added: [String]
     /**
-     * Those whose sign-in was not given for their calendars: offer Microsoft's page
-     * (`Engine::begin_calendar_sign_in`), until it was used or
-     * `Engine::decline_mail_calendars`.
+     * Those to offer, until they were added or `Engine::decline_mail_calendars`: Microsoft's
+     * page where a sign-in was not given for the calendars (`Engine::begin_calendar_sign_in`),
+     * and with no provider a Google account whose app password opens them
+     * (`Engine::add_mail_account_calendars`).
      */
     public var offers: [CalendarMailLogin]
 
@@ -13577,9 +13742,10 @@ public struct MailCalendars: Equatable, Hashable {
          * The addresses whose calendars were added, to say so.
          */added: [String], 
         /**
-         * Those whose sign-in was not given for their calendars: offer Microsoft's page
-         * (`Engine::begin_calendar_sign_in`), until it was used or
-         * `Engine::decline_mail_calendars`.
+         * Those to offer, until they were added or `Engine::decline_mail_calendars`: Microsoft's
+         * page where a sign-in was not given for the calendars (`Engine::begin_calendar_sign_in`),
+         * and with no provider a Google account whose app password opens them
+         * (`Engine::add_mail_account_calendars`).
          */offers: [CalendarMailLogin]) {
         self.added = added
         self.offers = offers
@@ -13637,9 +13803,14 @@ public struct MailFilter: Equatable, Hashable {
      */
     public var id: String
     /**
-     * The search, as typed in the search field.
+     * The search, as typed in the search field. Empty when `rule` says what it matches.
      */
     public var query: String
+    /**
+     * What it matches where no search says it. Give either; a rule that a search says after
+     * all comes back from `save_filter` as that search. `filter_rule` gives any filter's.
+     */
+    public var rule: MailRule?
     /**
      * Skip the inbox.
      */
@@ -13669,8 +13840,12 @@ public struct MailFilter: Equatable, Hashable {
          * Empty for a new one: `save_filter` gives it its id.
          */id: String, 
         /**
-         * The search, as typed in the search field.
+         * The search, as typed in the search field. Empty when `rule` says what it matches.
          */query: String, 
+        /**
+         * What it matches where no search says it. Give either; a rule that a search says after
+         * all comes back from `save_filter` as that search. `filter_rule` gives any filter's.
+         */rule: MailRule? = nil, 
         /**
          * Skip the inbox.
          */archive: Bool = false, markRead: Bool = false, star: Bool = false, 
@@ -13687,6 +13862,7 @@ public struct MailFilter: Equatable, Hashable {
          */madeMs: Int64 = Int64(0)) {
         self.id = id
         self.query = query
+        self.rule = rule
         self.archive = archive
         self.markRead = markRead
         self.star = star
@@ -13714,6 +13890,7 @@ public struct FfiConverterTypeMailFilter: FfiConverterRustBuffer {
             try MailFilter(
                 id: FfiConverterString.read(from: &buf), 
                 query: FfiConverterString.read(from: &buf), 
+                rule: FfiConverterOptionTypeMailRule.read(from: &buf), 
                 archive: FfiConverterBool.read(from: &buf), 
                 markRead: FfiConverterBool.read(from: &buf), 
                 star: FfiConverterBool.read(from: &buf), 
@@ -13727,6 +13904,7 @@ public struct FfiConverterTypeMailFilter: FfiConverterRustBuffer {
     public static func write(_ value: MailFilter, into buf: inout [UInt8]) {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.query, into: &buf)
+        FfiConverterOptionTypeMailRule.write(value.rule, into: &buf)
         FfiConverterBool.write(value.archive, into: &buf)
         FfiConverterBool.write(value.markRead, into: &buf)
         FfiConverterBool.write(value.star, into: &buf)
@@ -14066,6 +14244,67 @@ public func FfiConverterTypeMailMessage_lift(_ buf: RustBuffer) throws -> MailMe
 #endif
 @Sendable public func FfiConverterTypeMailMessage_lower(_ value: MailMessage) -> RustBuffer {
     return FfiConverterTypeMailMessage.lower(value)
+}
+
+
+/**
+ * What mail must be like: all of `when` (or with `any`, one of them), and none of `unless`.
+ */
+public struct MailRule: Equatable, Hashable {
+    public var any: Bool
+    public var when: [RuleCondition]
+    public var unless: [RuleCondition]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(any: Bool = false, when: [RuleCondition], unless: [RuleCondition] = []) {
+        self.any = any
+        self.when = when
+        self.unless = unless
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MailRule: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMailRule: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MailRule {
+        return
+            try MailRule(
+                any: FfiConverterBool.read(from: &buf), 
+                when: FfiConverterSequenceTypeRuleCondition.read(from: &buf), 
+                unless: FfiConverterSequenceTypeRuleCondition.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MailRule, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.any, into: &buf)
+        FfiConverterSequenceTypeRuleCondition.write(value.when, into: &buf)
+        FfiConverterSequenceTypeRuleCondition.write(value.unless, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMailRule_lift(_ buf: RustBuffer) throws -> MailRule {
+    return try FfiConverterTypeMailRule.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMailRule_lower(_ value: MailRule) -> RustBuffer {
+    return FfiConverterTypeMailRule.lower(value)
 }
 
 
@@ -16898,6 +17137,73 @@ public func FfiConverterTypeRowCopy_lift(_ buf: RustBuffer) throws -> RowCopy {
 
 
 /**
+ * One thing a message must have.
+ */
+public struct RuleCondition: Equatable, Hashable {
+    public var field: RuleField
+    public var how: RuleHow
+    /**
+     * Any one of them is enough. None for `Attachment`.
+     */
+    public var values: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(field: RuleField, how: RuleHow, 
+        /**
+         * Any one of them is enough. None for `Attachment`.
+         */values: [String]) {
+        self.field = field
+        self.how = how
+        self.values = values
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RuleCondition: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleCondition: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleCondition {
+        return
+            try RuleCondition(
+                field: FfiConverterTypeRuleField.read(from: &buf), 
+                how: FfiConverterTypeRuleHow.read(from: &buf), 
+                values: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RuleCondition, into buf: inout [UInt8]) {
+        FfiConverterTypeRuleField.write(value.field, into: &buf)
+        FfiConverterTypeRuleHow.write(value.how, into: &buf)
+        FfiConverterSequenceString.write(value.values, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleCondition_lift(_ buf: RustBuffer) throws -> RuleCondition {
+    return try FfiConverterTypeRuleCondition.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRuleCondition_lower(_ value: RuleCondition) -> RustBuffer {
+    return FfiConverterTypeRuleCondition.lower(value)
+}
+
+
+/**
  * A weekday a rule names.
  */
 public struct RuleWeekday: Equatable, Hashable {
@@ -18022,6 +18328,60 @@ public func FfiConverterTypeSpace_lift(_ buf: RustBuffer) throws -> Space {
 #endif
 @Sendable public func FfiConverterTypeSpace_lower(_ value: Space) -> RustBuffer {
     return FfiConverterTypeSpace.lower(value)
+}
+
+
+public struct SuggestedCondition: Equatable, Hashable {
+    public var offer: RuleOffer
+    public var condition: RuleCondition
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(offer: RuleOffer, condition: RuleCondition) {
+        self.offer = offer
+        self.condition = condition
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SuggestedCondition: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSuggestedCondition: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SuggestedCondition {
+        return
+            try SuggestedCondition(
+                offer: FfiConverterTypeRuleOffer.read(from: &buf), 
+                condition: FfiConverterTypeRuleCondition.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SuggestedCondition, into buf: inout [UInt8]) {
+        FfiConverterTypeRuleOffer.write(value.offer, into: &buf)
+        FfiConverterTypeRuleCondition.write(value.condition, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSuggestedCondition_lift(_ buf: RustBuffer) throws -> SuggestedCondition {
+    return try FfiConverterTypeSuggestedCondition.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSuggestedCondition_lower(_ value: SuggestedCondition) -> RustBuffer {
+    return FfiConverterTypeSuggestedCondition.lower(value)
 }
 
 
@@ -20995,6 +21355,15 @@ public enum FilterProblem: Equatable, Hashable {
      * The account has as many filters as it keeps (200).
      */
     case tooMany
+    /**
+     * A rule's pattern cannot be read: `why` is what is wrong with it, in English.
+     */
+    case badPattern(pattern: String, why: String
+    )
+    /**
+     * Its search or its rule is too long.
+     */
+    case tooLong
 
 
 
@@ -21026,6 +21395,11 @@ public struct FfiConverterTypeFilterProblem: FfiConverterRustBuffer {
         
         case 5: return .tooMany
         
+        case 6: return .badPattern(pattern: try FfiConverterString.read(from: &buf), why: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 7: return .tooLong
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -21052,6 +21426,16 @@ public struct FfiConverterTypeFilterProblem: FfiConverterRustBuffer {
         
         case .tooMany:
             writeInt(&buf, Int32(5))
+        
+        
+        case let .badPattern(pattern,why):
+            writeInt(&buf, Int32(6))
+            FfiConverterString.write(pattern, into: &buf)
+            FfiConverterString.write(why, into: &buf)
+            
+        
+        case .tooLong:
+            writeInt(&buf, Int32(7))
         
         }
     }
@@ -23295,6 +23679,146 @@ public func FfiConverterTypePushProvider_lift(_ buf: RustBuffer) throws -> PushP
 
 
 
+/**
+ * The part of a message a condition looks at.
+ */
+
+public enum RuleField: Equatable, Hashable {
+    
+    case from
+    case to
+    case cc
+    /**
+     * To or Cc.
+     */
+    case recipient
+    case subject
+    /**
+     * Its text alone.
+     */
+    case body
+    /**
+     * Its subject or its text.
+     */
+    case text
+    /**
+     * The name of an attached file.
+     */
+    case file
+    case attachment
+    /**
+     * A search, in the search field's words.
+     */
+    case words
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RuleField: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleField: FfiConverterRustBuffer {
+    typealias SwiftType = RuleField
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleField {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .from
+        
+        case 2: return .to
+        
+        case 3: return .cc
+        
+        case 4: return .recipient
+        
+        case 5: return .subject
+        
+        case 6: return .body
+        
+        case 7: return .text
+        
+        case 8: return .file
+        
+        case 9: return .attachment
+        
+        case 10: return .words
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RuleField, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .from:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .to:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .cc:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .recipient:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .subject:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .body:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .text:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .file:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .attachment:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .words:
+            writeInt(&buf, Int32(10))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleField_lift(_ buf: RustBuffer) throws -> RuleField {
+    return try FfiConverterTypeRuleField.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRuleField_lower(_ value: RuleField) -> RustBuffer {
+    return FfiConverterTypeRuleField.lower(value)
+}
+
+
+
 
 public enum RuleFrequency: Equatable, Hashable {
     
@@ -23371,6 +23895,227 @@ public func FfiConverterTypeRuleFrequency_lift(_ buf: RustBuffer) throws -> Rule
 #endif
 @Sendable public func FfiConverterTypeRuleFrequency_lower(_ value: RuleFrequency) -> RustBuffer {
     return FfiConverterTypeRuleFrequency.lower(value)
+}
+
+
+
+/**
+ * How a condition compares; upper and lower case never matter.
+ */
+
+public enum RuleHow: Equatable, Hashable {
+    
+    case has
+    /**
+     * The whole of it: for a person, their whole address or name.
+     */
+    case `is`
+    /**
+     * For a person: an address at this domain, or at one under it.
+     */
+    case at
+    case starts
+    case ends
+    /**
+     * Matches a regular expression.
+     */
+    case pattern
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RuleHow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleHow: FfiConverterRustBuffer {
+    typealias SwiftType = RuleHow
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleHow {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .has
+        
+        case 2: return .`is`
+        
+        case 3: return .at
+        
+        case 4: return .starts
+        
+        case 5: return .ends
+        
+        case 6: return .pattern
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RuleHow, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .has:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .`is`:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .at:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .starts:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .ends:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .pattern:
+            writeInt(&buf, Int32(6))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleHow_lift(_ buf: RustBuffer) throws -> RuleHow {
+    return try FfiConverterTypeRuleHow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRuleHow_lower(_ value: RuleHow) -> RustBuffer {
+    return FfiConverterTypeRuleHow.lower(value)
+}
+
+
+
+/**
+ * A condition offered for mail like one message (`Engine::suggest_conditions`).
+ */
+
+public enum RuleOffer: Equatable, Hashable {
+    
+    /**
+     * Its sender's address.
+     */
+    case sender
+    /**
+     * Anyone at its sender's domain.
+     */
+    case domain
+    /**
+     * Its subject's words.
+     */
+    case subject
+    /**
+     * Subjects like its own, whatever the numbers and dates in it.
+     */
+    case subjectLike
+    /**
+     * The tag its subject starts with ("[nimbra/desktop]").
+     */
+    case tag
+    /**
+     * The address it was sent to: an alias, one with a "+tag", or a list's.
+     */
+    case sentTo
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RuleOffer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleOffer: FfiConverterRustBuffer {
+    typealias SwiftType = RuleOffer
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleOffer {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .sender
+        
+        case 2: return .domain
+        
+        case 3: return .subject
+        
+        case 4: return .subjectLike
+        
+        case 5: return .tag
+        
+        case 6: return .sentTo
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RuleOffer, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .sender:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .domain:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .subject:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .subjectLike:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .tag:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .sentTo:
+            writeInt(&buf, Int32(6))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleOffer_lift(_ buf: RustBuffer) throws -> RuleOffer {
+    return try FfiConverterTypeRuleOffer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRuleOffer_lower(_ value: RuleOffer) -> RustBuffer {
+    return FfiConverterTypeRuleOffer.lower(value)
 }
 
 
@@ -26103,6 +26848,30 @@ fileprivate struct FfiConverterOptionTypeMailMessage: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeMailRule: FfiConverterRustBuffer {
+    typealias SwiftType = MailRule?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeMailRule.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeMailRule.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeMailTemplate: FfiConverterRustBuffer {
     typealias SwiftType = MailTemplate?
 
@@ -28139,6 +28908,31 @@ fileprivate struct FfiConverterSequenceTypeRowCopy: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeRuleCondition: FfiConverterRustBuffer {
+    typealias SwiftType = [RuleCondition]
+
+    public static func write(_ value: [RuleCondition], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRuleCondition.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RuleCondition] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RuleCondition]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRuleCondition.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeRuleWeekday: FfiConverterRustBuffer {
     typealias SwiftType = [RuleWeekday]
 
@@ -28364,6 +29158,31 @@ fileprivate struct FfiConverterSequenceTypeSpace: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSuggestedCondition: FfiConverterRustBuffer {
+    typealias SwiftType = [SuggestedCondition]
+
+    public static func write(_ value: [SuggestedCondition], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSuggestedCondition.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SuggestedCondition] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SuggestedCondition]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSuggestedCondition.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSystemContact: FfiConverterRustBuffer {
     typealias SwiftType = [SystemContact]
 
@@ -28531,6 +29350,31 @@ fileprivate struct FfiConverterSequenceTypeInboxCategory: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeInboxCategory.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeRuleHow: FfiConverterRustBuffer {
+    typealias SwiftType = [RuleHow]
+
+    public static func write(_ value: [RuleHow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRuleHow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RuleHow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RuleHow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRuleHow.read(from: &buf))
         }
         return seq
     }
@@ -29025,6 +29869,30 @@ public func useDnsResolver(resolver: DnsResolver)throws   {try rustCallWithError
 }
 }
 /**
+ * What a filter matches, as conditions: its rule, or its search read as one (a part no
+ * condition says stays a search, in `Words`). For the page that shows and changes it. Not
+ * blocking.
+ */
+public func filterRule(filter: MailFilter) -> MailRule  {
+    return try!  FfiConverterTypeMailRule_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_filter_rule(
+        FfiConverterTypeMailFilter_lower(filter),uniffiCallStatus
+    )
+})
+}
+/**
+ * The ways a field can be compared, the usual one first. Not blocking.
+ */
+public func ruleHows(field: RuleField) -> [RuleHow]  {
+    return try!  FfiConverterSequenceTypeRuleHow.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_rule_hows(
+        FfiConverterTypeRuleField_lower(field),uniffiCallStatus
+    )
+})
+}
+/**
  * Downloads one of a message's remote images, when the user asked for them: https on a
  * public host only (checked at every redirect, so a message cannot probe the local
  * network), size-capped, with a timeout, its format read from the bytes. Network.
@@ -29495,6 +30363,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_func_use_dns_resolver() != 43950) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_func_filter_rule() != 41609) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_func_rule_hows() != 18741) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_func_fetch_remote_image() != 62596) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29645,7 +30519,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup() != 53960) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() != 55656) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_account() != 59428) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_add_calendar_link() != 50100) {
@@ -29672,16 +30546,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_begin_calendar_sign_in() != 18904) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() != 37611) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_bring_mail_calendars() != 48567) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_calendar_for_new_event() != 31067) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() != 36037) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_mail_logins() != 54306) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() != 45196) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_calendar_provider_of() != 15261) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_calendar_providers() != 5247) {
@@ -30089,6 +30963,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_delete_filter() != 25742) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_filter_matches() != 33749) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_filter_matches_message() != 47586) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_filter_problem() != 21216) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -30099,6 +30979,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_save_filter() != 43449) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_suggest_conditions() != 20377) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_sweep_filters() != 14360) {
