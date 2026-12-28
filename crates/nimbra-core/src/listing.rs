@@ -1764,6 +1764,40 @@ pub fn label_named<'a>(labels: &'a [Label], name: &str) -> Option<&'a Label> {
         .find(|l| l.name.eq_ignore_ascii_case(name.trim()))
 }
 
+/// How `labels` spell the inbox they are kept inside ("INBOX" for "INBOX/Work", in any
+/// case), when some of the account's own are. `None` when one is named INBOX itself: those
+/// are inside that label, as any label's are.
+pub fn inbox_holder(labels: &[Label]) -> Option<&str> {
+    let mut holder = None;
+    for label in labels.iter().filter(|l| l.shared.is_none() && !l.is_tag()) {
+        let (head, inside) = match label.name.split_once('/') {
+            Some((head, rest)) => (head, !rest.is_empty()),
+            None => (label.name.as_str(), false),
+        };
+        if !head.eq_ignore_ascii_case("INBOX") {
+            continue;
+        }
+        if label.name.len() == head.len() {
+            return None;
+        }
+        if holder.is_none() && inside {
+            holder = Some(head);
+        }
+    }
+    holder
+}
+
+/// What stands in for "/" in a label's own name (`look_alike_slash`): U+2215, the division
+/// slash.
+const LOOK_ALIKE_SLASH: &str = "\u{2215}";
+
+/// `name` with each "/" as one that looks the same and is a character like any other: a
+/// label's name is its path, on every kind of account, so a "/" of its own would put it
+/// inside another ("Orders/Shipped" is Shipped inside Orders). For the app to offer.
+pub fn look_alike_slash(name: &str) -> String {
+    name.replace('/', LOOK_ALIKE_SLASH)
+}
+
 /// The most labels an account lists.
 pub const LABELS_SHOWN: usize = 40;
 
@@ -2092,6 +2126,34 @@ pub fn moved_inside(old: &str, new: &str, labels: &[crate::mail::Label]) -> Vec<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn labels_say_how_they_spell_the_inbox_they_are_inside() {
+        let labels =
+            |names: &[&str]| -> Vec<Label> { names.iter().map(|n| Label::new(*n, *n)).collect() };
+        assert_eq!(inbox_holder(&labels(&["Work", "Work/INBOX"])), None);
+        assert_eq!(
+            inbox_holder(&labels(&["Work", "Inbox/Trips", "INBOX/Old"])),
+            Some("Inbox")
+        );
+        assert_eq!(inbox_holder(&labels(&["INBOX/Trips", "INBOX"])), None);
+        // A shared mailbox's folders are not the account's own.
+        let mut shared = labels(&["INBOX/Trips"]);
+        shared[0].shared = Some(crate::mail::Shared {
+            group: "team".into(),
+            name: "Team".into(),
+            role: None,
+        });
+        assert_eq!(inbox_holder(&shared), None);
+    }
+
+    #[test]
+    fn a_look_alike_slash_does_not_nest() {
+        let name = look_alike_slash("Orders/Shipped");
+        assert_eq!(name, "Orders\u{2215}Shipped");
+        assert!(!name.contains('/'));
+        assert_eq!(look_alike_slash("Orders"), "Orders");
+    }
 
     #[test]
     fn a_label_is_due_until_counted_and_again_after_a_while() {

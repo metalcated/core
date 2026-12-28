@@ -315,6 +315,14 @@ impl Mailboxes {
         })
     }
 
+    /// The Inbox as the path of a label inside it starts (`Provider::inbox_folder`). Only
+    /// one called Inbox, which is how the apps know a label inside it by its path, and not
+    /// where a label at the top has that name: a path would lead to the label.
+    pub(crate) fn inbox_folder(&self) -> Option<String> {
+        let path = self.path(self.role_id("inbox")?);
+        (path.eq_ignore_ascii_case("INBOX") && self.by_path(&path).is_none()).then_some(path)
+    }
+
     /// The labels: every mailbox without a role, by path, in name order. In a shared
     /// account, every shown mailbox, each with its role.
     pub(crate) fn labels(&self) -> Vec<Label> {

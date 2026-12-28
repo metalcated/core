@@ -829,6 +829,11 @@ impl Provider for Delegated {
         self.own.role_folders()
     }
 
+    /// In the account's own mailbox, as `create_label`.
+    fn inbox_folder(&self) -> Option<String> {
+        self.own.inbox_folder()
+    }
+
     /// In the account's own mailbox.
     fn create_label(&self, name: &str) -> Result<Label> {
         self.own.create_label(name)

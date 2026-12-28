@@ -815,6 +815,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_known_servers(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_func_look_alike_slash(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_func_parse_message(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_func_parse_time(
@@ -1162,6 +1164,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_nimbra_ffi_checksum_method_engine_folders_only(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_import_gmail_signature(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_inbox_folder(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_keeps_tags(
     ): Int
@@ -1824,6 +1828,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_nimbra_ffi_fn_method_engine_import_gmail_signature(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_inbox_folder(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_keeps_tags(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
     external fun uniffi_nimbra_ffi_fn_method_engine_kept_account_photo(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2244,6 +2250,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_known_servers(`email`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_func_look_alike_slash(`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_parse_message(`raw`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_func_parse_time(`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2489,6 +2497,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_func_known_servers() and 0xFFFF) != 39027) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_func_look_alike_slash() and 0xFFFF) != 11090) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_func_parse_message() and 0xFFFF) != 21103) {
@@ -3011,6 +3022,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_import_gmail_signature() and 0xFFFF) != 22459) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_inbox_folder() and 0xFFFF) != 14360) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_keeps_tags() and 0xFFFF) != 29413) {
@@ -5791,6 +5805,16 @@ public interface EngineInterface {
      * address, the account's default (`Account.gmail_signature`). Its id. Disk.
      */
     fun `importGmailSignature`(`accountId`: kotlin.String, `address`: kotlin.String): kotlin.String
+    
+    /**
+     * The inbox, as the path of a label made inside it starts ("INBOX": `create_label`
+     * with "INBOX/Work" makes Work there), to offer a new folder inside the inbox. `None`
+     * where the server keeps none there (Gmail, Proton Mail Bridge), or keeps
+     * every folder there, those at the top too. An account whose labels are inside the
+     * inbox already has it as they spell it. Opens the account; no network of its own
+     * (what is known so far when its folders were not listed yet).
+     */
+    fun `inboxFolder`(`accountId`: kotlin.String): kotlin.String?
     
     /**
      * Whether the account keeps tags beside its folders (an IMAP server that keeps its own
@@ -9805,6 +9829,29 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         
         FfiConverterString.lower(`accountId`),
         FfiConverterString.lower(`address`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The inbox, as the path of a label made inside it starts ("INBOX": `create_label`
+     * with "INBOX/Work" makes Work there), to offer a new folder inside the inbox. `None`
+     * where the server keeps none there (Gmail, Proton Mail Bridge), or keeps
+     * every folder there, those at the top too. An account whose labels are inside the
+     * inbox already has it as they spell it. Opens the account; no network of its own
+     * (what is known so far when its folders were not listed yet).
+     */
+    @Throws(NimbraException::class)override fun `inboxFolder`(`accountId`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_inbox_folder(
+        it,
+        
+        FfiConverterString.lower(`accountId`),_status)
 }
     }
     )
@@ -32609,6 +32656,22 @@ public object FfiConverterSequenceOptionalTypeThreadRow: FfiConverterRustBuffer<
     
         
         FfiConverterString.lower(`email`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A label's or folder's own name with each "/" as one that looks the same and does not
+         * nest: a name is a path on every kind of account, so "Orders/Shipped" is Shipped inside
+         * Orders. For the app to offer where a "/" is typed. Memory only.
+         */ fun `lookAlikeSlash`(`name`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_func_look_alike_slash(
+    
+        
+        FfiConverterString.lower(`name`),_status)
 }
     )
     }
