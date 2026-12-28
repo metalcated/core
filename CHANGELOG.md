@@ -4,6 +4,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+## [0.1.132007] - 2026-12-28
+
 ### Added
 
 - **Rules can say what mail must not have.** Every way a condition compares has its opposite (`rules::How::HasNot`, `IsNot`, `AtNot`, `StartsNot`, `EndsNot`, `PatternNot`): the message text doesn't contain a word, the sender is not at a domain, there is no attachment. With several values, mail must have none of them. Such a condition is enough by itself, and is kept as a rule, so it is shown again as it was made; a version without them skips the filter rather than take it for its opposite.
