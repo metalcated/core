@@ -10,8 +10,8 @@ import Foundation
 import PackageDescription
 
 /// The release the package points at when there is no local build.
-let releaseURL = "https://github.com/metalcated/core/releases/download/v0.1.132005/NimbraFFI.xcframework.zip"
-let releaseChecksum = "33a68d3c429acc0a9dd0bb493ff80d3a8276dc66ec9a07b417fc217108e95695"
+let releaseURL = "https://github.com/metalcated/core/releases/download/v0.1.132006/NimbraFFI.xcframework.zip"
+let releaseChecksum = "f6ce0686d73f59a8f3d65c5ad2ba520f780f9805fbb89c9cfb2bf1291b229dae"
 
 let packageDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
 let localBuild = FileManager.default.fileExists(atPath: "\(packageDir)/NimbraFFI.xcframework")
