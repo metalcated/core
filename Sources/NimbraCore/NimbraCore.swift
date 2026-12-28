@@ -1250,6 +1250,13 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func exportSettings() throws  -> Data
     
     /**
+     * `import_settings_backup` for what `PhoneSetup::receive` gave, as
+     * `review_computer_settings` said: on a phone that is in use it only adds accounts. Then
+     * call `keep_phone_sign_ins`. Disk and Keychain.
+     */
+    func importComputerSettings(bytes: Data) throws  -> BackupReview
+    
+    /**
      * Imports a backup file, as the Mac does: replaces the preferences it has and what is
      * set up for each of its accounts that is here, and adds, signed out, those it has a
      * connection for that are not (their sign-in is all that is left: `SignedOut` for each
@@ -1261,6 +1268,14 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * `preferences` again after. Disk and Keychain.
      */
     func importSettingsBackup(bytes: Data) throws  -> BackupReview
+    
+    /**
+     * `review_settings_backup` for what `PhoneSetup::receive` gave, and
+     * `import_computer_settings`: with accounts here already, only those that are not are
+     * added, and nothing else changes, neither this app's preferences nor what is set up for
+     * the accounts of `BackupReview::accounts`. Disk and Keychain.
+     */
+    func reviewComputerSettings(bytes: Data) throws  -> BackupReview
     
     /**
      * Reads a backup file (this app's or a Mac's) and says what importing it would do,
@@ -2810,17 +2825,46 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func verifyOpenpgpKey(fingerprint: String) throws 
     
     /**
+     * Ends the pairing with a computer: it is not asked again, and the accounts that came
+     * from it stay. Keychain and disk.
+     */
+    func forgetComputer(id: String) throws 
+    
+    /**
      * Keeps the sign-ins that came with a computer's settings in the Keychain, after
-     * `import_settings_backup` with what `setup` received, and adds its calendar accounts. A
+     * `import_computer_settings` with what `setup` received, and adds its calendar accounts. A
      * mail account that had a sign-in here keeps it, and one that is reached another way here
      * than on the computer gets none; a calendar account that is here already stays as it is.
      * A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
      * calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
      * sign-in, and `sync_calendars`, which gives the calendars the names and colours they
-     * have on the computer. Each is kept once: `setup` has none left after. Keychain and
-     * disk.
+     * have on the computer. Each is kept once: `setup` has none left after. The computer stays
+     * paired with this phone from here on: ask it once now too (`new_from_computers`), which
+     * tells it what was kept. Keychain and disk.
      */
     func keepPhoneSignIns(setup: PhoneSetup)  -> PhoneSignIns
+    
+    /**
+     * Asks the paired computers for what their users picked for this phone since, adds it and
+     * signs in to it, as after a scan: `added` is what was new. Changes nothing else here.
+     * Empty when none has anything, is on, or is on this network: that is the usual answer,
+     * and nothing to tell the user. Call it when the app comes to the front, not more than
+     * once a minute or so, and when the user asks. Afterwards as after `keep_phone_sign_ins`.
+     * Local network, Keychain and disk: it blocks for some seconds a computer.
+     */
+    func newFromComputers(deviceName: String)  -> [FromComputer]
+    
+    /**
+     * The computers this phone was set up from and stays paired with. Memory only.
+     */
+    func pairedComputers()  -> [PhoneComputer]
+    
+    /**
+     * Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
+     * its user those as there, and offers the others. It learns no address it does not have
+     * itself. Disk and Keychain the first time.
+     */
+    func tellPhoneSetup(setup: PhoneSetup) 
     
     /**
      * Stops pushing the account to this device: call it before `remove_account` and when
@@ -3644,6 +3688,21 @@ open func exportSettings()throws  -> Data  {
 }
     
     /**
+     * `import_settings_backup` for what `PhoneSetup::receive` gave, as
+     * `review_computer_settings` said: on a phone that is in use it only adds accounts. Then
+     * call `keep_phone_sign_ins`. Disk and Keychain.
+     */
+open func importComputerSettings(bytes: Data)throws  -> BackupReview  {
+    return try  FfiConverterTypeBackupReview_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_import_computer_settings(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Imports a backup file, as the Mac does: replaces the preferences it has and what is
      * set up for each of its accounts that is here, and adds, signed out, those it has a
      * connection for that are not (their sign-in is all that is left: `SignedOut` for each
@@ -3658,6 +3717,22 @@ open func importSettingsBackup(bytes: Data)throws  -> BackupReview  {
     return try  FfiConverterTypeBackupReview_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
         uniffiCallStatus in
     uniffi_nimbra_ffi_fn_method_engine_import_settings_backup(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * `review_settings_backup` for what `PhoneSetup::receive` gave, and
+     * `import_computer_settings`: with accounts here already, only those that are not are
+     * added, and nothing else changes, neither this app's preferences nor what is set up for
+     * the accounts of `BackupReview::accounts`. Disk and Keychain.
+     */
+open func reviewComputerSettings(bytes: Data)throws  -> BackupReview  {
+    return try  FfiConverterTypeBackupReview_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_review_computer_settings(
             self.uniffiCloneHandle(),
         FfiConverterData.lower(bytes),uniffiCallStatus
     )
@@ -6889,15 +6964,29 @@ open func verifyOpenpgpKey(fingerprint: String)throws   {try rustCallWithError(F
 }
     
     /**
+     * Ends the pairing with a computer: it is not asked again, and the accounts that came
+     * from it stay. Keychain and disk.
+     */
+open func forgetComputer(id: String)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_forget_computer(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Keeps the sign-ins that came with a computer's settings in the Keychain, after
-     * `import_settings_backup` with what `setup` received, and adds its calendar accounts. A
+     * `import_computer_settings` with what `setup` received, and adds its calendar accounts. A
      * mail account that had a sign-in here keeps it, and one that is reached another way here
      * than on the computer gets none; a calendar account that is here already stays as it is.
      * A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
      * calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
      * sign-in, and `sync_calendars`, which gives the calendars the names and colours they
-     * have on the computer. Each is kept once: `setup` has none left after. Keychain and
-     * disk.
+     * have on the computer. Each is kept once: `setup` has none left after. The computer stays
+     * paired with this phone from here on: ask it once now too (`new_from_computers`), which
+     * tells it what was kept. Keychain and disk.
      */
 open func keepPhoneSignIns(setup: PhoneSetup) -> PhoneSignIns  {
     return try!  FfiConverterTypePhoneSignIns_lift(try! rustCall() {
@@ -6907,6 +6996,50 @@ open func keepPhoneSignIns(setup: PhoneSetup) -> PhoneSignIns  {
         FfiConverterTypePhoneSetup_lower(setup),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Asks the paired computers for what their users picked for this phone since, adds it and
+     * signs in to it, as after a scan: `added` is what was new. Changes nothing else here.
+     * Empty when none has anything, is on, or is on this network: that is the usual answer,
+     * and nothing to tell the user. Call it when the app comes to the front, not more than
+     * once a minute or so, and when the user asks. Afterwards as after `keep_phone_sign_ins`.
+     * Local network, Keychain and disk: it blocks for some seconds a computer.
+     */
+open func newFromComputers(deviceName: String) -> [FromComputer]  {
+    return try!  FfiConverterSequenceTypeFromComputer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_new_from_computers(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(deviceName),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The computers this phone was set up from and stays paired with. Memory only.
+     */
+open func pairedComputers() -> [PhoneComputer]  {
+    return try!  FfiConverterSequenceTypePhoneComputer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_paired_computers(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
+     * its user those as there, and offers the others. It learns no address it does not have
+     * itself. Disk and Keychain the first time.
+     */
+open func tellPhoneSetup(setup: PhoneSetup)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_tell_phone_setup(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePhoneSetup_lower(setup),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -8255,6 +8388,13 @@ public protocol PhoneSetupProtocol: AnyObject, Sendable {
     func cancel() 
     
     /**
+     * Once `receive` is done: the computer this phone stays paired with after
+     * `Engine::keep_phone_sign_ins`. `None` for one that does not pair (an older Nimbra).
+     * Memory only.
+     */
+    func computer()  -> PhoneComputer?
+    
+    /**
      * While `receive` waits for the computer's user: the number both screens show ("482
      * 913"), for them to compare. `None` before and after, and for a computer that does not
      * ask. Look again a few times a second. Memory only.
@@ -8263,8 +8403,9 @@ public protocol PhoneSetupProtocol: AnyObject, Sendable {
     
     /**
      * The settings of the computer showing `code`, as a backup's bytes for
-     * `Engine::review_settings_backup` and `import_settings_backup`. `device_name` is what
-     * the computer shows this phone as. Changes nothing here. Local network: it blocks for
+     * `Engine::review_computer_settings` and `import_computer_settings`. `device_name` is what
+     * the computer shows this phone as. Call `Engine::tell_phone_setup` first: the computer
+     * then offers what is not here yet. Changes nothing here. Local network: it blocks for
      * over half a minute while the computer does not answer (the first time, iOS asks
      * whether the app may use the local network meanwhile), and as long again on a slow
      * network: never on the main thread. A computer that gives the sign-ins too asks its user
@@ -8369,6 +8510,20 @@ open func cancel()  {try! rustCall() {
 }
     
     /**
+     * Once `receive` is done: the computer this phone stays paired with after
+     * `Engine::keep_phone_sign_ins`. `None` for one that does not pair (an older Nimbra).
+     * Memory only.
+     */
+open func computer() -> PhoneComputer?  {
+    return try!  FfiConverterOptionTypePhoneComputer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_phonesetup_computer(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * While `receive` waits for the computer's user: the number both screens show ("482
      * 913"), for them to compare. `None` before and after, and for a computer that does not
      * ask. Look again a few times a second. Memory only.
@@ -8384,8 +8539,9 @@ open func number() -> String?  {
     
     /**
      * The settings of the computer showing `code`, as a backup's bytes for
-     * `Engine::review_settings_backup` and `import_settings_backup`. `device_name` is what
-     * the computer shows this phone as. Changes nothing here. Local network: it blocks for
+     * `Engine::review_computer_settings` and `import_computer_settings`. `device_name` is what
+     * the computer shows this phone as. Call `Engine::tell_phone_setup` first: the computer
+     * then offers what is not here yet. Changes nothing here. Local network: it blocks for
      * over half a minute while the computer does not answer (the first time, iOS asks
      * whether the app may use the local network meanwhile), and as long again on a slow
      * network: never on the main thread. A computer that gives the sign-ins too asks its user
@@ -12741,6 +12897,85 @@ public func FfiConverterTypeFoundPerson_lift(_ buf: RustBuffer) throws -> FoundP
 
 
 /**
+ * What a computer gave of what was added there (`Engine::new_from_computers`).
+ */
+public struct FromComputer: Equatable, Hashable {
+    public var computer: PhoneComputer
+    /**
+     * The mail accounts added here, by address: signed in to when they are among those of
+     * `sign_ins`, else they need signing in to, as after a scan.
+     */
+    public var added: [String]
+    /**
+     * Those that could not be added (`BackupReview::missing`).
+     */
+    public var missing: [String]
+    public var signIns: PhoneSignIns
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(computer: PhoneComputer, 
+        /**
+         * The mail accounts added here, by address: signed in to when they are among those of
+         * `sign_ins`, else they need signing in to, as after a scan.
+         */added: [String], 
+        /**
+         * Those that could not be added (`BackupReview::missing`).
+         */missing: [String], signIns: PhoneSignIns) {
+        self.computer = computer
+        self.added = added
+        self.missing = missing
+        self.signIns = signIns
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FromComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFromComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FromComputer {
+        return
+            try FromComputer(
+                computer: FfiConverterTypePhoneComputer.read(from: &buf), 
+                added: FfiConverterSequenceString.read(from: &buf), 
+                missing: FfiConverterSequenceString.read(from: &buf), 
+                signIns: FfiConverterTypePhoneSignIns.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FromComputer, into buf: inout [UInt8]) {
+        FfiConverterTypePhoneComputer.write(value.computer, into: &buf)
+        FfiConverterSequenceString.write(value.added, into: &buf)
+        FfiConverterSequenceString.write(value.missing, into: &buf)
+        FfiConverterTypePhoneSignIns.write(value.signIns, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFromComputer_lift(_ buf: RustBuffer) throws -> FromComputer {
+    return try FfiConverterTypeFromComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFromComputer_lower(_ value: FromComputer) -> RustBuffer {
+    return FfiConverterTypeFromComputer.lower(value)
+}
+
+
+/**
  * How an account's inbox is divided, for its settings (`Engine::inbox_categories`).
  */
 public struct InboxCategories: Equatable, Hashable {
@@ -15354,6 +15589,69 @@ public func FfiConverterTypePhoneCalendar_lift(_ buf: RustBuffer) throws -> Phon
 #endif
 @Sendable public func FfiConverterTypePhoneCalendar_lower(_ value: PhoneCalendar) -> RustBuffer {
     return FfiConverterTypePhoneCalendar.lower(value)
+}
+
+
+/**
+ * A computer this phone was set up from, that it asks for accounts added there since.
+ */
+public struct PhoneComputer: Equatable, Hashable {
+    public var id: String
+    /**
+     * "MacBook Pro"; empty when its system gave none.
+     */
+    public var name: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * "MacBook Pro"; empty when its system gave none.
+         */name: String) {
+        self.id = id
+        self.name = name
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PhoneComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePhoneComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PhoneComputer {
+        return
+            try PhoneComputer(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PhoneComputer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePhoneComputer_lift(_ buf: RustBuffer) throws -> PhoneComputer {
+    return try FfiConverterTypePhoneComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePhoneComputer_lower(_ value: PhoneComputer) -> RustBuffer {
+    return FfiConverterTypePhoneComputer.lower(value)
 }
 
 
@@ -26045,6 +26343,30 @@ fileprivate struct FfiConverterOptionTypePerson: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypePhoneComputer: FfiConverterRustBuffer {
+    typealias SwiftType = PhoneComputer?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePhoneComputer.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePhoneComputer.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypePushRegistration: FfiConverterRustBuffer {
     typealias SwiftType = PushRegistration?
 
@@ -27292,6 +27614,31 @@ fileprivate struct FfiConverterSequenceTypeFoundPerson: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeFromComputer: FfiConverterRustBuffer {
+    typealias SwiftType = [FromComputer]
+
+    public static func write(_ value: [FromComputer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeFromComputer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FromComputer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [FromComputer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeFromComputer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeKnownOpenPgpKey: FfiConverterRustBuffer {
     typealias SwiftType = [KnownOpenPgpKey]
 
@@ -27659,6 +28006,31 @@ fileprivate struct FfiConverterSequenceTypePhoneCalendar: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePhoneCalendar.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePhoneComputer: FfiConverterRustBuffer {
+    typealias SwiftType = [PhoneComputer]
+
+    public static func write(_ value: [PhoneComputer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePhoneComputer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PhoneComputer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PhoneComputer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePhoneComputer.read(from: &buf))
         }
         return seq
     }
@@ -29261,7 +29633,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_export_settings() != 44545) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_import_computer_settings() != 24390) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_import_settings_backup() != 59809) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_review_computer_settings() != 29465) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_review_settings_backup() != 53960) {
@@ -29849,7 +30227,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_verify_openpgp_key() != 16952) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_keep_phone_sign_ins() != 63637) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_forget_computer() != 59447) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_keep_phone_sign_ins() != 24808) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_new_from_computers() != 49965) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_paired_computers() != 5877) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_tell_phone_setup() != 29872) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_disable_push() != 43053) {
@@ -30035,10 +30425,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_phonesetup_cancel() != 11312) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_computer() != 16856) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_phonesetup_number() != 52144) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_phonesetup_receive() != 40913) {
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_receive() != 25453) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_phonesetup_signed_in() != 7374) {

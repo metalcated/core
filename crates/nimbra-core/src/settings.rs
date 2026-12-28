@@ -32,6 +32,17 @@ pub struct Settings {
     /// leaves it out when it saves its settings.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub templates: Vec<Template>,
+    /// The phones that were set up from this computer, and get the accounts added here later
+    /// that the user wants there (`phone_setup::Delivery`). Never in a backup.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub paired_phones: Vec<crate::phone_setup::PairedPhone>,
+    /// The port those phones look for this computer on, the same for all (`free_port`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone_port: Option<u16>,
+    /// The computers this phone was set up from, to ask for accounts added there later
+    /// (`phone_setup::collect`). Never in a backup.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub paired_computers: Vec<crate::phone_setup::PairedComputer>,
     /// Notify about new mail in the inbox.
     pub notifications: bool,
     /// Local account ids whose new mail stays silent, even in All inboxes.
@@ -1561,6 +1572,9 @@ impl Default for Settings {
             default_signature: Default::default(),
             alias_signature: Default::default(),
             templates: Vec::new(),
+            paired_phones: Vec::new(),
+            phone_port: None,
+            paired_computers: Vec::new(),
             notifications: true,
             muted_accounts: Default::default(),
             off_accounts: Default::default(),

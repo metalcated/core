@@ -951,6 +951,22 @@ impl Backup {
             .map(|a| a.id.as_str())
     }
 
+    /// Leaves the accounts that are not in `settings` yet, with what is set up for them, and
+    /// nothing else: what a computer brings to a phone that is in use adds to it, and changes
+    /// neither its preferences nor the accounts it has.
+    pub fn keep_new(&mut self, settings: &Settings) {
+        self.accounts
+            .retain(|account| Self::local(settings, account).is_none());
+        for account in &mut self.accounts {
+            // Which one is the default is a preference too.
+            account.default &= settings.accounts.is_empty();
+        }
+        self.preferences = Preferences::default();
+        self.spaces.clear();
+        self.templates.clear();
+        self.app.clear();
+    }
+
     /// Every account as this app can sign in to it. In an app that is no client of Google's
     /// (`google` is false) one signed in to on Google's page is added with Gmail's servers,
     /// for an app password. In one that is none of Microsoft's, whose servers take no
@@ -1394,6 +1410,38 @@ mod tests {
     fn round_trip(from: &Settings, into: &mut Settings) -> Plan {
         let bytes = export(from, BTreeMap::new()).unwrap();
         Backup::read(&bytes).unwrap().apply(into)
+    }
+
+    #[test]
+    fn what_is_new_is_added_and_changes_nothing_else() {
+        let computer = set_up();
+        let bytes = export(&computer, BTreeMap::from([("list".into(), 1.into())])).unwrap();
+        let mut phone = Settings {
+            accounts: vec![account("p1", "BO@example.com")],
+            default_account: Some("p1".into()),
+            check_every: 60,
+            ..Settings::default()
+        };
+        phone.accounts[0].set_name("Bo here");
+        let own = phone.add_signature("p1").unwrap();
+        let before = phone.clone();
+        let mut backup = Backup::read(&bytes).unwrap();
+        backup.accounts[0].default = true;
+        backup.keep_new(&phone);
+        let plan = backup.apply(&mut phone);
+        assert_eq!(plan.added, ["ana@example.com"]);
+        assert!(plan.accounts.is_empty() && backup.app.is_empty());
+        let (new, others) = (phone.accounts.pop().unwrap(), &phone.accounts);
+        assert_eq!((new.name.as_str(), others), ("Ana Ruiz", &before.accounts));
+        assert_eq!(phone.default_account, before.default_account);
+        assert_eq!((phone.theme, phone.check_every), (before.theme, 60));
+        assert!(phone.signatures.iter().any(|s| s.id == own));
+        assert!(phone.signatures.iter().any(|s| s.account == new.id));
+        // Once more adds nothing.
+        phone.accounts.push(new);
+        let mut again = Backup::read(&bytes).unwrap();
+        again.keep_new(&phone);
+        assert!(again.accounts.is_empty());
     }
 
     #[test]

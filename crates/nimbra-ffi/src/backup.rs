@@ -13,6 +13,7 @@ use std::sync::Arc;
 use nimbra_core::backup::{self, Backup, FilterPlan, Plan};
 use nimbra_core::filters;
 use nimbra_core::notes::{self, Notes};
+use nimbra_core::settings::Settings;
 use nimbra_core::store::Store;
 
 use crate::engine::{Engine, locked};
@@ -180,6 +181,47 @@ impl Engine {
         Ok(backup)
     }
 
+    /// A computer's settings, for this phone. One that is in use gets the accounts it does not
+    /// have (`new_alone`), and one without accounts gets it all.
+    fn for_this_phone(backup: &mut Backup, settings: &Settings) -> Vec<String> {
+        match settings.accounts.is_empty() {
+            true => Vec::new(),
+            false => Self::new_alone(backup, settings),
+        }
+    }
+
+    /// Adds the accounts of what a paired computer gave that are not here, and changes nothing
+    /// else. Disk and Keychain.
+    pub(crate) fn add_from_computer(&self, bytes: Vec<u8>) -> Result<BackupReview> {
+        let backup = self.read_backup(&bytes)?;
+        self.put_backup(backup, Self::new_alone)
+    }
+
+    /// Leaves the accounts that are not here, with their notes. This phone keeps its own
+    /// preferences and what is set up for those it has: they are named, by the computer's
+    /// addresses.
+    fn new_alone(backup: &mut Backup, settings: &Settings) -> Vec<String> {
+        let here = backup.plan(settings).accounts;
+        let notes = backup.app.remove(NOTES);
+        backup.keep_new(settings);
+        let new = notes.map(|notes| Self::notes_of(notes, backup));
+        backup.app.extend(new.map(|new| (NOTES.to_string(), new)));
+        here
+    }
+
+    /// Those of a file's notes that are on the mail of its accounts.
+    fn notes_of(mut notes: serde_json::Value, backup: &Backup) -> serde_json::Value {
+        if let Some(by_address) = notes.as_object_mut() {
+            let addresses = backup
+                .accounts
+                .iter()
+                .map(|a| a.email.trim().to_lowercase());
+            let addresses: Vec<String> = addresses.collect();
+            by_address.retain(|address, _| addresses.contains(address));
+        }
+        notes
+    }
+
     fn kept_filters(&self, account_id: &str) -> Vec<filters::Filter> {
         self.store_of(account_id)
             .map(|store| filters::list(&store))
@@ -262,6 +304,27 @@ impl Engine {
         ))
     }
 
+    /// `review_settings_backup` for what `PhoneSetup::receive` gave, and
+    /// `import_computer_settings`: with accounts here already, only those that are not are
+    /// added, and nothing else changes, neither this app's preferences nor what is set up for
+    /// the accounts of `BackupReview::accounts`. Disk and Keychain.
+    pub fn review_computer_settings(&self, bytes: Vec<u8>) -> Result<BackupReview> {
+        let mut backup = self.read_backup(&bytes)?;
+        let settings = locked(&self.settings).clone();
+        let here = Self::for_this_phone(&mut backup, &settings);
+        let mut plan = backup.plan_with(&settings, |id| self.kept_filters(id));
+        plan.accounts.extend(here);
+        Ok(BackupReview::of(plan, &backup))
+    }
+
+    /// `import_settings_backup` for what `PhoneSetup::receive` gave, as
+    /// `review_computer_settings` said: on a phone that is in use it only adds accounts. Then
+    /// call `keep_phone_sign_ins`. Disk and Keychain.
+    pub fn import_computer_settings(&self, bytes: Vec<u8>) -> Result<BackupReview> {
+        let backup = self.read_backup(&bytes)?;
+        self.put_backup(backup, Self::for_this_phone)
+    }
+
     /// Imports a backup file, as the Mac does: replaces the preferences it has and what is
     /// set up for each of its accounts that is here, and adds, signed out, those it has a
     /// connection for that are not (their sign-in is all that is left: `SignedOut` for each
@@ -273,21 +336,35 @@ impl Engine {
     /// `preferences` again after. Disk and Keychain.
     pub fn import_settings_backup(&self, bytes: Vec<u8>) -> Result<BackupReview> {
         let backup = self.read_backup(&bytes)?;
-        // One that cannot be read (`unreadable_notes`): the rest still count.
-        let brought = Some(notes_in(&backup).0).filter(|notes| *notes != Notes::default());
-        if brought.is_some() {
+        self.put_backup(backup, |_, _| Vec::new())
+    }
+}
+
+impl Engine {
+    /// Puts a backup in place, with what `cut` leaves of it for the settings as they are then.
+    /// `cut` names the accounts it leaves as they are.
+    fn put_backup(
+        &self,
+        mut backup: Backup,
+        cut: impl FnOnce(&mut Backup, &Settings) -> Vec<String>,
+    ) -> Result<BackupReview> {
+        if backup.app.contains_key(NOTES) {
             // Before anything changes: notes that cannot be read must not be written over.
             self.load_notes()?;
         }
         let mut plan = Plan::default();
         let mut accounts: Vec<(String, String)> = Vec::new();
         self.change_settings(|settings| {
+            let here = cut(&mut backup, settings);
             plan = backup.apply(settings);
+            plan.accounts.extend(here);
             Look::of(&backup).apply(settings);
-            let here = settings.accounts.iter();
-            accounts = here.map(|a| (a.id.clone(), a.email.clone())).collect();
+            let now = settings.accounts.iter();
+            accounts = now.map(|a| (a.id.clone(), a.email.clone())).collect();
             Ok(())
         })?;
+        // One that cannot be read (`unreadable_notes`): the rest still count.
+        let brought = Some(notes_in(&backup).0).filter(|notes| *notes != Notes::default());
         if let Some(brought) = brought {
             let accounts = accounts.iter().map(|(id, email)| (&id[..], &email[..]));
             notes::restore(brought.by_ids(accounts));
@@ -305,7 +382,7 @@ impl Engine {
 mod tests {
     use super::*;
     use crate::engine::tests::{engine, engine_over, imap_account};
-    use nimbra_core::settings::{AccountRef, Settings, ThemeChoice};
+    use nimbra_core::settings::{AccountRef, ThemeChoice};
     use nimbra_core::{mail, servers};
 
     /// A Mac's backup: its own theme, an account with its servers set up, another with
