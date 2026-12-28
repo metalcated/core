@@ -4,6 +4,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+## [0.1.132003] - 2026-12-27
+
 ### Added
 
 - **A phone set up from a computer can be signed in too.** `phone_setup::Offer::open_asking` shows a code whose phone asks first: the computer says which phone it is and a number that phone shows too (`OfferState::Asking`), and once its user says yes, `Offer::give` hands over the settings with the accounts' passwords and tokens (`stored_sign_ins`), sealed with a secret that is not in the code. On the phone, `PhoneSetup::number` is the number to show, `PhoneSetup::signed_in` says whose sign-ins came, and `Engine::keep_phone_sign_ins` keeps them after the import. `Offer::open` and its codes stay as they were, with no sign-in in them.
