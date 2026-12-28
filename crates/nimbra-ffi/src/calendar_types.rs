@@ -191,15 +191,16 @@ pub struct CalendarMailLogin {
     pub provider: Option<CalendarProvider>,
 }
 
-/// What came of looking for the calendars of the Microsoft accounts of the mail
+/// What came of looking for the calendars of the Microsoft and Google accounts of the mail
 /// (`Engine::bring_mail_calendars`).
 #[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
 pub struct MailCalendars {
     /// The addresses whose calendars were added, to say so.
     pub added: Vec<String>,
-    /// Those whose sign-in was not given for their calendars: offer Microsoft's page
-    /// (`Engine::begin_calendar_sign_in`), until it was used or
-    /// `Engine::decline_mail_calendars`.
+    /// Those to offer, until they were added or `Engine::decline_mail_calendars`: Microsoft's
+    /// page where a sign-in was not given for the calendars (`Engine::begin_calendar_sign_in`),
+    /// and with no provider a Google account whose app password opens them
+    /// (`Engine::add_mail_account_calendars`).
     pub offers: Vec<CalendarMailLogin>,
 }
 

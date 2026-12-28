@@ -10,6 +10,10 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 - **Conditions are offered from a message.** `filters::Sample` reads one message, suggests what a rule about mail like it can ask for (its sender, their domain, its subject, subjects like it with other numbers and dates, its tag, the address it was sent to) and tries a filter on it.
 - **The mail a filter matches now** is found by `filters::matching` for searches and rules alike: a rule is tried here on what the account's search narrows it down to. The Swift and Kotlin APIs have it as `Engine::filter_matches`, with `suggest_conditions`, `filter_matches_message`, `filter_rule` and `rule_hows` for the filter's page.
 
+### Changed
+
+- **A Google account's calendars come with its mail.** `Engine::bring_mail_calendars` adds those of a Google account whose app password was just given, and offers those of one from before, with no provider (`Engine::add_mail_account_calendars` opens them). They go when the account is removed. `Engine::add_calendar_account` takes a Google address at a domain of its own with `google.com` as its server. The app password is sent to Google alone.
+
 ### Breaking
 
 - `Filter` has `rule`, and `FilterProblem` has `BadPattern` and `TooLong` (a search that is too long was `NotASearch`), so code that makes or matches them must take them in.
