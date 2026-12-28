@@ -2862,7 +2862,7 @@ public protocol EngineProtocol: AnyObject, Sendable {
     /**
      * Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
      * its user those as there, and offers the others. It learns no address it does not have
-     * itself. Keychain, and disk the first time.
+     * itself. Disk and Keychain the first time.
      */
     func tellPhoneSetup(setup: PhoneSetup) 
     
@@ -7031,7 +7031,7 @@ open func pairedComputers() -> [PhoneComputer]  {
     /**
      * Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
      * its user those as there, and offers the others. It learns no address it does not have
-     * itself. Keychain, and disk the first time.
+     * itself. Disk and Keychain the first time.
      */
 open func tellPhoneSetup(setup: PhoneSetup)  {try! rustCall() {
         uniffiCallStatus in
@@ -8388,6 +8388,13 @@ public protocol PhoneSetupProtocol: AnyObject, Sendable {
     func cancel() 
     
     /**
+     * Once `receive` is done: the computer this phone stays paired with after
+     * `Engine::keep_phone_sign_ins`. `None` for one that does not pair (an older Nimbra).
+     * Memory only.
+     */
+    func computer()  -> PhoneComputer?
+    
+    /**
      * While `receive` waits for the computer's user: the number both screens show ("482
      * 913"), for them to compare. `None` before and after, and for a computer that does not
      * ask. Look again a few times a second. Memory only.
@@ -8500,6 +8507,20 @@ open func cancel()  {try! rustCall() {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Once `receive` is done: the computer this phone stays paired with after
+     * `Engine::keep_phone_sign_ins`. `None` for one that does not pair (an older Nimbra).
+     * Memory only.
+     */
+open func computer() -> PhoneComputer?  {
+    return try!  FfiConverterOptionTypePhoneComputer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_phonesetup_computer(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -26322,6 +26343,30 @@ fileprivate struct FfiConverterOptionTypePerson: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypePhoneComputer: FfiConverterRustBuffer {
+    typealias SwiftType = PhoneComputer?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePhoneComputer.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePhoneComputer.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypePushRegistration: FfiConverterRustBuffer {
     typealias SwiftType = PushRegistration?
 
@@ -30194,7 +30239,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_paired_computers() != 5877) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_tell_phone_setup() != 41336) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_tell_phone_setup() != 29872) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_disable_push() != 43053) {
@@ -30378,6 +30423,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_phonesetup_cancel() != 11312) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_phonesetup_computer() != 16856) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_phonesetup_number() != 52144) {

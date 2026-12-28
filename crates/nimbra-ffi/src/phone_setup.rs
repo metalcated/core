@@ -148,6 +148,15 @@ impl PhoneSetup {
         named.collect()
     }
 
+    /// Once `receive` is done: the computer this phone stays paired with after
+    /// `Engine::keep_phone_sign_ins`. `None` for one that does not pair (an older Nimbra).
+    /// Memory only.
+    pub fn computer(&self) -> Option<PhoneComputer> {
+        let sign_ins = locked(&self.sign_ins);
+        let pairing = sign_ins.pairing.as_ref();
+        pairing.map(|pairing| (&PairedComputer::of(pairing)).into())
+    }
+
     /// Ends `receive`, from another thread: it then fails with `Cancelled`, within two seconds.
     pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
@@ -518,8 +527,10 @@ mod tests {
         assert!(!hello.has.contains(&mark(ONE)));
         engine.import_computer_settings(settings).unwrap();
         assert_eq!(locked(&engine.settings).check_every, 900);
+        let computer = setup.computer().unwrap();
         engine.keep_phone_sign_ins(setup);
         let computers = engine.paired_computers();
+        assert_eq!(computers[..], [computer]);
         assert_eq!(computers.len(), 1);
         assert_eq!(computers[0].id, pairing.id);
 

@@ -1475,6 +1475,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_phonesetup_cancel(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_phonesetup_computer(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_phonesetup_number(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_phonesetup_receive(
@@ -2134,6 +2136,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_phonesetup_cancel(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_phonesetup_computer(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_phonesetup_number(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_phonesetup_receive(`ptr`: Long,`code`: RustBuffer.ByValue,`deviceName`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -3271,7 +3275,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_paired_computers() and 0xFFFF) != 5877) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_tell_phone_setup() and 0xFFFF) != 41336) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_tell_phone_setup() and 0xFFFF) != 29872) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_disable_push() and 0xFFFF) != 43053) {
@@ -3455,6 +3459,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_cancel() and 0xFFFF) != 11312) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_computer() and 0xFFFF) != 16856) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_phonesetup_number() and 0xFFFF) != 52144) {
@@ -6513,7 +6520,7 @@ public interface EngineInterface {
     /**
      * Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
      * its user those as there, and offers the others. It learns no address it does not have
-     * itself. Keychain, and disk the first time.
+     * itself. Disk and Keychain the first time.
      */
     fun `tellPhoneSetup`(`setup`: PhoneSetup)
     
@@ -11799,7 +11806,7 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     /**
      * Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
      * its user those as there, and offers the others. It learns no address it does not have
-     * itself. Keychain, and disk the first time.
+     * itself. Disk and Keychain the first time.
      */override fun `tellPhoneSetup`(`setup`: PhoneSetup)
         = 
     callWithHandle {
@@ -13710,6 +13717,13 @@ public interface PhoneSetupInterface {
     fun `cancel`()
     
     /**
+     * Once `receive` is done: the computer this phone stays paired with after
+     * `Engine::keep_phone_sign_ins`. `None` for one that does not pair (an older Nimbra).
+     * Memory only.
+     */
+    fun `computer`(): PhoneComputer?
+    
+    /**
      * While `receive` waits for the computer's user: the number both screens show ("482
      * 913"), for them to compare. `None` before and after, and for a computer that does not
      * ask. Look again a few times a second. Memory only.
@@ -13885,6 +13899,24 @@ open class PhoneSetup: Disposable, AutoCloseable, PhoneSetupInterface
 }
     }
     
+    
+
+    
+    /**
+     * Once `receive` is done: the computer this phone stays paired with after
+     * `Engine::keep_phone_sign_ins`. `None` for one that does not pair (an older Nimbra).
+     * Memory only.
+     */override fun `computer`(): PhoneComputer? {
+            return FfiConverterOptionalTypePhoneComputer.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_phonesetup_computer(
+        it,
+        _status)
+}
+    }
+    )
+    }
     
 
     
@@ -28965,6 +28997,38 @@ public object FfiConverterOptionalTypePerson: FfiConverterRustBuffer<Person?> {
         } else {
             buf.put(1)
             FfiConverterTypePerson.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypePhoneComputer: FfiConverterRustBuffer<PhoneComputer?> {
+    override fun read(buf: ByteBuffer): PhoneComputer? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePhoneComputer.read(buf)
+    }
+
+    override fun allocationSize(value: PhoneComputer?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePhoneComputer.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PhoneComputer?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePhoneComputer.write(value, buf)
         }
     }
 }
