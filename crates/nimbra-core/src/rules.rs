@@ -328,9 +328,9 @@ impl Rule {
     }
 
     /// A search as conditions: what no condition says (dates, `in:`, an `OR` of different
-    /// kinds beside other words) stays a search, in one `Field::Words`.
+    /// kinds beside something else that must match) stays a search, in one `Field::Words`.
     pub fn of_search(search: &str) -> Rule {
-        let Ok(query) = Query::parse(search) else {
+        let Ok(mut query) = Query::parse(search) else {
             return Rule {
                 when: Condition::new(Field::Words, How::Has, search)
                     .tidied()
@@ -357,34 +357,52 @@ impl Rule {
         let gathered = |terms: &[Term]| -> Option<Vec<Condition>> {
             let mut out: Vec<Condition> = Vec::new();
             for term in terms {
-                let condition = one(&term.what).filter(|_| !term.not)?;
+                let condition = match &term.what {
+                    _ if term.not => return None,
+                    // Beside another kind, a plain word is its own.
+                    What::Text(_) => {
+                        let word = Query {
+                            groups: vec![Group(vec![term.clone()])],
+                        };
+                        Condition::new(Field::Words, How::Has, word.to_string())
+                    }
+                    what => one(what)?,
+                };
                 match out.iter_mut().find(|c| c.field == condition.field) {
                     Some(same) => same.values.extend(condition.values),
                     None => out.push(condition),
                 }
             }
+            // Words alone stay a search.
+            if matches!(out.as_slice(), [words] if words.field == Field::Words) {
+                return None;
+            }
             // To or Cc, of the same people.
-            if let [to, cc] = out.as_slice()
-                && (to.field, cc.field) == (Field::To, Field::Cc)
-                && to.values == cc.values
+            let at = |field: Field| out.iter().position(|c| c.field == field);
+            if let (Some(to), Some(cc)) = (at(Field::To), at(Field::Cc))
+                && out[to].values == out[cc].values
             {
-                out.truncate(1);
-                out[0].field = Field::Recipient;
+                out[to].field = Field::Recipient;
+                out.remove(cc);
             }
             Some(out)
         };
-        if let [Group(terms)] = query.groups.as_slice()
-            && let Some(when) = gathered(terms)
-        {
-            return Rule {
-                any: when.len() > 1,
-                when,
-                unless: Vec::new(),
-            };
-        }
         let mut rule = Rule::default();
         let mut rest = Query::default();
         let mut without: Vec<Term> = Vec::new();
+        // One `OR` of several kinds, with nothing beside it but exceptions, is any of them.
+        let left_out = |group: &Group| matches!(group.0.as_slice(), [term] if term.not);
+        let mut wanted = query.groups.iter().filter(|g| !left_out(g));
+        let any = wanted
+            .next()
+            .filter(|_| wanted.next().is_none())
+            .and_then(|group| gathered(&group.0))
+            .filter(|when| when.len() > 1);
+        if let Some(when) = any {
+            rule.any = true;
+            rule.when = when;
+            query.groups.retain(left_out);
+        }
         for group in query.groups {
             if let [term] = group.0.as_slice()
                 && term.not
@@ -1100,6 +1118,8 @@ mod tests {
             "invoice before:2026-01-01 in:Work",
             "invoice",
             "from:ana OR invoice",
+            "from:ana OR subject:invoice -from:ben -ad",
+            "from:ana OR subject:invoice to:team",
         ] {
             let rule = Rule::of_search(search);
             let said = rule.to_search();
@@ -1128,6 +1148,27 @@ mod tests {
         assert_eq!(rule.unless, [Condition::new(Field::Words, How::Has, "ad")]);
         assert!(!rule.any);
         assert!(Rule::of_search("from:ana OR subject:invoice").any);
+        let rule = Rule::of_search("from:ana OR subject:invoice -from:ben -ad");
+        assert!(rule.any);
+        assert_eq!((rule.when.len(), rule.unless.len()), (2, 2));
+        // A plain word beside another kind, and To or Cc among others.
+        assert_eq!(
+            Rule::of_search("from:ana OR invoice OR \"your order\" OR to:team OR cc:team").when,
+            [
+                Condition::new(Field::From, How::Has, "ana"),
+                Condition {
+                    values: vec!["invoice".into(), "\"your order\"".into()],
+                    ..Condition::new(Field::Words, How::Has, "")
+                },
+                Condition::new(Field::Recipient, How::Has, "team"),
+            ]
+        );
+        assert_eq!(
+            Rule::of_search("from:ana OR subject:invoice to:team")
+                .when
+                .len(),
+            2
+        );
         assert_eq!(
             Rule::of_search("to:team OR cc:team").when,
             [Condition::new(Field::Recipient, How::Has, "team")]
