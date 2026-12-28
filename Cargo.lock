@@ -2423,7 +2423,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 [[package]]
 name = "nimbra-calendar"
 version = "0.1.0"
-source = "git+https://github.com/metalcated/desktop?rev=35057f554821bb9777f2e1786a65dc58cab712b7#35057f554821bb9777f2e1786a65dc58cab712b7"
+source = "git+https://github.com/metalcated/desktop?rev=7dc38739c9e15e3463c986061a1874a497b076e8#7dc38739c9e15e3463c986061a1874a497b076e8"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -2819,7 +2819,7 @@ dependencies = [
  "aes-gcm",
  "aes-kw",
  "argon2",
- "base64 0.23.1",
+ "base64 0.22.1",
  "bitfields",
  "block-padding",
  "blowfish",
