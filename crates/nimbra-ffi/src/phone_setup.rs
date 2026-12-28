@@ -1,16 +1,20 @@
 //! Setting up this phone from a computer (`nimbra_core::phone_setup`): the app's own camera
 //! reads the code Nimbra shows there, and `PhoneSetup` fetches the settings over the local
-//! network. What comes back is a settings backup: `Engine::review_settings_backup` says what
-//! it does, `import_settings_backup` puts it in place, and `keep_phone_sign_ins` then signs in
-//! to the accounts whose sign-ins came with it (`PhoneSetup::signed_in`). The others need
+//! network. What comes back is a settings backup: `Engine::review_computer_settings` says what
+//! it does, `import_computer_settings` puts it in place, and `keep_phone_sign_ins` then signs
+//! in to the accounts whose sign-ins came with it (`PhoneSetup::signed_in`). The others need
 //! signing in to. Never take a code from a link or a message: only from the camera.
+//!
+//! From then on the two are paired (`Engine::paired_computers`): an account added on the
+//! computer later comes by `new_from_computers`, once its user there said it should.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use nimbra_core::phone_setup::{self, SetupError, SignIns};
+use nimbra_core::phone_setup::{self, Hello, PairedComputer, SetupError, SignIns};
 
 use crate::engine::{Engine, locked};
+use crate::error::Result;
 
 /// Why the settings did not come, for the app to say in its own words.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Error)]
@@ -79,6 +83,8 @@ pub struct PhoneCalendar {
 pub struct PhoneSetup {
     cancelled: AtomicBool,
     number: Mutex<Option<String>>,
+    /// What this phone has (`Engine::tell_phone_setup`).
+    hello: Mutex<Hello>,
     /// Never handed to the app: `keep_phone_sign_ins` puts them in its Keychain.
     sign_ins: Mutex<SignIns>,
 }
@@ -91,15 +97,24 @@ impl PhoneSetup {
     }
 
     /// The settings of the computer showing `code`, as a backup's bytes for
-    /// `Engine::review_settings_backup` and `import_settings_backup`. `device_name` is what
-    /// the computer shows this phone as. Changes nothing here. Local network: it blocks for
+    /// `Engine::review_computer_settings` and `import_computer_settings`. `device_name` is what
+    /// the computer shows this phone as. Call `Engine::tell_phone_setup` first: the computer
+    /// then offers what is not here yet. Changes nothing here. Local network: it blocks for
     /// over half a minute while the computer does not answer (the first time, iOS asks
     /// whether the app may use the local network meanwhile), and as long again on a slow
     /// network: never on the main thread. A computer that gives the sign-ins too asks its user
     /// first, which can take a minute and a half more: show `number` meanwhile.
-    pub fn receive(&self, code: String, device_name: String) -> Result<Vec<u8>, PhoneSetupError> {
+    pub fn receive(
+        &self,
+        code: String,
+        device_name: String,
+    ) -> std::result::Result<Vec<u8>, PhoneSetupError> {
         let asked = |number: &str| *locked(&self.number) = Some(number.to_string());
-        let received = phone_setup::receive(&code, &device_name, &self.cancelled, asked);
+        let hello = Hello {
+            name: device_name,
+            ..locked(&self.hello).clone()
+        };
+        let received = phone_setup::receive(&code, &hello, &self.cancelled, asked);
         *locked(&self.number) = None;
         let received = received?;
         *locked(&self.sign_ins) = received.sign_ins;
@@ -156,19 +171,105 @@ pub struct PhoneSignIns {
     pub calendars_left_out: Vec<String>,
 }
 
-#[uniffi::export]
+/// A computer this phone was set up from, that it asks for accounts added there since.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PhoneComputer {
+    pub id: String,
+    /// "MacBook Pro"; empty when its system gave none.
+    pub name: String,
+}
+
+/// What a computer gave of what was added there (`Engine::new_from_computers`).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct FromComputer {
+    pub computer: PhoneComputer,
+    /// The mail accounts added here, by address: signed in to when they are among those of
+    /// `sign_ins`, else they need signing in to, as after a scan.
+    pub added: Vec<String>,
+    /// Those that could not be added (`BackupReview::missing`).
+    pub missing: Vec<String>,
+    pub sign_ins: PhoneSignIns,
+}
+
+impl From<&PairedComputer> for PhoneComputer {
+    fn from(computer: &PairedComputer) -> Self {
+        PhoneComputer {
+            id: computer.id.clone(),
+            name: computer.name.clone(),
+        }
+    }
+}
+
 impl Engine {
-    /// Keeps the sign-ins that came with a computer's settings in the Keychain, after
-    /// `import_settings_backup` with what `setup` received, and adds its calendar accounts. A
-    /// mail account that had a sign-in here keeps it, and one that is reached another way here
-    /// than on the computer gets none; a calendar account that is here already stays as it is.
-    /// A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
-    /// calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
-    /// sign-in, and `sync_calendars`, which gives the calendars the names and colours they
-    /// have on the computer. Each is kept once: `setup` has none left after. Keychain and
-    /// disk.
-    pub fn keep_phone_sign_ins(&self, setup: Arc<PhoneSetup>) -> PhoneSignIns {
-        let given = std::mem::take(&mut *locked(&setup.sign_ins));
+    /// What this phone has, for a computer: by marks that say nothing to one that does not
+    /// have the same. An account it could give the sign-in of is not among them. Keychain, and
+    /// disk the first time.
+    fn hello(&self) -> Hello {
+        let settings = locked(&self.settings).clone();
+        let accounts = settings.accounts.iter();
+        let whole = accounts.filter(|account| !phone_setup::lacks_sign_in(account));
+        let mail = whole.map(|account| phone_setup::mail_mark(&account.email));
+        Hello {
+            has: mail.chain(self.calendar_marks()).collect(),
+            pairings: settings
+                .paired_computers
+                .into_iter()
+                .map(|c| c.id)
+                .collect(),
+            google: self.google.is_some(),
+            ..Hello::default()
+        }
+    }
+
+    /// Keeps the pairing that came with a computer's sign-ins: where it is may be new for one
+    /// that is kept already. Keychain and disk.
+    fn keep_computer(&self, sign_ins: &mut SignIns) {
+        let Some(pairing) = sign_ins.pairing.take() else {
+            return;
+        };
+        let kept = phone_setup::keep_pairing(&pairing).and_then(|()| {
+            let computer = PairedComputer::of(&pairing);
+            Ok(self.change_settings(|settings| {
+                let computers = &mut settings.paired_computers;
+                match computers.iter_mut().find(|c| c.id == computer.id) {
+                    Some(kept) => *kept = computer,
+                    None => computers.push(computer),
+                }
+                Ok(())
+            })?)
+        });
+        if let Err(why) = kept {
+            // Its accounts are here all the same; the next scan pairs them.
+            eprintln!("nimbra: the pairing with the computer was not kept: {why:#}");
+        }
+    }
+
+    /// Puts what a paired computer gave in place, and says what this phone has then.
+    fn keep_parcel(
+        &self,
+        computer: &PairedComputer,
+        received: phone_setup::Received,
+        name: &str,
+    ) -> (Option<FromComputer>, Hello) {
+        let review = self.add_from_computer(received.settings);
+        let given = review.map(|review| FromComputer {
+            computer: computer.into(),
+            added: review.added,
+            missing: review.missing,
+            sign_ins: self.keep_given(received.sign_ins),
+        });
+        let given = given.inspect_err(|why| {
+            eprintln!("nimbra: what a computer gave was not kept: {why}");
+        });
+        let hello = Hello {
+            name: name.to_string(),
+            ..self.hello()
+        };
+        (given.ok(), hello)
+    }
+
+    fn keep_given(&self, mut given: SignIns) -> PhoneSignIns {
+        self.keep_computer(&mut given);
         let settings = locked(&self.settings).clone();
         let microsoft = self.microsoft.as_ref();
         let accounts = phone_setup::keep_sign_ins(&settings, &given.accounts, microsoft);
@@ -186,11 +287,80 @@ impl Engine {
     }
 }
 
+#[uniffi::export]
+impl Engine {
+    /// Tells `setup` what is here already, before `PhoneSetup::receive`: the computer shows
+    /// its user those as there, and offers the others. It learns no address it does not have
+    /// itself. Keychain, and disk the first time.
+    pub fn tell_phone_setup(&self, setup: Arc<PhoneSetup>) {
+        *locked(&setup.hello) = self.hello();
+    }
+
+    /// The computers this phone was set up from and stays paired with. Memory only.
+    pub fn paired_computers(&self) -> Vec<PhoneComputer> {
+        let settings = locked(&self.settings);
+        settings.paired_computers.iter().map(Into::into).collect()
+    }
+
+    /// Ends the pairing with a computer: it is not asked again, and the accounts that came
+    /// from it stay. Keychain and disk.
+    pub fn forget_computer(&self, id: String) -> Result<()> {
+        phone_setup::forget_pairing(&id);
+        self.change_settings(|settings| {
+            settings.paired_computers.retain(|c| c.id != id);
+            Ok(())
+        })
+    }
+
+    /// Asks the paired computers for what their users picked for this phone since, adds it and
+    /// signs in to it, as after a scan: `added` is what was new. Changes nothing else here.
+    /// Empty when none has anything, is on, or is on this network: that is the usual answer,
+    /// and nothing to tell the user. Call it when the app comes to the front, not more than
+    /// once a minute or so, and when the user asks. Afterwards as after `keep_phone_sign_ins`.
+    /// Local network, Keychain and disk: it blocks for some seconds a computer.
+    pub fn new_from_computers(&self, device_name: String) -> Vec<FromComputer> {
+        let computers = locked(&self.settings).paired_computers.clone();
+        let mut given = Vec::new();
+        for computer in &computers {
+            // What the one before gave is here now.
+            let hello = Hello {
+                name: device_name.clone(),
+                ..self.hello()
+            };
+            let goes_on = AtomicBool::new(false);
+            // Whatever the reason it gives nothing, it is asked again the next time.
+            let _ = phone_setup::collect(computer, &hello, &goes_on, |received| {
+                let (kept, now) = self.keep_parcel(computer, received, &device_name);
+                given.extend(kept);
+                now
+            });
+        }
+        given
+    }
+
+    /// Keeps the sign-ins that came with a computer's settings in the Keychain, after
+    /// `import_computer_settings` with what `setup` received, and adds its calendar accounts. A
+    /// mail account that had a sign-in here keeps it, and one that is reached another way here
+    /// than on the computer gets none; a calendar account that is here already stays as it is.
+    /// A sign-in the server no longer takes shows when it is used (`SignedOut`, or the
+    /// calendars' `problem`). Then call `bring_mail_calendars`, as after any Microsoft
+    /// sign-in, and `sync_calendars`, which gives the calendars the names and colours they
+    /// have on the computer. Each is kept once: `setup` has none left after. The computer stays
+    /// paired with this phone from here on: ask it once now too (`new_from_computers`), which
+    /// tells it what was kept. Keychain and disk.
+    pub fn keep_phone_sign_ins(&self, setup: Arc<PhoneSetup>) -> PhoneSignIns {
+        let given = std::mem::take(&mut *locked(&setup.sign_ins));
+        self.keep_given(given)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::engine::tests::{engine_over, imap_account};
-    use nimbra_core::phone_setup::{CalendarSignIn, Offer, OfferState, Secret, SignIn};
+    use nimbra_core::phone_setup::{
+        CalendarSignIn, Delivery, Offer, OfferState, Pairing, Parcel, Reply, Secret, SignIn,
+    };
     use nimbra_core::servers;
     use nimbra_core::settings::Settings;
     use std::time::{Duration, Instant};
@@ -276,6 +446,156 @@ mod tests {
         assert_eq!(password(1), None);
         assert!(setup.signed_in().is_empty());
         assert_eq!(engine.keep_phone_sign_ins(setup), PhoneSignIns::default());
+    }
+
+    fn password(email: &str) -> SignIn {
+        SignIn {
+            email: email.into(),
+            secret: Secret::Password {
+                imap: "imap.example.com".into(),
+                smtp: "smtp.example.com".into(),
+                password: "open sesame".into(),
+                smtp_password: None,
+            },
+        }
+    }
+
+    /// `setup` scans a code of `computer`'s, which gives `sign_ins`. What the computer was
+    /// told, and what the phone got.
+    fn scan(setup: &Arc<PhoneSetup>, computer: &Settings, sign_ins: &SignIns) -> (Hello, Vec<u8>) {
+        let offer = Offer::open_asking().unwrap();
+        let (scan, code) = (setup.clone(), offer.code().to_string());
+        let phone = std::thread::spawn(move || scan.receive(code, "Phone".into()));
+        let number = until(|| match offer.state() {
+            OfferState::Asking { number, .. } => Some(number),
+            _ => None,
+        });
+        let hello = offer.hello().unwrap();
+        let settings = nimbra_core::backup::export(computer, Default::default()).unwrap();
+        offer.give(&number, settings, sign_ins).unwrap();
+        (hello, phone.join().unwrap().unwrap())
+    }
+
+    /// A computer with one parcel for its phones, and what they said they have.
+    struct Desk(Mutex<Option<Parcel>>, Arc<Mutex<Vec<Hello>>>);
+
+    impl Reply for Desk {
+        fn parcel(&self, _: &str, hello: &Hello) -> Option<Parcel> {
+            locked(&self.1).push(hello.clone());
+            locked(&self.0).take()
+        }
+        fn kept(&self, _: &str, hello: &Hello) {
+            locked(&self.1).push(hello.clone());
+        }
+    }
+
+    #[test]
+    fn a_paired_computer_adds_what_is_new_and_changes_nothing_else() {
+        const ONE: &str = "pair.one@example.com";
+        const TWO: &str = "pair.two@example.com";
+        const THREE: &str = "pair.three@example.com";
+        let with = |emails: &[&str]| Settings {
+            accounts: emails
+                .iter()
+                .map(|email| imap_account(&format!("d-{email}"), email))
+                .collect(),
+            check_every: 900,
+            ..Settings::default()
+        };
+        let mark = nimbra_core::phone_setup::mail_mark;
+        let engine = engine_over(Settings::default());
+
+        // The first scan of an empty phone brings everything, the preferences too.
+        let port = phone_setup::free_port().unwrap();
+        let pairing = Pairing::new(port).unwrap();
+        let setup = PhoneSetup::new();
+        engine.tell_phone_setup(setup.clone());
+        let sign_ins = SignIns {
+            accounts: vec![password(ONE)],
+            pairing: Some(pairing.clone()),
+            ..SignIns::default()
+        };
+        let (hello, settings) = scan(&setup, &with(&[ONE]), &sign_ins);
+        assert_eq!((hello.name.as_str(), hello.pairings.len()), ("Phone", 0));
+        assert!(!hello.has.contains(&mark(ONE)));
+        engine.import_computer_settings(settings).unwrap();
+        assert_eq!(locked(&engine.settings).check_every, 900);
+        engine.keep_phone_sign_ins(setup);
+        let computers = engine.paired_computers();
+        assert_eq!(computers.len(), 1);
+        assert_eq!(computers[0].id, pairing.id);
+
+        // Its user sets it up in their own way.
+        engine
+            .change_settings(|settings| {
+                settings.check_every = 60;
+                settings.accounts[0].set_name("Mine");
+                Ok(())
+            })
+            .unwrap();
+
+        // Scanned again: what is here is named, and only the new one is added.
+        let setup = PhoneSetup::new();
+        engine.tell_phone_setup(setup.clone());
+        let sign_ins = SignIns {
+            accounts: vec![password(TWO)],
+            pairing: Some(pairing.clone()),
+            ..SignIns::default()
+        };
+        let (hello, settings) = scan(&setup, &with(&[ONE, TWO]), &sign_ins);
+        assert!(hello.has.contains(&mark(ONE)) && !hello.has.contains(&mark(TWO)));
+        assert!(hello.pairings.contains(&pairing.id));
+        let review = engine.review_computer_settings(settings.clone()).unwrap();
+        assert_eq!(
+            (&review.accounts[..], &review.added[..]),
+            (&[ONE.into()][..], &[TWO.into()][..])
+        );
+        assert_eq!(engine.import_computer_settings(settings).unwrap(), review);
+        assert_eq!(engine.keep_phone_sign_ins(setup).accounts.len(), 1);
+        assert_eq!(engine.paired_computers(), computers, "the same one");
+
+        // Nobody waits for it: nothing to say.
+        assert_eq!(engine.new_from_computers("Phone".into()), []);
+
+        // One added on the computer later comes by itself.
+        let parcel = Parcel {
+            settings: nimbra_core::backup::export(&with(&[THREE]), Default::default()).unwrap(),
+            sign_ins: SignIns {
+                accounts: vec![password(THREE)],
+                ..SignIns::default()
+            },
+        };
+        let said = Arc::new(Mutex::new(Vec::new()));
+        let desk = Desk(Mutex::new(Some(parcel)), said.clone());
+        phone_setup::keep_pairing(&pairing).unwrap();
+        let _delivery = Delivery::open(port, std::slice::from_ref(&pairing.id), desk).unwrap();
+        let given = engine.new_from_computers("Phone".into());
+        assert_eq!(given.len(), 1);
+        assert_eq!(given[0].added, [THREE]);
+        assert_eq!(given[0].computer, computers[0]);
+        let settings = locked(&engine.settings).clone();
+        let id = settings.accounts[2].id.clone();
+        assert_eq!(given[0].sign_ins.accounts, [id.clone()]);
+        let kept = servers::stored_password(&id).unwrap();
+        assert_eq!(kept.as_deref(), Some("open sesame"));
+        assert_eq!(
+            (settings.check_every, settings.accounts[0].name.as_str()),
+            (60, "Mine")
+        );
+        let now = until(|| locked(&said).get(1).cloned());
+        assert!(!locked(&said)[0].has.contains(&mark(THREE)));
+        assert!(now.has.contains(&mark(THREE)) && now.name == "Phone");
+        assert_eq!(
+            engine.new_from_computers("Phone".into()),
+            [],
+            "it has it all"
+        );
+
+        // Forgotten: not asked again, and its accounts stay.
+        engine.forget_computer(pairing.id.clone()).unwrap();
+        assert_eq!(engine.paired_computers(), []);
+        assert_eq!(engine.new_from_computers("Phone".into()), []);
+        assert_eq!(engine.accounts().len(), 3);
     }
 
     #[test]

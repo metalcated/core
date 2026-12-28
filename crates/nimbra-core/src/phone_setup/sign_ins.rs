@@ -14,7 +14,7 @@ use std::fmt;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-use super::{CalendarLook, CalendarSignIn};
+use super::{CalendarLook, CalendarSignIn, Pairing};
 use crate::accounts::Kind;
 use crate::settings::{AccountRef, Settings};
 use crate::{jmap, microsoft, servers};
@@ -75,6 +75,9 @@ pub struct SignIns {
     pub calendars: Vec<CalendarSignIn>,
     /// How the calendars of `calendars`, and of the mail accounts, look.
     pub looks: Vec<CalendarLook>,
+    /// What the phone keeps to get accounts that are added on the computer later.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pairing: Option<Pairing>,
 }
 
 #[derive(Deserialize)]
@@ -85,6 +88,8 @@ struct Read {
     calendars: Vec<serde_json::Value>,
     #[serde(default)]
     looks: Vec<serde_json::Value>,
+    #[serde(default)]
+    pairing: Option<serde_json::Value>,
 }
 
 pub(super) fn write(sign_ins: &SignIns) -> Result<Vec<u8>> {
@@ -106,6 +111,9 @@ pub(super) fn read(message: &[u8]) -> Result<SignIns> {
         accounts: known(read.accounts),
         calendars: known(read.calendars),
         looks: known(read.looks),
+        pairing: known(read.pairing.into_iter().collect())
+            .pop()
+            .and_then(Pairing::checked),
     })
 }
 
@@ -151,6 +159,18 @@ pub fn stored_sign_ins(
         })
     });
     signed_in.collect()
+}
+
+/// Whether a computer's sign-in would help this account: it is one a computer can give, and
+/// there is none here. Blocking (Keychain).
+pub fn lacks_sign_in(account: &AccountRef) -> bool {
+    let stored = match account.kind() {
+        Kind::Gmail => return false,
+        Kind::Imap => servers::stored_password(&account.id),
+        Kind::Microsoft => microsoft::stored_refresh_token(&account.id),
+        Kind::Jmap => jmap::stored_token(&account.id),
+    };
+    matches!(stored, Ok(None))
 }
 
 /// Keeps a computer's sign-ins for the accounts in `settings`, once its settings are in place
