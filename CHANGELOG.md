@@ -4,6 +4,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+## [0.1.132004] - 2026-12-28
+
 ### Added
 
 - **A phone that scanned a computer's code stays paired with it**, and gets the accounts added there later without another code. The computer hands it a key with the sign-ins (`phone_setup::Pairing`), which both keep in their keychain. `phone_setup::Delivery` waits on the local network with what the computer's user picked for a phone, only while there is something, and `phone_setup::collect` is the phone's side: it proves that it has the key, says what it has, and takes the rest sealed. Neither side names itself to the network. `PairedPhone` says for each account whether the phone has it, waits for it, or is not to have it. In the Swift and Kotlin APIs: `Engine::new_from_computers` asks for what is new, `paired_computers` lists them, and `forget_computer` ends one.
