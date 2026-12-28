@@ -2100,6 +2100,16 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func importGmailSignature(accountId: String, address: String) throws  -> String
     
     /**
+     * The inbox, as the path of a label made inside it starts ("INBOX": `create_label`
+     * with "INBOX/Work" makes Work there), to offer a new folder inside the inbox. `None`
+     * where the server keeps none there (Gmail, Proton Mail Bridge), or keeps
+     * every folder there, those at the top too. An account whose labels are inside the
+     * inbox already has it as they spell it. Opens the account; no network of its own
+     * (what is known so far when its folders were not listed yet).
+     */
+    func inboxFolder(accountId: String) throws  -> String?
+    
+    /**
      * Whether the account keeps tags beside its folders (an IMAP server that keeps its own
      * keywords; never Gmail, Proton Mail Bridge or an account that `folders_only`): its
      * `labels` then include tags (`Label::tag`), added and removed with `relabel` and the
@@ -5463,6 +5473,24 @@ open func importGmailSignature(accountId: String, address: String)throws  -> Str
             self.uniffiCloneHandle(),
         FfiConverterString.lower(accountId),
         FfiConverterString.lower(address),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The inbox, as the path of a label made inside it starts ("INBOX": `create_label`
+     * with "INBOX/Work" makes Work there), to offer a new folder inside the inbox. `None`
+     * where the server keeps none there (Gmail, Proton Mail Bridge), or keeps
+     * every folder there, those at the top too. An account whose labels are inside the
+     * inbox already has it as they spell it. Opens the account; no network of its own
+     * (what is known so far when its folders were not listed yet).
+     */
+open func inboxFolder(accountId: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_inbox_folder(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),uniffiCallStatus
     )
 })
 }
@@ -29611,6 +29639,19 @@ public func knownServers(email: String) -> Discovery?  {
 })
 }
 /**
+ * A label's or folder's own name with each "/" as one that looks the same and does not
+ * nest: a name is a path on every kind of account, so "Orders/Shipped" is Shipped inside
+ * Orders. For the app to offer where a "/" is typed. Memory only.
+ */
+public func lookAlikeSlash(name: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_func_look_alike_slash(
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+/**
  * Parses one raw RFC 5322 message (a `.eml`): its people, body as text blocks and HTML,
  * and attachments (whose ids are their position, for this message only). `None` when it
  * is not a message. Its `authenticity` is `unknown`: no provider of the user's took it in.
@@ -30303,6 +30344,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_func_known_servers() != 39027) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_func_look_alike_slash() != 11090) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_func_parse_message() != 21103) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -30823,6 +30867,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_import_gmail_signature() != 22459) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_inbox_folder() != 14360) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_keeps_tags() != 29413) {

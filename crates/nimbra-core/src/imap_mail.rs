@@ -2515,6 +2515,8 @@ pub struct Client {
     listed_at: Mutex<Option<Instant>>,
     /// How the server writes a folder inside another, as the folders were last listed.
     hierarchy: Mutex<Hierarchy>,
+    /// The inbox takes folders inside it, by the last listing (`inbox_takes_folders`).
+    inbox_takes: std::sync::atomic::AtomicBool,
     state: Mutex<State>,
     store: Mutex<Option<Arc<Store>>>,
     /// The index as it was last saved (its feed's place, `State::seq`, and
@@ -2865,6 +2867,7 @@ impl Client {
             listed: Mutex::new(Vec::new()),
             listed_at: Mutex::new(None),
             hierarchy: Mutex::new(Hierarchy::default()),
+            inbox_takes: std::sync::atomic::AtomicBool::new(false),
             state: Mutex::new(State::default()),
             store: Mutex::new(None),
             saved: Mutex::new(None),
@@ -3779,6 +3782,8 @@ impl Client {
             state.rescope(&folders);
             state.tell_known_apart(&folders);
         }
+        self.inbox_takes
+            .store(inbox_takes_folders(&names, &hierarchy), Ordering::Relaxed);
         *self.hierarchy.lock().unwrap() = hierarchy;
         *self.folders.lock().unwrap() = Some(folders.clone());
         *self.listed.lock().unwrap() = folders.clone();
@@ -8969,6 +8974,14 @@ impl Provider for Client {
             .collect()
     }
 
+    /// INBOX, on a server that takes folders inside it (`inbox_takes_folders`). Never on
+    /// Gmail's, where a label is beside the inbox, nor on Proton Mail Bridge, which keeps
+    /// the user's folders in its own Folders.
+    fn inbox_folder(&self) -> Option<String> {
+        (self.inbox_takes.load(Ordering::Relaxed) && !self.servers.is_gmail() && !self.is_bridge())
+            .then(|| "INBOX".to_string())
+    }
+
     fn done_is_archive(&self) -> bool {
         // Gmail's servers list Done from All Mail (`view_folders`).
         !self.servers.is_gmail()
@@ -11618,6 +11631,22 @@ impl Hierarchy {
         let joined = parts.join(&self.separator.to_string());
         Ok(format!("{}{}", self.prefix, encode_utf7(&joined)))
     }
+}
+
+/// Whether the server lets a folder be made inside the inbox, by its listing: it gives the
+/// inbox a separator (one without is flat) and does not mark it `\Noinferiors`. Not where
+/// every folder is inside the inbox already (`Hierarchy::prefix`): one at the top is there,
+/// and "INBOX/Work" would be a folder INBOX in it.
+fn inbox_takes_folders(names: &[&::imap::types::Name], hierarchy: &Hierarchy) -> bool {
+    hierarchy.prefix.is_empty()
+        && names.iter().any(|name| {
+            name.name().eq_ignore_ascii_case("INBOX")
+                && name.delimiter().is_some_and(|d| !d.is_empty())
+                && !name
+                    .attributes()
+                    .iter()
+                    .any(|a| matches!(a, imap_proto::NameAttribute::NoInferiors))
+        })
 }
 
 /// A label's path in its parts: "Finance / Taxes" is ["Finance", "Taxes"]. Each part is
@@ -15788,6 +15817,37 @@ mod tests {
         let names = session.list(Some(""), Some("*")).unwrap();
         let names: Vec<&::imap::types::Name> = names.iter().collect();
         listed_folders(&names, namespaces, false, false, false)
+    }
+
+    /// Whether the inbox takes folders by a LIST answer (`inbox_takes_folders`).
+    fn takes_inside(list: &str) -> bool {
+        let mut session = scripted_session(&format!("{list}a3 OK done\r\n"));
+        let names = session.list(Some(""), Some("*")).unwrap();
+        let names: Vec<&::imap::types::Name> = names.iter().collect();
+        let (_, hierarchy) = listed_folders(&names, &Namespaces::default(), false, false, false);
+        inbox_takes_folders(&names, &hierarchy)
+    }
+
+    #[test]
+    fn a_folder_goes_inside_the_inbox_where_the_server_takes_one() {
+        assert!(takes_inside(
+            "* LIST (\\HasNoChildren) \"/\" INBOX\r\n* LIST () \"/\" Sent\r\n"
+        ));
+        assert!(takes_inside(
+            "* LIST () \".\" INBOX\r\n* LIST () \".\" INBOX.Work\r\n* LIST () \".\" Sent\r\n"
+        ));
+        // The inbox takes none, by the server's word or as it has no separator.
+        assert!(!takes_inside(
+            "* LIST (\\Noinferiors) \"/\" INBOX\r\n* LIST () \"/\" Sent\r\n"
+        ));
+        assert!(!takes_inside(
+            "* LIST () NIL INBOX\r\n* LIST () \"/\" Sent\r\n"
+        ));
+        // Every folder is inside it already: one at the top is.
+        assert!(!takes_inside(
+            "* LIST () \".\" INBOX\r\n* LIST () \".\" INBOX.Sent\r\n* LIST () \".\" INBOX.Work\r\n"
+        ));
+        assert!(!takes_inside("* LIST () \"/\" Sent\r\n"), "not listed");
     }
 
     /// Each folder: its name, its role, and its shared mailbox's group, name and role there.

@@ -1454,6 +1454,9 @@ fn a_label_goes_inside_the_inbox() {
     // INBOX on the IMAP server they came from): it is the parent, never made again.
     let fake = Fake::start();
     let client = fake.client();
+    assert_eq!(client.inbox_folder(), None, "not known yet");
+    client.labels().unwrap();
+    assert_eq!(client.inbox_folder().as_deref(), Some("Inbox"));
     let trips = client.create_label("Inbox/Trips").unwrap();
     assert_eq!(trips.name, "Inbox/Trips");
     let again = client.create_label("inbox/trips").unwrap();

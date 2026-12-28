@@ -3447,6 +3447,15 @@ pub trait Provider: Send + Sync {
         Vec::new()
     }
     fn create_label(&self, name: &str) -> Result<Label>;
+    /// The inbox, as the path of a label made inside it starts ("INBOX": `create_label`
+    /// with "INBOX/Work" makes Work there), where the server lets the user's own folders be
+    /// inside it. `None` where it does not: Gmail and Proton Mail Bridge, a server that
+    /// says its inbox takes none, and one that keeps every folder inside the inbox, where
+    /// those at the top are in it already. Not blocking: what is known so far (`None`
+    /// before the folders are listed).
+    fn inbox_folder(&self) -> Option<String> {
+        None
+    }
     /// Whether the account keeps tags (`LabelKind::Tag`) beside its folders: an IMAP server
     /// that lets a client make its own keywords (INBOX's PERMANENTFLAGS has `\*`), and is
     /// neither Gmail nor Proton Mail Bridge nor seen to keep each message in one folder.

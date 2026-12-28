@@ -133,6 +133,14 @@ pub fn known_servers(email: String) -> Option<Discovery> {
     discover::known(&email).map(Discovery::from)
 }
 
+/// A label's or folder's own name with each "/" as one that looks the same and does not
+/// nest: a name is a path on every kind of account, so "Orders/Shipped" is Shipped inside
+/// Orders. For the app to offer where a "/" is typed. Memory only.
+#[uniffi::export]
+pub fn look_alike_slash(name: String) -> String {
+    nimbra_core::listing::look_alike_slash(&name)
+}
+
 /// The host of a JMAP `session_url` (with its port, when not 443) when it is of another
 /// organisation than the address `email`, as `JmapDiscovery::foreign_host` says it for one
 /// found: for a session URL typed in or kept. The app shows it and gets the user's

@@ -1038,6 +1038,9 @@ impl<P: Provider> Provider for Learning<P> {
     fn role_folders(&self) -> Vec<(crate::mail::Role, crate::mail::Label)> {
         self.inner.role_folders()
     }
+    fn inbox_folder(&self) -> Option<String> {
+        self.inner.inbox_folder()
+    }
     fn create_label(&self, name: &str) -> Result<Label> {
         self.inner.create_label(name)
     }

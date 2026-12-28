@@ -1647,6 +1647,16 @@ impl Provider for Client {
         mailboxes.role_folders()
     }
 
+    /// The Inbox, a mailbox as any other here: it holds the user's own (`make_label`). Not
+    /// blocking: `None` before the mailboxes are known, and for a shared account's client.
+    fn inbox_folder(&self) -> Option<String> {
+        if self.scope.is_some() {
+            return None;
+        }
+        let (_, mailboxes) = self.mailboxes.lock().unwrap().clone()?;
+        mailboxes.inbox_folder()
+    }
+
     /// Only where the server keeps each message in one mailbox (`maxMailboxesPerEmail` 1):
     /// Fastmail and most servers take several, so labels are labels. Not blocking: false
     /// before the session is known.

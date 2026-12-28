@@ -960,6 +960,20 @@ impl Engine {
         Ok(self.connect(&account_id)?.client.folders_only())
     }
 
+    /// The inbox, as the path of a label made inside it starts ("INBOX": `create_label`
+    /// with "INBOX/Work" makes Work there), to offer a new folder inside the inbox. `None`
+    /// where the server keeps none there (Gmail, Proton Mail Bridge), or keeps
+    /// every folder there, those at the top too. An account whose labels are inside the
+    /// inbox already has it as they spell it. Opens the account; no network of its own
+    /// (what is known so far when its folders were not listed yet).
+    pub fn inbox_folder(&self, account_id: String) -> Result<Option<String>> {
+        let open = self.connect(&account_id)?;
+        let meta: listing::Meta = open.store.load(listing::META).unwrap_or_default();
+        Ok(listing::inbox_holder(&meta.labels)
+            .map(str::to_string)
+            .or_else(|| open.client.inbox_folder()))
+    }
+
     /// Whether the account keeps tags beside its folders (an IMAP server that keeps its own
     /// keywords; never Gmail, Proton Mail Bridge or an account that `folders_only`): its
     /// `labels` then include tags (`Label::tag`), added and removed with `relabel` and the

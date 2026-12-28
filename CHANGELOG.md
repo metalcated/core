@@ -4,6 +4,11 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **A folder can be offered inside the inbox.** `Provider::inbox_folder` (`Engine::inbox_folder` in Swift and Kotlin) is how the path of a label made there starts ("INBOX"), so an app can offer the first one: until now it could only tell from one that was there. `None` where the server keeps none in the inbox (Gmail, Proton Mail Bridge, one that marks the inbox `\Noinferiors`), and where every folder is inside it already. `listing::inbox_holder` says how an account's labels spell the inbox they are in.
+- **A look-alike slash for a name with "/" in it.** A label's name is its path, so "Orders/Shipped" is Shipped inside Orders on every kind of account. `listing::look_alike_slash` (`lookAlikeSlash` in Swift and Kotlin) gives the name with a slash that looks the same and does not nest, for an app to offer.
+
 ## [0.1.132005] - 2026-12-28
 
 ### Added
