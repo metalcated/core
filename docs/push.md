@@ -1,6 +1,6 @@
 # Push
 
-New mail on iOS the moment it arrives, through Nimbra's push server (`https://push.nimbra.me`, the
+New mail on iOS the moment it arrives, through Mirador's push server (`https://push.nimbra.me`, the
 [push](https://github.com/nimbra-mail/push) repo). The server's API (its endpoints, limits and the
 APNs payloads it sends) is the push contract, kept with the server; this page is the engine's side
 of it. Only the iOS app uses push: the Mac app's sign-ins ask for what they always have.
@@ -25,7 +25,7 @@ of it. Only the iOS app uses push: the Mac app's sign-ins ask for what they alwa
 - **An account** (`enablePush(accountId:target:existing:)`, `renewPush`, `disablePush`). Pass the
   registration kept for the account as `existing` when enabling it again: it is ended first (at
   the server, and a Graph subscription at Graph, best effort), so no old one stays alive.
-  - Gmail: `users.watch` on the inbox (labels `INBOX`, `include`) for Nimbra's Pub/Sub topic (100
+  - Gmail: `users.watch` on the inbox (labels `INBOX`, `include`) for Mirador's Pub/Sub topic (100
     quota units), then `POST /v1/accounts` with the address, an access token (the server proves
     it with Google's tokeninfo and drops it), the hint and the watch's expiry. That token is a
     separate one, asked for by a refresh grant with `scope=…/auth/userinfo.email` alone, so the

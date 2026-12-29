@@ -5,12 +5,12 @@
 //!
 
 use nom::{
+    IResult,
     branch::alt,
     bytes::streaming::{tag, tag_no_case},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, tuple},
-    IResult,
 };
 
 use crate::parser::core::number;

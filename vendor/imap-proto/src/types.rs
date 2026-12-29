@@ -51,7 +51,7 @@ pub enum Response<'a> {
     Acl(Acl<'a>),
     ListRights(ListRights<'a>),
     MyRights(MyRights<'a>),
-    /// The personal, other users' and shared namespaces (RFC 2342). (Nimbra's addition.)
+    /// The personal, other users' and shared namespaces (RFC 2342). (Mirador's addition.)
     Namespace {
         personal: Vec<Namespace<'a>>,
         other: Vec<Namespace<'a>>,
@@ -930,7 +930,7 @@ impl<'a> QuotaResource<'a> {
 
 /// One namespace of a NAMESPACE response (https://tools.ietf.org/html/rfc2342#section-5):
 /// the prefix its mailboxes' names start with, and its hierarchy delimiter (`None` for a
-/// flat one). Extensions are read and left out. (Nimbra's addition.)
+/// flat one). Extensions are read and left out. (Mirador's addition.)
 #[derive(Debug, Eq, PartialEq, Hash, Clone)]
 pub struct Namespace<'a> {
     pub prefix: Cow<'a, str>,

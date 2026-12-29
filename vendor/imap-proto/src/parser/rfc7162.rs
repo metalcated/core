@@ -6,8 +6,8 @@
 //!
 
 use nom::{
-    bytes::streaming::tag_no_case, character::streaming::space1, combinator::opt, sequence::tuple,
-    IResult,
+    IResult, bytes::streaming::tag_no_case, character::streaming::space1, combinator::opt,
+    sequence::tuple,
 };
 
 use crate::parser::core::sequence_set;

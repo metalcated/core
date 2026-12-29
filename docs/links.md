@@ -1,33 +1,33 @@
 # Links to an email
 
-Desktop discussion: nimbra-mail/desktop#716. A link names one email, the way Apple Mail's
+Desktop discussion: metalcated/mirador-desktop#716. A link names one email, the way Apple Mail's
 `message://` links do, so it can be pasted into a to-do, a note, a GitHub issue or an AI
 assistant, and clicked to open the email again.
 
 ## The link
 
 ```
-nimbra://message/%3CCAF1x9z%2Bq@mail.gmail.com%3E
+mirador://message/%3CCAF1x9z%2Bq@mail.gmail.com%3E
 ```
 
-`nimbra://message/` and the email's **Message-ID** (RFC 5322), angle brackets included,
+`mirador://message/` and the email's **Message-ID** (RFC 5322), angle brackets included,
 percent-encoded except for letters, digits, `-._~` and `@` (`links::message_link`).
 
 The Message-ID is written into the email itself by whoever sent it, so the link holds:
 
 - in every folder the email moves to, archived, labelled, snoozed or re-threaded;
-- on every device and in every app that has the email, Nimbra's sync between devices
+- on every device and in every app that has the email, Mirador's sync between devices
   included, whatever made the link;
 - for every provider: Gmail, Microsoft, IMAP and JMAP.
 
 It stops finding the email only when the email is deleted for good, or its account is no
-longer in Nimbra. An email without a Message-ID has no link (`Row::message_id` is `None`),
-nor has one whose Message-ID IMAP made up from where it is (`<…@nimbra.invalid>`), which no
+longer in Mirador. An email without a Message-ID has no link (`Row::message_id` is `None`),
+nor has one whose Message-ID IMAP made up from where it is (`<…@mirador.invalid>`), which no
 other device would know.
 
-Reading one (`links::parse`) takes `nimbra://message/…` and `nimbra:message/…`, the scheme
+Reading one (`links::parse`) takes `mirador://message/…` and `mirador:message/…`, the scheme
 and the word `message` in any case, with or without the angle brackets. It refuses anything
-else: another kind (`nimbra://notification`, Windows' own), a broken escape, a Message-ID
+else: another kind (`mirador://notification`, Windows' own), a broken escape, a Message-ID
 with a space or a control character, one that is not ASCII (as `mail::is_message_id`), and
 anything longer than a header line can hold (998 bytes, `LINK_MOST` for the link).
 
@@ -44,7 +44,7 @@ forward.
 
 In an email's own text, the reader's blocks (`rich`) keep a link to an email, whether it is a
 link in the HTML or written out as text, and only one `links::parse` reads: any other
-`nimbra:` address is dropped, as every scheme but http, https and mailto is.
+`mirador:` address is dropped, as every scheme but http, https and mailto is.
 
 ## Finding the email
 
@@ -80,7 +80,7 @@ The app then opens the conversation it got back (`MailStore::thread`, or
 
 ## In the apps
 
-- **Desktop** registers `nimbra:` on the Mac, Windows and Linux, offers Copy link on a
+- **Desktop** registers `mirador:` on the Mac, Windows and Linux, offers Copy link on a
   conversation and on each message, and gives links to assistants over MCP (desktop's
   `docs/guide.md`, `docs/assistants.md`, `docs/platforms.md`).
 - **iOS and Android**: not yet. The engine's part (`links`, the store's index and

@@ -7,12 +7,12 @@
 use std::borrow::Cow;
 
 use nom::{
+    IResult,
     branch::alt,
     bytes::streaming::{escaped, tag_no_case, take_while1},
     character::streaming::{char, one_of},
     combinator::map,
     sequence::{delimited, preceded},
-    IResult,
 };
 
 use crate::{
@@ -31,7 +31,10 @@ pub(crate) fn msg_att_preview(i: &[u8]) -> IResult<&[u8], AttributeValue<'_>> {
         map(quoted_utf8, |q| Some(unescape(q))),
         map(literal, |l| Some(Cow::Borrowed(l))),
     ));
-    map(preceded(tag_no_case("PREVIEW "), text), AttributeValue::Preview)(i)
+    map(
+        preceded(tag_no_case("PREVIEW "), text),
+        AttributeValue::Preview,
+    )(i)
 }
 
 /// `quoted`, with 8-bit bytes in it too.
@@ -86,7 +89,10 @@ mod tests {
         );
         assert_eq!(
             msg_att_preview(b"PREVIEW {5}\r\nhello)"),
-            Ok((&b")"[..], AttributeValue::Preview(Some(Cow::Borrowed(b"hello")))))
+            Ok((
+                &b")"[..],
+                AttributeValue::Preview(Some(Cow::Borrowed(b"hello")))
+            ))
         );
         assert_eq!(
             msg_att_preview("PREVIEW \"Café\")".as_bytes()),

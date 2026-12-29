@@ -5,7 +5,7 @@
 //! or Quick Flag Changes Resynchronization
 //!
 
-use nom::{bytes::streaming::tag_no_case, sequence::tuple, IResult};
+use nom::{IResult, bytes::streaming::tag_no_case, sequence::tuple};
 
 use crate::{
     parser::core::{number_64, paren_delimited},

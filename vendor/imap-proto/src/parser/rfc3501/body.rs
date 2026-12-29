@@ -1,11 +1,11 @@
 use nom::{
+    IResult,
     branch::alt,
     bytes::streaming::{tag, tag_no_case},
     character::streaming::char,
     combinator::{map, opt},
     multi::many0,
     sequence::{delimited, preceded, terminated, tuple},
-    IResult,
 };
 use std::borrow::Cow;
 
@@ -59,7 +59,7 @@ pub fn msg_att_body_section(i: &[u8]) -> IResult<&[u8], AttributeValue<'_>> {
         tuple((
             tag_no_case("BODY"),
             section,
-            // Nimbra: some servers echo the partial range asked for (`<0.2048>`), not
+            // Mirador: some servers echo the partial range asked for (`<0.2048>`), not
             // only its start; the length is passed over.
             opt(delimited(
                 char('<'),

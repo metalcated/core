@@ -8,18 +8,18 @@
 use std::{borrow::Cow, collections::HashMap};
 
 use nom::{
+    IResult,
     branch::alt,
     bytes::complete::tag_no_case,
     character::complete::{char, space0, space1},
     combinator::map,
     multi::many0,
     sequence::{preceded, separated_pair, tuple},
-    IResult,
 };
 
 use crate::{
-    parser::core::{nil, nstring_utf8, string_utf8},
     Response,
+    parser::core::{nil, nstring_utf8, string_utf8},
 };
 
 // A single id parameter (field and value).

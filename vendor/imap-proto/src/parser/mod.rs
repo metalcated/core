@@ -1,5 +1,5 @@
 use crate::types::Response;
-use nom::{branch::alt, IResult};
+use nom::{IResult, branch::alt};
 
 pub mod core;
 

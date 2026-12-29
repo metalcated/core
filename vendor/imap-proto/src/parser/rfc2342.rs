@@ -3,20 +3,20 @@
 //!
 //! IMAP4 Namespace
 //!
-//! (Nimbra: no imap-proto release reads a NAMESPACE response, and the `imap` crate takes a
+//! (Mirador: no imap-proto release reads a NAMESPACE response, and the `imap` crate takes a
 //! line it cannot read for a BYE, which leaves the connection in the middle of the reply.)
 //!
 
 use std::borrow::Cow;
 
 use nom::{
+    IResult,
     branch::alt,
     bytes::complete::tag_no_case,
     character::complete::{char, space0, space1},
     combinator::{map, map_res},
     multi::{many0, many1},
     sequence::{delimited, preceded, tuple},
-    IResult,
 };
 
 use crate::{

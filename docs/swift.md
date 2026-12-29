@@ -1,16 +1,16 @@
 # The engine in Swift
 
-The iOS app uses nimbra-core as a Swift package, built from `crates/nimbra-ffi` with [UniFFI](https://mozilla.github.io/uniffi-rs). This page is how to depend on it, set it up, and which calls it has. [Building for iOS](../README.md#building-for-ios) has how the package is built.
+The iOS app uses mirador-core as a Swift package, built from `crates/mirador-ffi` with [UniFFI](https://mozilla.github.io/uniffi-rs). This page is how to depend on it, set it up, and which calls it has. [Building for iOS](../README.md#building-for-ios) has how the package is built.
 
 ## Depending on it
 
-The iOS app ([ios](https://github.com/nimbra-mail/ios)) depends on the Swift package by this repo's URL, in
+The iOS app ([ios](https://github.com/metalcated/mirador-ios)) depends on the Swift package by this repo's URL, in
 `project.yml`; SwiftPM takes the release's XCFramework by URL and checksum, without building Rust:
 
 ```yaml
 packages:
-  NimbraCore:
-    url: https://github.com/nimbra-mail/core
+  MiradorCore:
+    url: https://github.com/metalcated/mirador-core
     exactVersion: <version>
 ```
 
@@ -19,7 +19,7 @@ packages:
 In Swift:
 
 ```swift
-import NimbraCore
+import MiradorCore
 
 let engine = try Engine(
     config: EngineConfig(googleClientId: googleId, googleClientSecret: nil, microsoftClientId: microsoftId),

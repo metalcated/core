@@ -1,0 +1,40 @@
+[package]
+name = "mirador-ffi"
+version = "0.1.132009"
+edition = "2024"
+description = "Mirador's mail engine for Swift: a UniFFI facade over mirador-core."
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+# `lib` for Rust tests, `staticlib` for the iOS XCFramework, `cdylib` for generating the
+# Swift bindings from the library's metadata.
+crate-type = ["lib", "staticlib", "cdylib"]
+name = "mirador_ffi"
+
+[[bin]]
+# Generates the Swift bindings (`scripts/build-ios-core.sh`). Host only.
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+mirador-core = { path = "../mirador-core" }
+# The calendar engine the desktop app runs, a crate of its repository without any UI, network
+# or disk. Raise `rev` to take a newer one; the tests below name the same.
+mirador-calendar = { git = "https://github.com/metalcated/mirador-desktop", rev = "7dc38739c9e15e3463c986061a1874a497b076e8" }
+# The time zones the calendar reads: the system's, and these where it gives an app none.
+jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
+anyhow = "1.0.105"
+chrono = "0.4.45"
+keyring-core = "1.1"
+serde_json = "1.0.154"
+uniffi = "0.33"
+
+[dev-dependencies]
+mirador-calendar = { git = "https://github.com/metalcated/mirador-desktop", rev = "7dc38739c9e15e3463c986061a1874a497b076e8", features = ["testing"] }
+mirador-core = { path = "../mirador-core", features = ["test-support"] }
+url = "2.5.9"

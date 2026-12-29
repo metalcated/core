@@ -2421,9 +2421,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
-name = "nimbra-calendar"
+name = "mirador-calendar"
 version = "0.1.0"
-source = "git+https://github.com/metalcated/desktop?rev=7dc38739c9e15e3463c986061a1874a497b076e8#7dc38739c9e15e3463c986061a1874a497b076e8"
+source = "git+https://github.com/metalcated/mirador-desktop?rev=7dc38739c9e15e3463c986061a1874a497b076e8#7dc38739c9e15e3463c986061a1874a497b076e8"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -2436,7 +2436,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nimbra-core"
+name = "mirador-core"
 version = "0.1.132009"
 dependencies = [
  "anyhow",
@@ -2486,15 +2486,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "nimbra-ffi"
+name = "mirador-ffi"
 version = "0.1.132009"
 dependencies = [
  "anyhow",
  "chrono",
  "jiff",
  "keyring-core",
- "nimbra-calendar",
- "nimbra-core",
+ "mirador-calendar",
+ "mirador-core",
  "serde_json",
  "uniffi",
  "url",

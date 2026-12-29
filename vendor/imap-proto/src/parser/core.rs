@@ -1,16 +1,16 @@
 use nom::{
+    IResult,
     branch::alt,
     bytes::streaming::{escaped, tag, tag_no_case, take, take_while, take_while1},
     character::streaming::{char, digit1, one_of, space0},
     combinator::{map, map_res, opt},
     multi::{separated_list0, separated_list1},
     sequence::{delimited, preceded, tuple},
-    IResult,
 };
 
 use std::{
     borrow::Cow,
-    str::{from_utf8, FromStr},
+    str::{FromStr, from_utf8},
 };
 
 // ----- number -----
@@ -71,7 +71,7 @@ pub fn string_utf8(i: &[u8]) -> IResult<&[u8], &str> {
 
 // string bytes as text: UTF-8, else Latin-1
 //
-// Nimbra: servers such as Dovecot hand on a file name as its message has it, and older
+// Mirador: servers such as Dovecot hand on a file name as its message has it, and older
 // mail programs wrote umlauts there as raw Latin-1 bytes. Refusing them fails the whole
 // FETCH.
 pub fn string_text(i: &[u8]) -> IResult<&[u8], Cow<'_, str>> {
@@ -87,7 +87,7 @@ fn text_of(bytes: &[u8]) -> Cow<'_, str> {
 
 // quoted = DQUOTE *QUOTED-CHAR DQUOTE
 //
-// Nimbra: a QUOTED-CHAR may also be any byte from 0x80 up, as IMAP4rev2 (RFC 9051) allows
+// Mirador: a QUOTED-CHAR may also be any byte from 0x80 up, as IMAP4rev2 (RFC 9051) allows
 // UTF-8 there. Servers such as QQ Mail send a header's raw 8-bit text quoted.
 pub fn quoted(i: &[u8]) -> IResult<&[u8], &[u8]> {
     delimited(
