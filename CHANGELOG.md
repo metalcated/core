@@ -4,6 +4,10 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Fixed
+
+- **Focused, Other and the other parts of the inbox open from the kept inbox.** The first time one is opened (the inbox was just divided), its list starts from what the kept inbox has, as far down as that goes (`MailStore::page`). Until the background download had all of All Mail, it was asked of the server first, so on a large account or with a slow server it stayed empty for minutes. Picking its threads no longer reads the whole store either.
+
 ## [0.1.132008] - 2026-12-28
 
 ### Added

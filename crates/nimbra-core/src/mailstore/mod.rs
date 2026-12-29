@@ -2140,6 +2140,18 @@ fn kept_for(db: &Connection, kept: &Mailbox, since: Option<i64>) -> Result<Vec<K
     Ok(threads)
 }
 
+/// The threads a kept mailbox lists, however far down.
+fn members_of(db: &Connection, name: &str) -> Result<Vec<Kept>> {
+    let mut listed = db.prepare_cached(&format!(
+        "SELECT {COLUMNS} FROM members m JOIN threads t ON t.rowid = m.thread {NO_CONTENTS}
+         WHERE m.mailbox = ?1"
+    ))?;
+    let threads = listed
+        .query_map(params![name], read_stored)?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(threads)
+}
+
 /// The threads a mailbox never listed starts with, picked on a reader (`adoption`) so the
 /// write that adopts it (`adopt`) only adds them.
 struct Adoption {
@@ -2156,8 +2168,9 @@ struct Adoption {
 const CLOCK_SLACK_MS: i64 = 5 * 60 * 1000;
 
 /// Whether a mailbox can be adopted (`adopt`): never listed, part of All Mail
-/// (`borrows_all_mail`), and the fill has that All Mail down to the window. That All
-/// Mail when it can.
+/// (`borrows_all_mail`), and the fill has that All Mail down to the window. A part of the
+/// inbox (`in_inbox`) can before that too, as soon as the inbox itself is kept: it goes
+/// as far down as the inbox does. The mailbox it is adopted from, when it can.
 fn adoptable(
     db: &Connection,
     name: &str,
@@ -2171,14 +2184,49 @@ fn adoptable(
     {
         return Ok(None);
     }
-    let Some(all) = mailbox(db, &all_mail_of(lists_messages(name)))? else {
+    if let Some(all) = mailbox(db, &all_mail_of(lists_messages(name)))?
+        && down_to_window(db, &all)?
+    {
+        return Ok(Some(all));
+    }
+    if !in_inbox(view) {
+        return Ok(None);
+    }
+    let Some(inbox) = inbox_of(db, lists_messages(name))? else {
         return Ok(None);
     };
-    Ok(down_to_window(db, &all)?.then_some(all))
+    // The feed expired and the inbox waits to be listed again: what it has may be long
+    // gone, and a mailbox started from it now would not be on that relist's list.
+    let waits = get_value::<network::RelistDue>(db, RELIST_DUE)?
+        .is_some_and(|due| due.names.contains(&inbox.name));
+    Ok((!waits && (inbox.complete || inbox.edge.is_some())).then_some(inbox))
+}
+
+/// Whether a mailbox is a part of the inbox: every thread in it is in the inbox too
+/// (Focused and Other, and the other inbox categories).
+fn in_inbox(view: View) -> bool {
+    matches!(
+        view,
+        View::Primary
+            | View::Updates
+            | View::Promotions
+            | View::Social
+            | View::Priority
+            | View::Other
+    )
+}
+
+/// The kept inbox, of conversations or of messages one by one (`messages`).
+fn inbox_of(db: &Connection, messages: bool) -> Result<Option<Mailbox>> {
+    match stored_name_of(View::Inbox, None, messages) {
+        Some(name) => mailbox(db, &name),
+        None => Ok(None),
+    }
 }
 
 /// Picks what a mailbox never listed would start with (`adopt`), when it can be adopted.
-/// Reads every kept thread of its kind: on a reader, never the writer.
+/// Reads every kept thread of its kind, or of a part of the inbox those the kept inbox
+/// lists: on a reader, never the writer.
 fn adoption(
     db: &Connection,
     name: &str,
@@ -2192,7 +2240,17 @@ fn adoption(
     let seen_ms: Option<i64> =
         db.query_row("SELECT max(fetched_ms) FROM threads", [], |r| r.get(0))?;
     let wanted = Mailbox::new(name, view, label_id, archive_done(db)?);
-    let members = kept_for(db, &wanted, None)?
+    // A kept mailbox lists every kept thread it takes, however far down (`add_mailbox`,
+    // `place`), so nothing of the inbox is missed.
+    let inbox = match in_inbox(view) {
+        true => inbox_of(db, wanted.messages)?,
+        false => None,
+    };
+    let kept = match inbox {
+        Some(inbox) => members_of(db, &inbox.name)?,
+        None => kept_for(db, &wanted, None)?,
+    };
+    let members = kept
         .into_iter()
         .filter(|kept| wanted.takes(&kept.summary))
         .map(|kept| kept.rowid)
@@ -2201,8 +2259,8 @@ fn adoption(
 }
 
 /// Starts keeping a mailbox never listed from what the store has, as far down as All
-/// Mail, when it can be adopted (`adoptable`): it opens without the server, and `sync`
-/// keeps it up to date. A list of messages one by one (`stored_messages_name`) is adopted
+/// Mail (or the inbox, for a part of it), when it can be adopted (`adoptable`): it opens
+/// without the server, and `sync` keeps it up to date. A list of messages one by one (`stored_messages_name`) is adopted
 /// so from the messages' All Mail. Its threads are those `adoption` picked, with any kept
 /// since asked again, so the writer never reads the whole store. Whether it did.
 fn adopt(
@@ -2213,7 +2271,7 @@ fn adopt(
     shared: Option<bool>,
     picked: Adoption,
 ) -> Result<bool> {
-    let Some(all) = adoptable(tx, name, view, label_id, shared)? else {
+    let Some(from) = adoptable(tx, name, view, label_id, shared)? else {
         return Ok(false);
     };
     let added = insert_mailbox(tx, name, view, label_id)?;
@@ -2229,7 +2287,25 @@ fn adopt(
     // Kept since (or the store had none): listed as they are now, in or out.
     let since = picked.seen_ms.map(|seen| seen - CLOCK_SLACK_MS);
     place_in(tx, &added, &kept_for(tx, &added, since)?)?;
-    set_edge(tx, name, all.edge, None, all.complete, all.at_window)?;
+    if in_inbox(view)
+        && let Some(inbox) = inbox_of(tx, added.messages)?
+    {
+        // One the inbox no longer lists (`network::reconcile`) may still be kept as if in it.
+        tx.execute(
+            "DELETE FROM members WHERE mailbox = ?1
+               AND thread NOT IN (SELECT thread FROM members WHERE mailbox = ?2)",
+            params![name, inbox.name],
+        )?;
+    }
+    set_edge(tx, name, from.edge, None, from.complete, from.at_window)?;
+    if from.stale {
+        // The inbox is checked again as it is paged (`network::relist`), past its edge: so
+        // is this, which starts at the same place.
+        tx.execute(
+            "UPDATE mailboxes SET stale = 1 WHERE name = ?1",
+            params![name],
+        )?;
+    }
     Ok(true)
 }
 

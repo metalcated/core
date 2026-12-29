@@ -10,7 +10,7 @@ use rusqlite::{Transaction, params};
 
 use super::{
     Cursor, HISTORY, MESSAGES_DUE, MailStore, Mailbox, PAST_WINDOW, RELIST_DUE, add_mailbox,
-    all_mail_of, cutoff_of, delete_messages_of, delete_thread, get_value, in_window,
+    all_mail_of, cutoff_of, delete_messages_of, delete_thread, get_value, in_inbox, in_window,
     lists_messages, mailbox, mailboxes, names_recipient, note_done, past_window_in, place,
     put_thread, set_edge, set_value, shown_down_to, stored_name, stored_name_of, stored_thread,
 };
@@ -328,6 +328,10 @@ pub(crate) fn extend(
             // (`keep_messages_all_mail`): from the top. (`page_after` below counts
             // conversations.)
             None if kept.messages => None,
+            // A part of the inbox started from the inbox (`adopt`): from the top too.
+            // Sorted since, the server's may hold fewer of the same threads: counting
+            // past as many as are kept here would skip some.
+            None if in_inbox(kept.view) => None,
             // Imported: where the page after them is.
             None => match listed_count(db, kept)? {
                 0 => None,
