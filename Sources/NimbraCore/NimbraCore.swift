@@ -1566,6 +1566,12 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func chooseSenderCategory(accountId: String, address: String, category: InboxCategory?) throws 
     
     /**
+     * Whether every account's inbox is divided into Focused and Other
+     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     */
+    func focusedInbox()  -> Bool
+    
+    /**
      * How the account's inbox is divided and which of it notifies. Without
      * `EngineConfig::inbox_categories`, as every account is then: Gmail's categories, off
      * for the rest. Memory only.
@@ -1589,6 +1595,15 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * `EngineConfig::inbox_categories`. Disk.
      */
     func setCategoryStyle(accountId: String, style: CategoryStyle) throws 
+    
+    /**
+     * Divides every account's inbox into Focused and Other (`ImportantOther`), whatever was
+     * chosen for each, and that of an account added later; or no longer, but for one set to
+     * `Categories` since. `set_category_style` after it sets one account apart. Ask for
+     * `mailboxes` and `inbox_categories` again. In the settings backup. `Unsupported`
+     * without `EngineConfig::inbox_categories`. Disk.
+     */
+    func setFocusedInbox(on: Bool) throws 
     
     /**
      * Notifies only about the account's important inbox mail, or about all of it:
@@ -4428,6 +4443,19 @@ open func chooseSenderCategory(accountId: String, address: String, category: Inb
 }
     
     /**
+     * Whether every account's inbox is divided into Focused and Other
+     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     */
+open func focusedInbox() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_focused_inbox(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * How the account's inbox is divided and which of it notifies. Without
      * `EngineConfig::inbox_categories`, as every account is then: Gmail's categories, off
      * for the rest. Memory only.
@@ -4473,6 +4501,22 @@ open func setCategoryStyle(accountId: String, style: CategoryStyle)throws   {try
             self.uniffiCloneHandle(),
         FfiConverterString.lower(accountId),
         FfiConverterTypeCategoryStyle_lower(style),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Divides every account's inbox into Focused and Other (`ImportantOther`), whatever was
+     * chosen for each, and that of an account added later; or no longer, but for one set to
+     * `Categories` since. `set_category_style` after it sets one account apart. Ask for
+     * `mailboxes` and `inbox_categories` again. In the settings backup. `Unsupported`
+     * without `EngineConfig::inbox_categories`. Disk.
+     */
+open func setFocusedInbox(on: Bool)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_focused_inbox(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(on),uniffiCallStatus
     )
 }
 }
@@ -13183,7 +13227,7 @@ public struct InboxCategories: Equatable, Hashable {
     /**
      * What a sender's "Always show in…" offers after Automatic, in order, as the Mac's
      * menu: with `Categories`, `People`, `Forums` (say Notifications) and `Newsletters`;
-     * with `ImportantOther`, `Updates` (say Important) and `Forums` (say Other). Empty
+     * with `ImportantOther`, `Updates` (say Focused) and `Forums` (say Other). Empty
      * while Nimbra does not sort the account's inbox (its categories are off, or it is
      * Gmail's and not sorted there): offer nothing.
      */
@@ -13201,7 +13245,7 @@ public struct InboxCategories: Equatable, Hashable {
         /**
          * What a sender's "Always show in…" offers after Automatic, in order, as the Mac's
          * menu: with `Categories`, `People`, `Forums` (say Notifications) and `Newsletters`;
-         * with `ImportantOther`, `Updates` (say Important) and `Forums` (say Other). Empty
+         * with `ImportantOther`, `Updates` (say Focused) and `Forums` (say Other). Empty
          * while Nimbra does not sort the account's inbox (its categories are off, or it is
          * Gmail's and not sorted there): offer nothing.
          */choices: [InboxCategory]) {
@@ -20505,7 +20549,8 @@ public enum CategoryStyle: Equatable, Hashable {
      */
     case categories
     /**
-     * `Mailbox::Priority` (Important: people and one-off system mail) and `Mailbox::Other`.
+     * `Mailbox::Priority` (Focused: people, one-off system mail and all else that is not in
+     * Other) and `Mailbox::Other` (newsletters, offers and lists).
      */
     case importantOther
 
@@ -22357,8 +22402,9 @@ public enum Mailbox: Equatable, Hashable {
     case split(category: SplitCategory
     )
     /**
-     * The inbox's important mail: people, and one-off system mail. With `Other`, an inbox
-     * divided in two (`CategoryStyle::ImportantOther`).
+     * Focused, the inbox's important mail: people, one-off system mail, and all else that
+     * is not in `Other`. With it, an inbox divided in two
+     * (`CategoryStyle::ImportantOther`).
      */
     case priority
     /**
@@ -30733,6 +30779,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() != 8538) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_focused_inbox() != 32928) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_inbox_categories() != 45373) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -30740,6 +30789,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_set_category_style() != 6293) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_focused_inbox() != 53317) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_set_important_only() != 27750) {
