@@ -1045,11 +1045,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_focused_inbox(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_inbox_categories(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_sender_category(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_set_category_style(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_focused_inbox(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_set_important_only(
     ): Int
@@ -1708,11 +1712,15 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_choose_sender_category(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,`category`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_focused_inbox(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Byte
     external fun uniffi_nimbra_ffi_fn_method_engine_inbox_categories(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_sender_category(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_set_category_style(`ptr`: Long,`accountId`: RustBuffer.ByValue,`style`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_focused_inbox(`ptr`: Long,`on`: Byte,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_set_important_only(`ptr`: Long,`accountId`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: Pointer, 
     ): Unit
@@ -2844,6 +2852,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() and 0xFFFF) != 8538) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_focused_inbox() and 0xFFFF) != 32928) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_inbox_categories() and 0xFFFF) != 45373) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2851,6 +2862,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_category_style() and 0xFFFF) != 6293) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_focused_inbox() and 0xFFFF) != 53317) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_important_only() and 0xFFFF) != 27750) {
@@ -5273,6 +5287,12 @@ public interface EngineInterface {
     fun `chooseSenderCategory`(`accountId`: kotlin.String, `address`: kotlin.String, `category`: InboxCategory?)
     
     /**
+     * Whether every account's inbox is divided into Focused and Other
+     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     */
+    fun `focusedInbox`(): kotlin.Boolean
+    
+    /**
      * How the account's inbox is divided and which of it notifies. Without
      * `EngineConfig::inbox_categories`, as every account is then: Gmail's categories, off
      * for the rest. Memory only.
@@ -5296,6 +5316,15 @@ public interface EngineInterface {
      * `EngineConfig::inbox_categories`. Disk.
      */
     fun `setCategoryStyle`(`accountId`: kotlin.String, `style`: CategoryStyle)
+    
+    /**
+     * Divides every account's inbox into Focused and Other (`ImportantOther`), whatever was
+     * chosen for each, and that of an account added later; or no longer, but for one set to
+     * `Categories` since. `set_category_style` after it sets one account apart. Ask for
+     * `mailboxes` and `inbox_categories` again. In the settings backup. `Unsupported`
+     * without `EngineConfig::inbox_categories`. Disk.
+     */
+    fun `setFocusedInbox`(`on`: kotlin.Boolean)
     
     /**
      * Notifies only about the account's important inbox mail, or about all of it:
@@ -8500,6 +8529,23 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
+     * Whether every account's inbox is divided into Focused and Other
+     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     */override fun `focusedInbox`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_focused_inbox(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * How the account's inbox is divided and which of it notifies. Without
      * `EngineConfig::inbox_categories`, as every account is then: Gmail's categories, off
      * for the rest. Memory only.
@@ -8558,6 +8604,27 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         
         FfiConverterString.lower(`accountId`),
         FfiConverterTypeCategoryStyle.lower(`style`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Divides every account's inbox into Focused and Other (`ImportantOther`), whatever was
+     * chosen for each, and that of an account added later; or no longer, but for one set to
+     * `Categories` since. `set_category_style` after it sets one account apart. Ask for
+     * `mailboxes` and `inbox_categories` again. In the settings backup. `Unsupported`
+     * without `EngineConfig::inbox_categories`. Disk.
+     */
+    @Throws(NimbraException::class)override fun `setFocusedInbox`(`on`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_focused_inbox(
+        it,
+        
+        FfiConverterBoolean.lower(`on`),_status)
 }
     }
     
@@ -18112,7 +18179,7 @@ data class InboxCategories (
     /**
      * What a sender's "Always show in…" offers after Automatic, in order, as the Mac's
      * menu: with `Categories`, `People`, `Forums` (say Notifications) and `Newsletters`;
-     * with `ImportantOther`, `Updates` (say Important) and `Forums` (say Other). Empty
+     * with `ImportantOther`, `Updates` (say Focused) and `Forums` (say Other). Empty
      * while Nimbra does not sort the account's inbox (its categories are off, or it is
      * Gmail's and not sorted there): offer nothing.
      */
@@ -23750,7 +23817,8 @@ enum class CategoryStyle {
      */
     CATEGORIES,
     /**
-     * `Mailbox::Priority` (Important: people and one-off system mail) and `Mailbox::Other`.
+     * `Mailbox::Priority` (Focused: people, one-off system mail and all else that is not in
+     * Other) and `Mailbox::Other` (newsletters, offers and lists).
      */
     IMPORTANT_OTHER;
 
@@ -25157,8 +25225,9 @@ sealed class Mailbox {
     }
     
     /**
-     * The inbox's important mail: people, and one-off system mail. With `Other`, an inbox
-     * divided in two (`CategoryStyle::ImportantOther`).
+     * Focused, the inbox's important mail: people, one-off system mail, and all else that
+     * is not in `Other`. With it, an inbox divided in two
+     * (`CategoryStyle::ImportantOther`).
      */
     object Priority : Mailbox()
     

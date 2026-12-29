@@ -18,7 +18,7 @@ use crate::mail::Summary;
 
 /// Bumped when the same mail can be sorted otherwise, for kept lists to take the
 /// categories afresh (`imap_mail::Client::resort`).
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 /// What a message's headers say it is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -82,7 +82,9 @@ impl Category {
 /// What a message's headers (`header`: a header's value by name, `None` when missing), its
 /// sender's address and its `subject` say it is. An unsubscribe link alone is no
 /// newsletter: receipts, statements and alerts carry one too; one-click unsubscribing
-/// (RFC 8058), which mail sent in bulk must offer, is. Mail sent in bulk whose subject
+/// (RFC 8058), which mail sent in bulk must offer, is, and so is the link in mail from a
+/// marketing service (`MAILINGS`). A sender named for what it sends (`newsletter@`,
+/// `offers@`: `mailing_address`) needs no header. Mail sent in bulk whose subject
 /// says it is about something of the account's own (`hints::about_own`: an order, a
 /// payment, a code) is a system's to the account alone, as some shops send their receipts
 /// as they send their offers.
@@ -117,7 +119,20 @@ pub const SHAPE_HEADERS: &[&str] = &[
     "X-CSA-Complaints",
     "X-MSYS-API",
     "X-MarketoID",
+    "X-Campaign",
+    "X-CampaignID",
     "Reply-To",
+];
+
+/// The marks of a campaign: of the services that send marketing for others (Mailchimp,
+/// Marketo, Salesforce Marketing Cloud), and the ones named for it. Beside an unsubscribe
+/// link they say newsletter; alone, some of these services send receipts too.
+const MAILINGS: &[&str] = &[
+    "X-MC-User",
+    "X-MarketoID",
+    "X-SFMC-Stack",
+    "X-Campaign",
+    "X-CampaignID",
 ];
 
 fn headers_shape<'a>(header: impl Fn(&str) -> Option<&'a str>, from: &str) -> Shape {
@@ -135,6 +150,12 @@ fn headers_shape<'a>(header: impl Fn(&str) -> Option<&'a str>, from: &str) -> Sh
         return Shape::Listed;
     }
     if has("List-Unsubscribe-Post") {
+        return Shape::Bulk;
+    }
+    if has("List-Unsubscribe") && MAILINGS.iter().any(|mark| has(mark)) {
+        return Shape::Bulk;
+    }
+    if mailing_address(from) {
         return Shape::Bulk;
     }
     let auto_submitted = header("Auto-Submitted")
@@ -157,6 +178,8 @@ fn headers_shape<'a>(header: impl Fn(&str) -> Option<&'a str>, from: &str) -> Sh
         "X-CSA-Complaints",
         "X-MSYS-API",
         "X-MarketoID",
+        "X-Campaign",
+        "X-CampaignID",
     ]
     .into_iter()
     .any(has);
@@ -208,6 +231,43 @@ fn automated_address(address: &str) -> bool {
         .any(|word| ROLE_WORDS.contains(&word))
 }
 
+/// An address that says it sends newsletters or offers: a word of its name
+/// (`newsletter@shop.example`, `shop-offers@…`), or the part of the domain mail is sent from
+/// (`hello@news.shop.example`), never the domain itself (`ana@news.example`).
+fn mailing_address(address: &str) -> bool {
+    let address = address.trim().to_ascii_lowercase();
+    let (local, domain) = address.rsplit_once('@').unwrap_or((&address, ""));
+    let named = |part: &str| {
+        part.split(['-', '_', '.', '+'])
+            .any(|word| MAILING_WORDS.contains(&word))
+    };
+    let mut labels: Vec<&str> = domain.split('.').collect();
+    // Without the domain and its ending. One with a longer ending (`news.co.uk`) keeps its
+    // own name among the parts, so two letters and a short word before them are both left.
+    let ending = match labels.as_slice() {
+        [.., second, country] if country.len() == 2 && second.len() <= 3 => 3,
+        _ => 2,
+    };
+    labels.truncate(labels.len().saturating_sub(ending));
+    named(local) || labels.iter().any(|label| named(label))
+}
+
+const MAILING_WORDS: &[&str] = &[
+    "news",
+    "newsletter",
+    "newsletters",
+    "marketing",
+    "promo",
+    "promos",
+    "promotion",
+    "promotions",
+    "offers",
+    "deals",
+    "digest",
+    "webinar",
+    "webinars",
+];
+
 const ROLE_WORDS: &[&str] = &[
     "alert",
     "alerts",
@@ -254,15 +314,27 @@ fn of_sender(address: &str, shape: Shape, knows: &impl Knows) -> Category {
     }
 }
 
-/// A thread's category (`row`, with each message's `shapes`): Primary when the account
-/// wrote in it or it carries an invitation, else the highest of its senders'
-/// (`Category::rank`). Drafts and the account's own messages leave it to the others.
+/// A thread's category (`row`, with each message's `shapes`): the one its senders were put
+/// in, when each of them was; Primary when the account wrote in it or it carries an
+/// invitation; else the highest of its senders' (`Category::rank`). Drafts and the account's
+/// own messages leave it to the others.
 pub fn category(row: &Summary, knows: &impl Knows) -> Category {
     let own = |index: usize| {
         row.message_labels
             .get(index)
             .is_some_and(|labels| labels.iter().any(|l| l == "SENT" || l == "DRAFT"))
     };
+    // What the user said of them is above what Nimbra makes of the thread: mail they moved
+    // goes there though it was answered once, or invites to something.
+    let others = row
+        .senders
+        .iter()
+        .enumerate()
+        .filter(|(index, sender)| !sender.is_empty() && !own(*index) && !knows.is_me(sender));
+    let chosen: Option<Vec<Category>> = others.map(|(_, s)| knows.chosen(s)).collect();
+    if let Some(chosen) = chosen.and_then(|all| all.into_iter().max_by_key(|c| c.rank())) {
+        return chosen;
+    }
     if row.has_invite == Some(true) {
         return Category::Primary;
     }
@@ -481,6 +553,43 @@ mod tests {
     }
 
     #[test]
+    fn a_campaign_and_a_sender_named_for_newsletters_are_bulk() {
+        let person = "hello@shop.example";
+        let link = ("List-Unsubscribe", "<mailto:leave@shop.example>");
+        for mark in super::MAILINGS {
+            // Beside an unsubscribe link; without one it can be a receipt.
+            assert_eq!(shaped(&[link, (mark, "1")], person), Shape::Bulk, "{mark}");
+            assert_eq!(shaped(&[(mark, "1")], person), Shape::Automated, "{mark}");
+            assert!(SHAPE_HEADERS.contains(mark), "{mark} is not asked for");
+        }
+        for sender in [
+            "newsletter@paper.example",
+            "Shop-Offers@shop.example",
+            "news@shop.example",
+            "hello@news.shop.example",
+            "team@e-marketing.shop.co.uk",
+        ] {
+            assert_eq!(shaped(&[], sender), Shape::Bulk, "{sender}");
+        }
+        // A person at a paper, a word inside a name, and alerts are not.
+        for sender in ["ana@news.example", "ana@news.co.uk", "newsom@example.com"] {
+            assert_eq!(shaped(&[], sender), Shape::Plain, "{sender}");
+        }
+        assert_eq!(shaped(&[link], "alerts@host.example"), Shape::Automated);
+        assert_eq!(shaped(&[], "veeam@example.com"), Shape::Plain);
+        // Its subject still says what is the account's own.
+        let none = |_: &str| None;
+        assert_eq!(
+            shape(none, "news@shop.example", "Your order has shipped"),
+            Shape::Automated
+        );
+        assert_eq!(
+            shape(none, "news@shop.example", "This week at the shop"),
+            Shape::Bulk
+        );
+    }
+
+    #[test]
     fn a_service_notice_with_no_list_headers_is_automated() {
         let sender = "intuit@notices.example";
         // A numbered bounce host, as Marketo's.
@@ -573,6 +682,29 @@ mod tests {
         // Another sender still counts.
         assert_eq!(category(&row(&[person, news]), &book), Category::Primary);
         assert_eq!(category(&row(&[person]), &book), Category::Promotions);
+    }
+
+    #[test]
+    fn a_chosen_category_holds_where_the_account_answered_or_was_invited() {
+        let me = ("me@example.com", Shape::Plain, &["SENT"][..]);
+        let shop = ("team@shop.example", Shape::Automated, &[][..]);
+        let ana = ("ana@example.com", Shape::Plain, &[][..]);
+        let mut book = Book {
+            me: vec!["me@example.com"],
+            wrote: vec!["team@shop.example"],
+            ..Book::default()
+        };
+        let mut invited = row(&[shop]);
+        invited.has_invite = Some(true);
+        assert_eq!(category(&row(&[shop, me]), &book), Category::Primary);
+        assert_eq!(category(&invited, &book), Category::Primary);
+        book.chosen.insert("team@shop.example", Category::Forums);
+        assert_eq!(category(&row(&[shop, me]), &book), Category::Forums);
+        assert_eq!(category(&invited, &book), Category::Forums);
+        // Someone else in it was put nowhere: as if nothing was chosen.
+        assert_eq!(category(&row(&[shop, ana, me]), &book), Category::Primary);
+        // Only the account's own mail: nobody to have been put anywhere.
+        assert_eq!(category(&row(&[me]), &book), Category::Primary);
     }
 
     #[test]

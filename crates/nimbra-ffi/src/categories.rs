@@ -24,7 +24,8 @@ pub enum CategoryStyle {
     /// People, Notifications and Newsletters: `Mailbox::Split` with `Primary`, `Updates` and
     /// `Promotions`. What a Gmail account starts with.
     Categories,
-    /// `Mailbox::Priority` (Important: people and one-off system mail) and `Mailbox::Other`.
+    /// `Mailbox::Priority` (Focused: people, one-off system mail and all else that is not in
+    /// Other) and `Mailbox::Other` (newsletters, offers and lists).
     ImportantOther,
 }
 
@@ -93,7 +94,7 @@ pub struct InboxCategories {
     pub important_only: bool,
     /// What a sender's "Always show in…" offers after Automatic, in order, as the Mac's
     /// menu: with `Categories`, `People`, `Forums` (say Notifications) and `Newsletters`;
-    /// with `ImportantOther`, `Updates` (say Important) and `Forums` (say Other). Empty
+    /// with `ImportantOther`, `Updates` (say Focused) and `Forums` (say Other). Empty
     /// while Nimbra does not sort the account's inbox (its categories are off, or it is
     /// Gmail's and not sorted there): offer nothing.
     pub choices: Vec<InboxCategory>,
@@ -234,6 +235,29 @@ impl Engine {
                 .insert(account.id.clone(), style.into());
             Ok(())
         })
+    }
+
+    /// Whether every account's inbox is divided into Focused and Other
+    /// (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+    pub fn focused_inbox(&self) -> bool {
+        self.categories_on && locked(&self.settings).focused_inbox
+    }
+
+    /// Divides every account's inbox into Focused and Other (`ImportantOther`), whatever was
+    /// chosen for each, and that of an account added later; or no longer, but for one set to
+    /// `Categories` since. `set_category_style` after it sets one account apart. Ask for
+    /// `mailboxes` and `inbox_categories` again. In the settings backup. `Unsupported`
+    /// without `EngineConfig::inbox_categories`. Disk.
+    pub fn set_focused_inbox(&self, on: bool) -> Result<()> {
+        if !self.categories_on {
+            return Err(NimbraError::Unsupported);
+        }
+        self.change_settings(|settings| {
+            settings.set_focused_inbox(on);
+            Ok(())
+        })?;
+        self.tell_all_sorting();
+        Ok(())
     }
 
     /// Also sorts a Gmail account's inbox on Gmail itself, or no longer: automated mail
@@ -398,6 +422,46 @@ mod tests {
                 InboxCategory::Newsletters
             ]
         );
+    }
+
+    #[test]
+    fn one_switch_divides_every_inbox_and_one_added_later() {
+        use CategoryStyle::{ImportantOther, Off};
+        let mut engine = engine_over(Settings::default());
+        engine.categories_on = true;
+        let (gmail, _) = fake_account(&engine, "one@example.com");
+        let imap = fake_imap_account(&engine, "two@example.com");
+        let style = |engine: &Engine, id: &str| engine.inbox_categories(id.into()).unwrap().style;
+        let sorts = |engine: &Engine, id: &str| engine.sorts(&locked(&engine.settings), id);
+        engine.set_category_style(imap.clone(), Off).unwrap();
+        assert!(!engine.focused_inbox());
+        engine.set_focused_inbox(true).unwrap();
+        assert!(engine.focused_inbox());
+        for id in [&gmail, &imap] {
+            assert_eq!(style(&engine, id), ImportantOther);
+        }
+        assert_eq!(
+            split(&engine, &gmail),
+            [Mailbox::Inbox, Mailbox::Priority, Mailbox::Other]
+        );
+        assert!(sorts(&engine, &imap) && !sorts(&engine, &gmail), "by Gmail");
+        // One added later too, and then set apart.
+        let later = fake_imap_account(&engine, "three@example.com");
+        assert_eq!(style(&engine, &later), ImportantOther);
+        engine.set_category_style(later.clone(), Off).unwrap();
+        assert_eq!(style(&engine, &later), Off);
+        assert_eq!(style(&engine, &imap), ImportantOther);
+        engine.set_focused_inbox(false).unwrap();
+        assert!(!engine.focused_inbox() && !sorts(&engine, &imap));
+        for id in [&gmail, &imap, &later] {
+            assert_eq!(style(&engine, id), Off);
+        }
+        engine.categories_on = false;
+        assert!(matches!(
+            engine.set_focused_inbox(true),
+            Err(NimbraError::Unsupported)
+        ));
+        assert!(!engine.focused_inbox());
     }
 
     #[test]

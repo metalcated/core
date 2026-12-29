@@ -315,8 +315,9 @@ pub enum Mailbox {
     Split {
         category: SplitCategory,
     },
-    /// The inbox's important mail: people, and one-off system mail. With `Other`, an inbox
-    /// divided in two (`CategoryStyle::ImportantOther`).
+    /// Focused, the inbox's important mail: people, one-off system mail, and all else that
+    /// is not in `Other`. With it, an inbox divided in two
+    /// (`CategoryStyle::ImportantOther`).
     Priority,
     /// The rest of an inbox divided in two: lists and newsletters.
     Other,

@@ -2820,8 +2820,13 @@ mod tests {
                 Some(true)
             );
         }
-        // Not sorted yet, or archived: in neither part.
+        // Not sorted yet: in Focused, so it is never in neither part. Archived: in none.
         assert_eq!(View::Other.holds(&labels(&["INBOX"]), None), Some(false));
+        assert_eq!(View::Priority.holds(&labels(&["INBOX"]), None), Some(true));
+        assert_eq!(
+            View::Priority.holds(&labels(&["CATEGORY_UPDATES"]), None),
+            Some(false)
+        );
         assert_eq!(
             View::Other.holds(&labels(&["CATEGORY_UPDATES"]), None),
             Some(false)

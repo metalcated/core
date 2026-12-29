@@ -561,6 +561,7 @@ macro_rules! preferences {
 
 preferences! {
     notifications: bool,
+    focused_inbox: bool,
     notify_about: NotifyAbout,
     notify_sound: bool,
     notification_pictures: bool,
@@ -839,7 +840,12 @@ pub fn export_with(
                     .map(|mailbox| mailbox.address.clone())
                     .collect(),
                 mailboxes: account.mailboxes.clone(),
-                inbox_categories: settings.inbox_categories.get(id).copied(),
+                // Also what the switch for every account gives it (`focused_inbox`), for a
+                // version that does not know that one.
+                inbox_categories: match settings.inbox_categories.get(id) {
+                    Some(style) => Some(*style),
+                    None => settings.focused_inbox.then(|| settings.categories(account)),
+                },
                 important_only: settings.important_only.contains(id).then_some(true),
                 signatures: settings
                     .signatures
