@@ -735,6 +735,8 @@ pub(crate) const ROW: &[&str] = &[
     "header:X-CSA-Complaints",
     "header:X-MSYS-API",
     "header:X-MarketoID",
+    "header:X-Campaign",
+    "header:X-CampaignID",
     "header:Reply-To",
 ];
 

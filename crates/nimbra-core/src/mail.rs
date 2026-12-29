@@ -187,7 +187,9 @@ impl View {
             }
             View::Promotions => has("INBOX") && has("CATEGORY_PROMOTIONS"),
             View::Social => has("INBOX") && has("CATEGORY_SOCIAL"),
-            View::Priority => has("INBOX") && (has("CATEGORY_PERSONAL") || has("CATEGORY_UPDATES")),
+            // All of the inbox that is not in Other: one in no category (its headers not
+            // read yet, or a server that gave it none) is never in neither.
+            View::Priority => has("INBOX") && View::Other.holds(labels, None) == Some(false),
             View::Other => {
                 has("INBOX")
                     && !has("CATEGORY_PERSONAL")
@@ -2299,8 +2301,9 @@ pub enum View {
     Updates,
     Promotions,
     Social,
-    /// In the Important & Other style (`CategoryStyle::ImportantOther`): Important, the
-    /// inbox's People and its one-off system mail (Gmail's Updates); Other, the rest.
+    /// In the Focused and Other style (`CategoryStyle::ImportantOther`): Focused, the
+    /// inbox's People, its one-off system mail (Gmail's Updates) and what is in no
+    /// category; Other, the rest.
     Priority,
     Other,
     /// One of the user's own labels, by position in the fetched label list.

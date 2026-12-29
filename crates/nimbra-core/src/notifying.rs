@@ -236,7 +236,7 @@ pub fn new_important_mail(
 }
 
 /// Whether a thread with these labels is worth a notification under `style`: People and
-/// Notifications with Categories, Important with Important and Other. A thread not sorted
+/// Notifications with Categories, Focused with Focused and Other. A thread not sorted
 /// (no category label) always is, and so is one outside the inbox (Notify about: All
 /// folders): only the inbox is sorted.
 pub fn important(style: CategoryStyle, labels: &[String]) -> bool {

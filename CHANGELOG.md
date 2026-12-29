@@ -4,6 +4,16 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **One switch divides every inbox into Focused and Other.** `Settings::focused_inbox` (`Engine::focused_inbox` and `set_focused_inbox` in Swift and Kotlin) gives every account the two parts, one added later too; an account can still be set apart with `set_category_style`. In the settings backup and the phone setup.
+
+### Changed
+
+- **No inbox mail is in neither part.** `View::Priority` (Focused) holds all of the inbox that is not in `View::Other`, so a message whose headers are not read yet, or that a server gave no category, is listed there. On Gmail, the two searches are each other's opposite.
+- **More newsletters are recognized.** Mail with an unsubscribe link and the mark of a marketing service (Mailchimp, Marketo, Salesforce Marketing Cloud, a campaign's id), and mail from an address named for it (`newsletter@`, `offers@`, `hello@news.shop.example`), is a newsletter without the one-click unsubscribe it used to need. Kept mail is sorted again once.
+- **A sender's chosen category always holds.** Mail from someone the user put in a category goes there in a conversation they answered too, and with an invitation, unless someone else wrote in it.
+
 ## [0.1.132007] - 2026-12-28
 
 ### Added

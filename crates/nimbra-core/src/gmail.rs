@@ -3575,12 +3575,13 @@ impl Scope {
             View::Social => (labels(&["INBOX", "CATEGORY_SOCIAL"]), None, false),
             View::Priority => (
                 labels(&["INBOX"]),
-                Some("{category:primary category:updates}".to_string()),
+                // Not "primary or updates": one in no category is there too (`View::holds`).
+                Some("-category:promotions -category:social -category:forums".to_string()),
                 false,
             ),
             View::Other => (
                 labels(&["INBOX"]),
-                Some("-category:primary -category:updates".to_string()),
+                Some("{category:promotions category:social category:forums}".to_string()),
                 false,
             ),
             // Gmail's own search syntax; the client library URL-encodes it.
@@ -4234,6 +4235,8 @@ const METADATA: &[(&str, &str)] = &[
     ("metadataHeaders", "X-CSA-Complaints"),
     ("metadataHeaders", "X-MSYS-API"),
     ("metadataHeaders", "X-MarketoID"),
+    ("metadataHeaders", "X-Campaign"),
+    ("metadataHeaders", "X-CampaignID"),
     ("metadataHeaders", "Reply-To"),
     (
         "fields",

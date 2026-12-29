@@ -54,8 +54,13 @@ pub struct Settings {
     /// them all on.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub off_accounts: std::collections::BTreeSet<String>,
+    /// Every account's inbox is divided into Focused and Other
+    /// (`CategoryStyle::ImportantOther`), one added later too, but for the accounts in
+    /// `inbox_categories`. Turned on and off with `set_focused_inbox`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub focused_inbox: bool,
     /// By local account id, the inbox categories an account was set to show
-    /// (`categories`). One not in it has its default.
+    /// (`categories`). One not in it has its default (`focused_inbox`).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub inbox_categories: std::collections::BTreeMap<String, CategoryStyle>,
     /// Local account ids whose inbox notifies only for its important categories
@@ -1578,6 +1583,7 @@ impl Default for Settings {
             notifications: true,
             muted_accounts: Default::default(),
             off_accounts: Default::default(),
+            focused_inbox: false,
             inbox_categories: Default::default(),
             important_only: Default::default(),
             sort_on_gmail: Default::default(),
@@ -1852,13 +1858,26 @@ impl Settings {
         self.accounts.iter().filter(|a| !self.is_off(&a.id))
     }
 
-    /// The account's inbox categories (`inbox_categories`): none, on every kind of account,
-    /// until they are chosen.
+    /// The account's inbox categories: the ones chosen for it (`inbox_categories`), else
+    /// Focused and Other with `focused_inbox`, else none, on every kind of account.
     pub fn categories(&self, account: &AccountRef) -> CategoryStyle {
+        let every = match self.focused_inbox {
+            true => CategoryStyle::ImportantOther,
+            false => CategoryStyle::Off,
+        };
         self.inbox_categories
             .get(&account.id)
             .copied()
-            .unwrap_or(CategoryStyle::Off)
+            .unwrap_or(every)
+    }
+
+    /// Divides every account's inbox into Focused and Other, whatever was chosen for each,
+    /// or no longer: an account set to People, Notifications and Newsletters since then
+    /// keeps them. What is chosen for one account after this is that account's own.
+    pub fn set_focused_inbox(&mut self, on: bool) {
+        self.focused_inbox = on;
+        self.inbox_categories
+            .retain(|_, style| !on && *style == CategoryStyle::Categories);
     }
 
     /// Which of the account's inbox mail notifies (`notifying::important`): with
@@ -3082,6 +3101,44 @@ mod tests {
         assert!(!settings.sorts_inbox(&gmail), "its categories are off");
         crate::accounts::remove(&mut settings, "a");
         assert!(settings.sort_on_gmail.is_empty(), "forgotten with it");
+    }
+
+    #[test]
+    fn one_switch_divides_every_inbox_and_an_account_can_still_differ() {
+        use CategoryStyle::{Categories, ImportantOther, Off};
+        let styles = |settings: &Settings| -> Vec<CategoryStyle> {
+            let accounts = settings.accounts.iter();
+            accounts.map(|a| settings.categories(a)).collect()
+        };
+        let mut settings = three();
+        // One set to none before is divided too: the switch is for every account.
+        settings.inbox_categories.insert("a".into(), Off);
+        settings.set_focused_inbox(true);
+        assert_eq!(styles(&settings), [ImportantOther; 3]);
+        assert!(settings.accounts.iter().all(|a| settings.has_split(a)));
+        // One added later too.
+        let later = r#"{"id":"later","email":"later@example.com"}"#;
+        let later: AccountRef = serde_json::from_str(later).unwrap();
+        assert_eq!(settings.categories(&later), ImportantOther);
+        // Then one is set otherwise, which stays its own.
+        settings.inbox_categories.insert("b".into(), Off);
+        settings.inbox_categories.insert("c".into(), Categories);
+        assert_eq!(styles(&settings), [ImportantOther, Off, Categories]);
+        let kept = serde_json::to_string(&settings).unwrap();
+        let kept: Settings = serde_json::from_str(&kept).unwrap();
+        assert_eq!(styles(&kept), [ImportantOther, Off, Categories]);
+        settings.set_focused_inbox(false);
+        assert_eq!(styles(&settings), [Off, Off, Categories]);
+        // One divided by itself, as before the switch: off with it too.
+        settings.inbox_categories.insert("a".into(), ImportantOther);
+        settings.set_focused_inbox(false);
+        assert_eq!(styles(&settings), [Off, Off, Categories]);
+        // Settings from before have it off, and write nothing of it.
+        assert!(
+            !serde_json::to_string(&Settings::default())
+                .unwrap()
+                .contains("focused")
+        );
     }
 
     #[test]
