@@ -4,6 +4,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+## [0.1.132008] - 2026-12-28
+
 ### Added
 
 - **One switch divides every inbox into Focused and Other.** `Settings::focused_inbox` (`Engine::focused_inbox` and `set_focused_inbox` in Swift and Kotlin) gives every account the two parts, one added later too; an account can still be set apart with `set_category_style`. In the settings backup and the phone setup.
