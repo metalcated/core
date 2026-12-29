@@ -1554,8 +1554,8 @@ public protocol EngineProtocol: AnyObject, Sendable {
     
     /**
      * Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
-     * in the one it says it is (Automatic). Refresh the mailboxes shown after: their
-     * conversations are sorted again. Kept on this device with the people the account
+     * in the one it says it is (Automatic). `sort_inbox_again` then moves their mail kept
+     * here, and a refresh of the mailboxes shown the rest. Kept on this device with the people the account
      * learnt. On Gmail their inbox conversations (up to a page) are moved there too; one
      * Gmail does not take keeps the choice for their next mail, and Automatic leaves them
      * where they are. Refused (`invalid`) while Nimbra does not sort the account's inbox
@@ -1566,8 +1566,18 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func chooseSenderCategory(accountId: String, address: String, category: InboxCategory?) throws 
     
     /**
-     * Whether every account's inbox is divided into Focused and Other
-     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     * The senders the user put in Focused or in Other for good, in every account divided so
+     * that Nimbra sorts, by account and then name. Undo one with `choose_sender_category`
+     * and `None`; move it to the other with `Updates` (Focused) or `Forums` (Other). An
+     * account that is off or signed out is left out. Opens the accounts; no network.
+     */
+    func chosenSenders()  -> [ChosenSender]
+    
+    /**
+     * Whether the switch for every account shows on: an account's inbox is divided into
+     * Focused and Other (`ImportantOther`), any that is on. Each account's own switch, shown
+     * under it with more than one account, is on when its `inbox_categories` say so
+     * (`set_account_focused`). Memory only.
      */
     func focusedInbox()  -> Bool
     
@@ -1579,10 +1589,25 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func inboxCategories(accountId: String) throws  -> InboxCategories
     
     /**
+     * What goes to Other, for every account divided into Focused and Other
+     * (`ImportantOther`) but Gmail's, where Gmail's own categories say it: a note for the
+     * user when they have one. Memory only.
+     */
+    func inboxSorting()  -> InboxSorting
+    
+    /**
      * The category the user put a sender in (`choose_sender_category`); `None`: Automatic,
      * what their mail says. Opens the account; no network of its own.
      */
     func senderCategory(accountId: String, address: String) throws  -> InboxCategory?
+    
+    /**
+     * Divides one account's inbox into Focused and Other, or no longer. Off for the last
+     * one is off for every account (`focused_inbox`). Ask for `mailboxes` and
+     * `inbox_categories` again. In the settings backup. `Unsupported` without
+     * `EngineConfig::inbox_categories`. Disk.
+     */
+    func setAccountFocused(accountId: String, on: Bool) throws 
     
     /**
      * Divides the account's inbox in `style`: `mailboxes` lists its categories from then
@@ -1606,6 +1631,12 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func setFocusedInbox(on: Bool) throws 
     
     /**
+     * Whether a kind of mail goes to Other, or stays in Focused. A sender the user put in
+     * one of them stays there (`choose_sender_category`). As `set_sorting_strength`.
+     */
+    func setGoesToOther(kind: SortedKind, on: Bool) throws  -> InboxSorting
+    
+    /**
      * Notifies only about the account's important inbox mail, or about all of it:
      * People and Notifications with `Categories`, Important with `ImportantOther`;
      * everything while its style is `Off`. `check_for_changes` then names and counts only
@@ -1626,6 +1657,24 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * `EngineConfig::inbox_categories`. Disk.
      */
     func setSortOnGmail(accountId: String, on: Bool) throws 
+    
+    /**
+     * How strict Focused is. A kind of mail the user set (`set_goes_to_other`) stays as it
+     * is, the others follow the strength: show what this returns. `sort_inbox_again` then
+     * moves the mail kept here, and a refresh the rest. In the settings backup.
+     * `Unsupported` without `EngineConfig::inbox_categories`. Disk.
+     */
+    func setSortingStrength(strength: SortingStrength) throws  -> InboxSorting
+    
+    /**
+     * Sorts what is kept of the account's inbox again after a change to what goes to Other
+     * (`set_sorting_strength`, `set_goes_to_other`) or to a sender's category
+     * (`choose_sender_category`), and says whether anything moved: `cached_threads` then has
+     * each part of the inbox as it is now, with no answer from the server. Nothing to do,
+     * and `false`, where the server says what a conversation is (Gmail, JMAP): refresh those.
+     * The next `refresh_mailbox` of an inbox does the same when this was not called. Disk.
+     */
+    func sortInboxAgain(accountId: String) throws  -> Bool
     
     /**
      * What a reply, reply-all or forward of a thread's latest message starts with: its
@@ -2612,8 +2661,9 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func cachedThread(accountId: String, threadId: String) throws  -> MailThread?
     
     /**
-     * A mailbox as kept on the device: at once, also offline. Empty when it was never
-     * listed. Disk.
+     * A mailbox as kept on the device: at once, also offline. One never listed is empty
+     * (`mailbox_was_listed`), but a part of the inbox has what the kept inbox has of it.
+     * Disk.
      */
     func cachedThreads(accountId: String, mailbox: Mailbox) throws  -> [ThreadRow]
     
@@ -2635,6 +2685,13 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * `next_page` after it: ask for that one too. Network.
      */
     func loadMore(accountId: String, mailbox: Mailbox, page: String) throws  -> ThreadPage
+    
+    /**
+     * Whether the mailbox was listed on this device before. When it was, `cached_threads`
+     * with no rows is an empty mailbox; else it is one still to be listed, such as Focused
+     * just after the inbox was divided: say that it is loading, not that it is empty. Disk.
+     */
+    func mailboxWasListed(accountId: String, mailbox: Mailbox) throws  -> Bool
     
     /**
      * The mailboxes an account lists, in order: the Split Inbox (the inbox and its
@@ -4422,8 +4479,8 @@ open func updateFromInvitation(file: Data, uid: String, key: EventKey)throws   {
     
     /**
      * Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
-     * in the one it says it is (Automatic). Refresh the mailboxes shown after: their
-     * conversations are sorted again. Kept on this device with the people the account
+     * in the one it says it is (Automatic). `sort_inbox_again` then moves their mail kept
+     * here, and a refresh of the mailboxes shown the rest. Kept on this device with the people the account
      * learnt. On Gmail their inbox conversations (up to a page) are moved there too; one
      * Gmail does not take keeps the choice for their next mail, and Automatic leaves them
      * where they are. Refused (`invalid`) while Nimbra does not sort the account's inbox
@@ -4443,8 +4500,25 @@ open func chooseSenderCategory(accountId: String, address: String, category: Inb
 }
     
     /**
-     * Whether every account's inbox is divided into Focused and Other
-     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     * The senders the user put in Focused or in Other for good, in every account divided so
+     * that Nimbra sorts, by account and then name. Undo one with `choose_sender_category`
+     * and `None`; move it to the other with `Updates` (Focused) or `Forums` (Other). An
+     * account that is off or signed out is left out. Opens the accounts; no network.
+     */
+open func chosenSenders() -> [ChosenSender]  {
+    return try!  FfiConverterSequenceTypeChosenSender.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_chosen_senders(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether the switch for every account shows on: an account's inbox is divided into
+     * Focused and Other (`ImportantOther`), any that is on. Each account's own switch, shown
+     * under it with more than one account, is on when its `inbox_categories` say so
+     * (`set_account_focused`). Memory only.
      */
 open func focusedInbox() -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
@@ -4471,6 +4545,20 @@ open func inboxCategories(accountId: String)throws  -> InboxCategories  {
 }
     
     /**
+     * What goes to Other, for every account divided into Focused and Other
+     * (`ImportantOther`) but Gmail's, where Gmail's own categories say it: a note for the
+     * user when they have one. Memory only.
+     */
+open func inboxSorting() -> InboxSorting  {
+    return try!  FfiConverterTypeInboxSorting_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_inbox_sorting(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The category the user put a sender in (`choose_sender_category`); `None`: Automatic,
      * what their mail says. Opens the account; no network of its own.
      */
@@ -4483,6 +4571,22 @@ open func senderCategory(accountId: String, address: String)throws  -> InboxCate
         FfiConverterString.lower(address),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Divides one account's inbox into Focused and Other, or no longer. Off for the last
+     * one is off for every account (`focused_inbox`). Ask for `mailboxes` and
+     * `inbox_categories` again. In the settings backup. `Unsupported` without
+     * `EngineConfig::inbox_categories`. Disk.
+     */
+open func setAccountFocused(accountId: String, on: Bool)throws   {try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_account_focused(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -4522,6 +4626,21 @@ open func setFocusedInbox(on: Bool)throws   {try rustCallWithError(FfiConverterT
 }
     
     /**
+     * Whether a kind of mail goes to Other, or stays in Focused. A sender the user put in
+     * one of them stays there (`choose_sender_category`). As `set_sorting_strength`.
+     */
+open func setGoesToOther(kind: SortedKind, on: Bool)throws  -> InboxSorting  {
+    return try  FfiConverterTypeInboxSorting_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_goes_to_other(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSortedKind_lower(kind),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Notifies only about the account's important inbox mail, or about all of it:
      * People and Notifications with `Categories`, Important with `ImportantOther`;
      * everything while its style is `Off`. `check_for_changes` then names and counts only
@@ -4557,6 +4676,40 @@ open func setSortOnGmail(accountId: String, on: Bool)throws   {try rustCallWithE
         FfiConverterBool.lower(on),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * How strict Focused is. A kind of mail the user set (`set_goes_to_other`) stays as it
+     * is, the others follow the strength: show what this returns. `sort_inbox_again` then
+     * moves the mail kept here, and a refresh the rest. In the settings backup.
+     * `Unsupported` without `EngineConfig::inbox_categories`. Disk.
+     */
+open func setSortingStrength(strength: SortingStrength)throws  -> InboxSorting  {
+    return try  FfiConverterTypeInboxSorting_lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_set_sorting_strength(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSortingStrength_lower(strength),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sorts what is kept of the account's inbox again after a change to what goes to Other
+     * (`set_sorting_strength`, `set_goes_to_other`) or to a sender's category
+     * (`choose_sender_category`), and says whether anything moved: `cached_threads` then has
+     * each part of the inbox as it is now, with no answer from the server. Nothing to do,
+     * and `false`, where the server says what a conversation is (Gmail, JMAP): refresh those.
+     * The next `refresh_mailbox` of an inbox does the same when this was not called. Disk.
+     */
+open func sortInboxAgain(accountId: String)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_sort_inbox_again(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -6560,8 +6713,9 @@ open func cachedThread(accountId: String, threadId: String)throws  -> MailThread
 }
     
     /**
-     * A mailbox as kept on the device: at once, also offline. Empty when it was never
-     * listed. Disk.
+     * A mailbox as kept on the device: at once, also offline. One never listed is empty
+     * (`mailbox_was_listed`), but a part of the inbox has what the kept inbox has of it.
+     * Disk.
      */
 open func cachedThreads(accountId: String, mailbox: Mailbox)throws  -> [ThreadRow]  {
     return try  FfiConverterSequenceTypeThreadRow.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
@@ -6608,6 +6762,22 @@ open func loadMore(accountId: String, mailbox: Mailbox, page: String)throws  -> 
         FfiConverterString.lower(accountId),
         FfiConverterTypeMailbox_lower(mailbox),
         FfiConverterString.lower(page),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether the mailbox was listed on this device before. When it was, `cached_threads`
+     * with no rows is an empty mailbox; else it is one still to be listed, such as Focused
+     * just after the inbox was divided: say that it is loading, not that it is empty. Disk.
+     */
+open func mailboxWasListed(accountId: String, mailbox: Mailbox)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeNimbraError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbra_ffi_fn_method_engine_mailbox_was_listed(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterTypeMailbox_lower(mailbox),uniffiCallStatus
     )
 })
 }
@@ -11007,6 +11177,89 @@ public func FfiConverterTypeCatchUpResult_lift(_ buf: RustBuffer) throws -> Catc
 
 
 /**
+ * A sender whose mail always goes to Focused or to Other (`Engine::chosen_senders`).
+ */
+public struct ChosenSender: Equatable, Hashable {
+    /**
+     * The account it was chosen for.
+     */
+    public var accountId: String
+    public var address: String
+    /**
+     * As their mail last had it, empty when not known.
+     */
+    public var name: String
+    /**
+     * In Other; otherwise in Focused.
+     */
+    public var inOther: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The account it was chosen for.
+         */accountId: String, address: String, 
+        /**
+         * As their mail last had it, empty when not known.
+         */name: String, 
+        /**
+         * In Other; otherwise in Focused.
+         */inOther: Bool) {
+        self.accountId = accountId
+        self.address = address
+        self.name = name
+        self.inOther = inOther
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChosenSender: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChosenSender: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChosenSender {
+        return
+            try ChosenSender(
+                accountId: FfiConverterString.read(from: &buf), 
+                address: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                inOther: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChosenSender, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.address, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.inOther, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChosenSender_lift(_ buf: RustBuffer) throws -> ChosenSender {
+    return try FfiConverterTypeChosenSender.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChosenSender_lower(_ value: ChosenSender) -> RustBuffer {
+    return FfiConverterTypeChosenSender.lower(value)
+}
+
+
+/**
  * Rows with the same email in several accounts as one (`Engine::combine_rows`).
  */
 public struct CombinedRows: Equatable, Hashable {
@@ -13299,6 +13552,76 @@ public func FfiConverterTypeInboxCategories_lift(_ buf: RustBuffer) throws -> In
 #endif
 @Sendable public func FfiConverterTypeInboxCategories_lower(_ value: InboxCategories) -> RustBuffer {
     return FfiConverterTypeInboxCategories.lower(value)
+}
+
+
+/**
+ * What the user wants in Focused and in Other (`Engine::inbox_sorting`): the strength, and
+ * for each kind of mail whether it goes to Other now.
+ */
+public struct InboxSorting: Equatable, Hashable {
+    public var strength: SortingStrength
+    public var newsletters: Bool
+    public var promotions: Bool
+    public var lists: Bool
+    public var receipts: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(strength: SortingStrength, newsletters: Bool, promotions: Bool, lists: Bool, receipts: Bool) {
+        self.strength = strength
+        self.newsletters = newsletters
+        self.promotions = promotions
+        self.lists = lists
+        self.receipts = receipts
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension InboxSorting: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInboxSorting: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InboxSorting {
+        return
+            try InboxSorting(
+                strength: FfiConverterTypeSortingStrength.read(from: &buf), 
+                newsletters: FfiConverterBool.read(from: &buf), 
+                promotions: FfiConverterBool.read(from: &buf), 
+                lists: FfiConverterBool.read(from: &buf), 
+                receipts: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: InboxSorting, into buf: inout [UInt8]) {
+        FfiConverterTypeSortingStrength.write(value.strength, into: &buf)
+        FfiConverterBool.write(value.newsletters, into: &buf)
+        FfiConverterBool.write(value.promotions, into: &buf)
+        FfiConverterBool.write(value.lists, into: &buf)
+        FfiConverterBool.write(value.receipts, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInboxSorting_lift(_ buf: RustBuffer) throws -> InboxSorting {
+    return try FfiConverterTypeInboxSorting.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeInboxSorting_lower(_ value: InboxSorting) -> RustBuffer {
+    return FfiConverterTypeInboxSorting.lower(value)
 }
 
 
@@ -25789,6 +26112,185 @@ public func FfiConverterTypeSnoozeLabel_lift(_ buf: RustBuffer) throws -> Snooze
 
 
 /**
+ * A kind of mail that goes to Other or stays in Focused (`Engine::set_goes_to_other`).
+ */
+
+public enum SortedKind: Equatable, Hashable {
+    
+    case newsletters
+    /**
+     * Offers: mail sent in bulk that sells something.
+     */
+    case promotions
+    /**
+     * Mail sent to a list, and services' notifications of a project.
+     */
+    case lists
+    /**
+     * Receipts, orders and deliveries.
+     */
+    case receipts
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SortedKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSortedKind: FfiConverterRustBuffer {
+    typealias SwiftType = SortedKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SortedKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .newsletters
+        
+        case 2: return .promotions
+        
+        case 3: return .lists
+        
+        case 4: return .receipts
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SortedKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .newsletters:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .promotions:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .lists:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .receipts:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSortedKind_lift(_ buf: RustBuffer) throws -> SortedKind {
+    return try FfiConverterTypeSortedKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSortedKind_lower(_ value: SortedKind) -> RustBuffer {
+    return FfiConverterTypeSortedKind.lower(value)
+}
+
+
+
+/**
+ * How strict Focused is (`Engine::set_sorting_strength`).
+ */
+
+public enum SortingStrength: Equatable, Hashable {
+    
+    /**
+     * Only mail that plainly is an offer or a newsletter goes to Other, and nothing from
+     * anyone the account wrote to.
+     */
+    case relaxed
+    /**
+     * Newsletters, offers and mailing lists go to Other. What it starts with.
+     */
+    case balanced
+    /**
+     * Focused has people the account wrote to or works with, sign-in codes and alerts.
+     * Everyone else is in Other, someone who writes for the first time too: say so.
+     */
+    case strict
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SortingStrength: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSortingStrength: FfiConverterRustBuffer {
+    typealias SwiftType = SortingStrength
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SortingStrength {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .relaxed
+        
+        case 2: return .balanced
+        
+        case 3: return .strict
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SortingStrength, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .relaxed:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .balanced:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .strict:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSortingStrength_lift(_ buf: RustBuffer) throws -> SortingStrength {
+    return try FfiConverterTypeSortingStrength.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSortingStrength_lower(_ value: SortingStrength) -> RustBuffer {
+    return FfiConverterTypeSortingStrength.lower(value)
+}
+
+
+
+/**
  * Gmail's inbox categories, the Split Inbox; an account that is not Gmail's has the same
  * once it is sorted into them (`CategoryStyle::Categories`), but for Social. `Primary` is
  * People, `Updates` Notifications (Gmail's Updates, Forums and Social together) and
@@ -28193,6 +28695,31 @@ fileprivate struct FfiConverterSequenceTypeCalendarSource: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCalendarSource.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChosenSender: FfiConverterRustBuffer {
+    typealias SwiftType = [ChosenSender]
+
+    public static func write(_ value: [ChosenSender], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChosenSender.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChosenSender] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChosenSender]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChosenSender.read(from: &buf))
         }
         return seq
     }
@@ -30776,16 +31303,25 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_update_from_invitation() != 61642) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() != 8538) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() != 49689) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_focused_inbox() != 32928) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_chosen_senders() != 36519) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_focused_inbox() != 62513) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_inbox_categories() != 45373) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_inbox_sorting() != 49298) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_sender_category() != 6996) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_account_focused() != 10413) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_set_category_style() != 6293) {
@@ -30794,10 +31330,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_set_focused_inbox() != 53317) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_goes_to_other() != 27390) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_nimbra_ffi_checksum_method_engine_set_important_only() != 27750) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_set_sort_on_gmail() != 23112) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_set_sorting_strength() != 6847) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_sort_inbox_again() != 30613) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_start_answer() != 20709) {
@@ -31151,13 +31696,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_nimbra_ffi_checksum_method_engine_cached_thread() != 43404) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_nimbra_ffi_checksum_method_engine_cached_threads() != 14555) {
+    if (uniffi_nimbra_ffi_checksum_method_engine_cached_threads() != 60306) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_every_mailbox() != 23915) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_load_more() != 48061) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbra_ffi_checksum_method_engine_mailbox_was_listed() != 5055) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbra_ffi_checksum_method_engine_mailboxes() != 61535) {

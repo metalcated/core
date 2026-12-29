@@ -562,6 +562,7 @@ macro_rules! preferences {
 preferences! {
     notifications: bool,
     focused_inbox: bool,
+    inbox_sorting: crate::sorting::Rules,
     notify_about: NotifyAbout,
     notify_sound: bool,
     notification_pictures: bool,
@@ -1796,7 +1797,8 @@ mod tests {
 
     #[test]
     fn a_backup_brings_everything_back_on_another_device() {
-        let from = set_up();
+        let mut from = set_up();
+        from.inbox_sorting = crate::sorting::Rules::of(crate::sorting::Strength::Strict);
         // Another device: the same accounts under other ids, in another order.
         let mut into = Settings {
             accounts: vec![
@@ -1813,6 +1815,7 @@ mod tests {
         assert_eq!(into.theme_colors, ThemeColors::Nord);
         assert_eq!(into.custom_colors, Some(Default::default()));
         assert_eq!(into.check_every, 300);
+        assert_eq!(into.inbox_sorting, from.inbox_sorting);
         assert_eq!(into.sidebar_order["mailbox"], ["sent", "inbox"]);
         // What belongs to one device stays as it was.
         assert!(into.recent_searches.is_empty());

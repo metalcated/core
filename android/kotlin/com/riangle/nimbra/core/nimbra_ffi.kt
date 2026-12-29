@@ -1045,19 +1045,31 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_chosen_senders(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_focused_inbox(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_inbox_categories(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_inbox_sorting(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_sender_category(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_account_focused(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_set_category_style(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_set_focused_inbox(
     ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_goes_to_other(
+    ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_set_important_only(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_set_sort_on_gmail(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_set_sorting_strength(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_sort_inbox_again(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_start_answer(
     ): Int
@@ -1298,6 +1310,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_nimbra_ffi_checksum_method_engine_every_mailbox(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_load_more(
+    ): Int
+    external fun uniffi_nimbra_ffi_checksum_method_engine_mailbox_was_listed(
     ): Int
     external fun uniffi_nimbra_ffi_checksum_method_engine_mailboxes(
     ): Int
@@ -1712,20 +1726,32 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_choose_sender_category(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,`category`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_chosen_senders(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_focused_inbox(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Byte
     external fun uniffi_nimbra_ffi_fn_method_engine_inbox_categories(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_inbox_sorting(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_sender_category(`ptr`: Long,`accountId`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_account_focused(`ptr`: Long,`accountId`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_set_category_style(`ptr`: Long,`accountId`: RustBuffer.ByValue,`style`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_set_focused_inbox(`ptr`: Long,`on`: Byte,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_goes_to_other(`ptr`: Long,`kind`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_set_important_only(`ptr`: Long,`accountId`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_nimbra_ffi_fn_method_engine_set_sort_on_gmail(`ptr`: Long,`accountId`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_nimbra_ffi_fn_method_engine_set_sorting_strength(`ptr`: Long,`strength`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_sort_inbox_again(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
     external fun uniffi_nimbra_ffi_fn_method_engine_start_answer(`ptr`: Long,`accountId`: RustBuffer.ByValue,`threadId`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`dateText`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_start_answer_to(`ptr`: Long,`accountId`: RustBuffer.ByValue,`threadId`: RustBuffer.ByValue,`messageKey`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`dateText`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -1966,6 +1992,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_load_more(`ptr`: Long,`accountId`: RustBuffer.ByValue,`mailbox`: RustBuffer.ByValue,`page`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_nimbra_ffi_fn_method_engine_mailbox_was_listed(`ptr`: Long,`accountId`: RustBuffer.ByValue,`mailbox`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
     external fun uniffi_nimbra_ffi_fn_method_engine_mailboxes(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_nimbra_ffi_fn_method_engine_read_thread(`ptr`: Long,`accountId`: RustBuffer.ByValue,`threadId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -2849,16 +2877,25 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_update_from_invitation() and 0xFFFF) != 61642) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() and 0xFFFF) != 8538) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_choose_sender_category() and 0xFFFF) != 49689) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_focused_inbox() and 0xFFFF) != 32928) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_chosen_senders() and 0xFFFF) != 36519) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_focused_inbox() and 0xFFFF) != 62513) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_inbox_categories() and 0xFFFF) != 45373) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_inbox_sorting() and 0xFFFF) != 49298) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_sender_category() and 0xFFFF) != 6996) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_account_focused() and 0xFFFF) != 10413) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_category_style() and 0xFFFF) != 6293) {
@@ -2867,10 +2904,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_focused_inbox() and 0xFFFF) != 53317) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_goes_to_other() and 0xFFFF) != 27390) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_important_only() and 0xFFFF) != 27750) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_sort_on_gmail() and 0xFFFF) != 23112) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_set_sorting_strength() and 0xFFFF) != 6847) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_sort_inbox_again() and 0xFFFF) != 30613) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_start_answer() and 0xFFFF) != 20709) {
@@ -3224,13 +3270,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_cached_thread() and 0xFFFF) != 43404) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_cached_threads() and 0xFFFF) != 14555) {
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_cached_threads() and 0xFFFF) != 60306) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_every_mailbox() and 0xFFFF) != 23915) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_load_more() and 0xFFFF) != 48061) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_nimbra_ffi_checksum_method_engine_mailbox_was_listed() and 0xFFFF) != 5055) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_nimbra_ffi_checksum_method_engine_mailboxes() and 0xFFFF) != 61535) {
@@ -5275,8 +5324,8 @@ public interface EngineInterface {
     
     /**
      * Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
-     * in the one it says it is (Automatic). Refresh the mailboxes shown after: their
-     * conversations are sorted again. Kept on this device with the people the account
+     * in the one it says it is (Automatic). `sort_inbox_again` then moves their mail kept
+     * here, and a refresh of the mailboxes shown the rest. Kept on this device with the people the account
      * learnt. On Gmail their inbox conversations (up to a page) are moved there too; one
      * Gmail does not take keeps the choice for their next mail, and Automatic leaves them
      * where they are. Refused (`invalid`) while Nimbra does not sort the account's inbox
@@ -5287,8 +5336,18 @@ public interface EngineInterface {
     fun `chooseSenderCategory`(`accountId`: kotlin.String, `address`: kotlin.String, `category`: InboxCategory?)
     
     /**
-     * Whether every account's inbox is divided into Focused and Other
-     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     * The senders the user put in Focused or in Other for good, in every account divided so
+     * that Nimbra sorts, by account and then name. Undo one with `choose_sender_category`
+     * and `None`; move it to the other with `Updates` (Focused) or `Forums` (Other). An
+     * account that is off or signed out is left out. Opens the accounts; no network.
+     */
+    fun `chosenSenders`(): List<ChosenSender>
+    
+    /**
+     * Whether the switch for every account shows on: an account's inbox is divided into
+     * Focused and Other (`ImportantOther`), any that is on. Each account's own switch, shown
+     * under it with more than one account, is on when its `inbox_categories` say so
+     * (`set_account_focused`). Memory only.
      */
     fun `focusedInbox`(): kotlin.Boolean
     
@@ -5300,10 +5359,25 @@ public interface EngineInterface {
     fun `inboxCategories`(`accountId`: kotlin.String): InboxCategories
     
     /**
+     * What goes to Other, for every account divided into Focused and Other
+     * (`ImportantOther`) but Gmail's, where Gmail's own categories say it: a note for the
+     * user when they have one. Memory only.
+     */
+    fun `inboxSorting`(): InboxSorting
+    
+    /**
      * The category the user put a sender in (`choose_sender_category`); `None`: Automatic,
      * what their mail says. Opens the account; no network of its own.
      */
     fun `senderCategory`(`accountId`: kotlin.String, `address`: kotlin.String): InboxCategory?
+    
+    /**
+     * Divides one account's inbox into Focused and Other, or no longer. Off for the last
+     * one is off for every account (`focused_inbox`). Ask for `mailboxes` and
+     * `inbox_categories` again. In the settings backup. `Unsupported` without
+     * `EngineConfig::inbox_categories`. Disk.
+     */
+    fun `setAccountFocused`(`accountId`: kotlin.String, `on`: kotlin.Boolean)
     
     /**
      * Divides the account's inbox in `style`: `mailboxes` lists its categories from then
@@ -5327,6 +5401,12 @@ public interface EngineInterface {
     fun `setFocusedInbox`(`on`: kotlin.Boolean)
     
     /**
+     * Whether a kind of mail goes to Other, or stays in Focused. A sender the user put in
+     * one of them stays there (`choose_sender_category`). As `set_sorting_strength`.
+     */
+    fun `setGoesToOther`(`kind`: SortedKind, `on`: kotlin.Boolean): InboxSorting
+    
+    /**
      * Notifies only about the account's important inbox mail, or about all of it:
      * People and Notifications with `Categories`, Important with `ImportantOther`;
      * everything while its style is `Off`. `check_for_changes` then names and counts only
@@ -5347,6 +5427,24 @@ public interface EngineInterface {
      * `EngineConfig::inbox_categories`. Disk.
      */
     fun `setSortOnGmail`(`accountId`: kotlin.String, `on`: kotlin.Boolean)
+    
+    /**
+     * How strict Focused is. A kind of mail the user set (`set_goes_to_other`) stays as it
+     * is, the others follow the strength: show what this returns. `sort_inbox_again` then
+     * moves the mail kept here, and a refresh the rest. In the settings backup.
+     * `Unsupported` without `EngineConfig::inbox_categories`. Disk.
+     */
+    fun `setSortingStrength`(`strength`: SortingStrength): InboxSorting
+    
+    /**
+     * Sorts what is kept of the account's inbox again after a change to what goes to Other
+     * (`set_sorting_strength`, `set_goes_to_other`) or to a sender's category
+     * (`choose_sender_category`), and says whether anything moved: `cached_threads` then has
+     * each part of the inbox as it is now, with no answer from the server. Nothing to do,
+     * and `false`, where the server says what a conversation is (Gmail, JMAP): refresh those.
+     * The next `refresh_mailbox` of an inbox does the same when this was not called. Disk.
+     */
+    fun `sortInboxAgain`(`accountId`: kotlin.String): kotlin.Boolean
     
     /**
      * What a reply, reply-all or forward of a thread's latest message starts with: its
@@ -6333,8 +6431,9 @@ public interface EngineInterface {
     fun `cachedThread`(`accountId`: kotlin.String, `threadId`: kotlin.String): MailThread?
     
     /**
-     * A mailbox as kept on the device: at once, also offline. Empty when it was never
-     * listed. Disk.
+     * A mailbox as kept on the device: at once, also offline. One never listed is empty
+     * (`mailbox_was_listed`), but a part of the inbox has what the kept inbox has of it.
+     * Disk.
      */
     fun `cachedThreads`(`accountId`: kotlin.String, `mailbox`: Mailbox): List<ThreadRow>
     
@@ -6356,6 +6455,13 @@ public interface EngineInterface {
      * `next_page` after it: ask for that one too. Network.
      */
     fun `loadMore`(`accountId`: kotlin.String, `mailbox`: Mailbox, `page`: kotlin.String): ThreadPage
+    
+    /**
+     * Whether the mailbox was listed on this device before. When it was, `cached_threads`
+     * with no rows is an empty mailbox; else it is one still to be listed, such as Focused
+     * just after the inbox was divided: say that it is loading, not that it is empty. Disk.
+     */
+    fun `mailboxWasListed`(`accountId`: kotlin.String, `mailbox`: Mailbox): kotlin.Boolean
     
     /**
      * The mailboxes an account lists, in order: the Split Inbox (the inbox and its
@@ -8503,8 +8609,8 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     
     /**
      * Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
-     * in the one it says it is (Automatic). Refresh the mailboxes shown after: their
-     * conversations are sorted again. Kept on this device with the people the account
+     * in the one it says it is (Automatic). `sort_inbox_again` then moves their mail kept
+     * here, and a refresh of the mailboxes shown the rest. Kept on this device with the people the account
      * learnt. On Gmail their inbox conversations (up to a page) are moved there too; one
      * Gmail does not take keeps the choice for their next mail, and Automatic leaves them
      * where they are. Refused (`invalid`) while Nimbra does not sort the account's inbox
@@ -8529,8 +8635,29 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
-     * Whether every account's inbox is divided into Focused and Other
-     * (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+     * The senders the user put in Focused or in Other for good, in every account divided so
+     * that Nimbra sorts, by account and then name. Undo one with `choose_sender_category`
+     * and `None`; move it to the other with `Updates` (Focused) or `Forums` (Other). An
+     * account that is off or signed out is left out. Opens the accounts; no network.
+     */override fun `chosenSenders`(): List<ChosenSender> {
+            return FfiConverterSequenceTypeChosenSender.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_chosen_senders(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether the switch for every account shows on: an account's inbox is divided into
+     * Focused and Other (`ImportantOther`), any that is on. Each account's own switch, shown
+     * under it with more than one account, is on when its `inbox_categories` say so
+     * (`set_account_focused`). Memory only.
      */override fun `focusedInbox`(): kotlin.Boolean {
             return FfiConverterBoolean.lift(
     callWithHandle {
@@ -8566,6 +8693,24 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
+     * What goes to Other, for every account divided into Focused and Other
+     * (`ImportantOther`) but Gmail's, where Gmail's own categories say it: a note for the
+     * user when they have one. Memory only.
+     */override fun `inboxSorting`(): InboxSorting {
+            return FfiConverterTypeInboxSorting.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_inbox_sorting(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The category the user put a sender in (`choose_sender_category`); `None`: Automatic,
      * what their mail says. Opens the account; no network of its own.
      */
@@ -8582,6 +8727,27 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Divides one account's inbox into Focused and Other, or no longer. Off for the last
+     * one is off for every account (`focused_inbox`). Ask for `mailboxes` and
+     * `inbox_categories` again. In the settings backup. `Unsupported` without
+     * `EngineConfig::inbox_categories`. Disk.
+     */
+    @Throws(NimbraException::class)override fun `setAccountFocused`(`accountId`: kotlin.String, `on`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_account_focused(
+        it,
+        
+        FfiConverterString.lower(`accountId`),
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    
     
 
     
@@ -8632,6 +8798,26 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
+     * Whether a kind of mail goes to Other, or stays in Focused. A sender the user put in
+     * one of them stays there (`choose_sender_category`). As `set_sorting_strength`.
+     */
+    @Throws(NimbraException::class)override fun `setGoesToOther`(`kind`: SortedKind, `on`: kotlin.Boolean): InboxSorting {
+            return FfiConverterTypeInboxSorting.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_goes_to_other(
+        it,
+        
+        FfiConverterTypeSortedKind.lower(`kind`),
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Notifies only about the account's important inbox mail, or about all of it:
      * People and Notifications with `Categories`, Important with `ImportantOther`;
      * everything while its style is `Off`. `check_for_changes` then names and counts only
@@ -8676,6 +8862,50 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 }
     }
     
+    
+
+    
+    /**
+     * How strict Focused is. A kind of mail the user set (`set_goes_to_other`) stays as it
+     * is, the others follow the strength: show what this returns. `sort_inbox_again` then
+     * moves the mail kept here, and a refresh the rest. In the settings backup.
+     * `Unsupported` without `EngineConfig::inbox_categories`. Disk.
+     */
+    @Throws(NimbraException::class)override fun `setSortingStrength`(`strength`: SortingStrength): InboxSorting {
+            return FfiConverterTypeInboxSorting.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_set_sorting_strength(
+        it,
+        
+        FfiConverterTypeSortingStrength.lower(`strength`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sorts what is kept of the account's inbox again after a change to what goes to Other
+     * (`set_sorting_strength`, `set_goes_to_other`) or to a sender's category
+     * (`choose_sender_category`), and says whether anything moved: `cached_threads` then has
+     * each part of the inbox as it is now, with no answer from the server. Nothing to do,
+     * and `false`, where the server says what a conversation is (Gmail, JMAP): refresh those.
+     * The next `refresh_mailbox` of an inbox does the same when this was not called. Disk.
+     */
+    @Throws(NimbraException::class)override fun `sortInboxAgain`(`accountId`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_sort_inbox_again(
+        it,
+        
+        FfiConverterString.lower(`accountId`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -11246,8 +11476,9 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
-     * A mailbox as kept on the device: at once, also offline. Empty when it was never
-     * listed. Disk.
+     * A mailbox as kept on the device: at once, also offline. One never listed is empty
+     * (`mailbox_was_listed`), but a part of the inbox has what the kept inbox has of it.
+     * Disk.
      */
     @Throws(NimbraException::class)override fun `cachedThreads`(`accountId`: kotlin.String, `mailbox`: Mailbox): List<ThreadRow> {
             return FfiConverterSequenceTypeThreadRow.lift(
@@ -11306,6 +11537,27 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
         FfiConverterString.lower(`accountId`),
         FfiConverterTypeMailbox.lower(`mailbox`),
         FfiConverterString.lower(`page`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether the mailbox was listed on this device before. When it was, `cached_threads`
+     * with no rows is an empty mailbox; else it is one still to be listed, such as Focused
+     * just after the inbox was divided: say that it is loading, not that it is empty. Disk.
+     */
+    @Throws(NimbraException::class)override fun `mailboxWasListed`(`accountId`: kotlin.String, `mailbox`: Mailbox): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(NimbraException) { _status ->
+    UniffiLib.uniffi_nimbra_ffi_fn_method_engine_mailbox_was_listed(
+        it,
+        
+        FfiConverterString.lower(`accountId`),
+        FfiConverterTypeMailbox.lower(`mailbox`),_status)
 }
     }
     )
@@ -16469,6 +16721,66 @@ public object FfiConverterTypeCatchUpResult: FfiConverterRustBuffer<CatchUpResul
 
 
 /**
+ * A sender whose mail always goes to Focused or to Other (`Engine::chosen_senders`).
+ */
+data class ChosenSender (
+    /**
+     * The account it was chosen for.
+     */
+    var `accountId`: kotlin.String
+    , 
+    var `address`: kotlin.String
+    , 
+    /**
+     * As their mail last had it, empty when not known.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * In Other; otherwise in Focused.
+     */
+    var `inOther`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChosenSender: FfiConverterRustBuffer<ChosenSender> {
+    override fun read(buf: ByteBuffer): ChosenSender {
+        return ChosenSender(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChosenSender) = (
+            FfiConverterString.allocationSize(value.`accountId`) +
+            FfiConverterString.allocationSize(value.`address`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`inOther`)
+    )
+
+    override fun write(value: ChosenSender, buf: ByteBuffer) {
+            FfiConverterString.write(value.`accountId`, buf)
+            FfiConverterString.write(value.`address`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterBoolean.write(value.`inOther`, buf)
+    }
+}
+
+
+
+/**
  * Rows with the same email in several accounts as one (`Engine::combine_rows`).
  */
 data class CombinedRows (
@@ -18219,6 +18531,63 @@ public object FfiConverterTypeInboxCategories: FfiConverterRustBuffer<InboxCateg
             FfiConverterBoolean.write(value.`sortOnGmail`, buf)
             FfiConverterBoolean.write(value.`importantOnly`, buf)
             FfiConverterSequenceTypeInboxCategory.write(value.`choices`, buf)
+    }
+}
+
+
+
+/**
+ * What the user wants in Focused and in Other (`Engine::inbox_sorting`): the strength, and
+ * for each kind of mail whether it goes to Other now.
+ */
+data class InboxSorting (
+    var `strength`: SortingStrength
+    , 
+    var `newsletters`: kotlin.Boolean
+    , 
+    var `promotions`: kotlin.Boolean
+    , 
+    var `lists`: kotlin.Boolean
+    , 
+    var `receipts`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInboxSorting: FfiConverterRustBuffer<InboxSorting> {
+    override fun read(buf: ByteBuffer): InboxSorting {
+        return InboxSorting(
+            FfiConverterTypeSortingStrength.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InboxSorting) = (
+            FfiConverterTypeSortingStrength.allocationSize(value.`strength`) +
+            FfiConverterBoolean.allocationSize(value.`newsletters`) +
+            FfiConverterBoolean.allocationSize(value.`promotions`) +
+            FfiConverterBoolean.allocationSize(value.`lists`) +
+            FfiConverterBoolean.allocationSize(value.`receipts`)
+    )
+
+    override fun write(value: InboxSorting, buf: ByteBuffer) {
+            FfiConverterTypeSortingStrength.write(value.`strength`, buf)
+            FfiConverterBoolean.write(value.`newsletters`, buf)
+            FfiConverterBoolean.write(value.`promotions`, buf)
+            FfiConverterBoolean.write(value.`lists`, buf)
+            FfiConverterBoolean.write(value.`receipts`, buf)
     }
 }
 
@@ -28240,6 +28609,103 @@ public object FfiConverterTypeSnoozeLabel : FfiConverterRustBuffer<SnoozeLabel>{
 
 
 /**
+ * A kind of mail that goes to Other or stays in Focused (`Engine::set_goes_to_other`).
+ */
+
+enum class SortedKind {
+    
+    NEWSLETTERS,
+    /**
+     * Offers: mail sent in bulk that sells something.
+     */
+    PROMOTIONS,
+    /**
+     * Mail sent to a list, and services' notifications of a project.
+     */
+    LISTS,
+    /**
+     * Receipts, orders and deliveries.
+     */
+    RECEIPTS;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSortedKind: FfiConverterRustBuffer<SortedKind> {
+    override fun read(buf: ByteBuffer) = try {
+        SortedKind.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: SortedKind) = 4UL
+
+    override fun write(value: SortedKind, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * How strict Focused is (`Engine::set_sorting_strength`).
+ */
+
+enum class SortingStrength {
+    
+    /**
+     * Only mail that plainly is an offer or a newsletter goes to Other, and nothing from
+     * anyone the account wrote to.
+     */
+    RELAXED,
+    /**
+     * Newsletters, offers and mailing lists go to Other. What it starts with.
+     */
+    BALANCED,
+    /**
+     * Focused has people the account wrote to or works with, sign-in codes and alerts.
+     * Everyone else is in Other, someone who writes for the first time too: say so.
+     */
+    STRICT;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSortingStrength: FfiConverterRustBuffer<SortingStrength> {
+    override fun read(buf: ByteBuffer) = try {
+        SortingStrength.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: SortingStrength) = 4UL
+
+    override fun write(value: SortingStrength, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
  * Gmail's inbox categories, the Split Inbox; an account that is not Gmail's has the same
  * once it is sorted into them (`CategoryStyle::Categories`), but for Social. `Primary` is
  * People, `Updates` Notifications (Gmail's Updates, Forums and Social together) and
@@ -31005,6 +31471,34 @@ public object FfiConverterSequenceTypeCalendarSource: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCalendarSource.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeChosenSender: FfiConverterRustBuffer<List<ChosenSender>> {
+    override fun read(buf: ByteBuffer): List<ChosenSender> {
+        val len = buf.getInt()
+        return List<ChosenSender>(len) {
+            FfiConverterTypeChosenSender.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ChosenSender>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeChosenSender.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ChosenSender>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeChosenSender.write(it, buf)
         }
     }
 }

@@ -4,9 +4,22 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+### Added
+
+- **What goes to Other can be chosen.** `Settings::inbox_sorting` (`Engine::inbox_sorting`, `set_sorting_strength` and `set_goes_to_other` in Swift and Kotlin) says how strict Focused is, for every account divided into Focused and Other. *Relaxed*: only mail that plainly is an offer or a newsletter goes to Other, and nothing from anyone the account wrote to. *Balanced*: as before, and the default. *Strict*: Focused has people the account wrote to or works with (its own domain), sign-in codes and alerts. Newsletters, promotions, mailing lists and receipts can each be kept in Focused or sent to Other at any strength. In the settings backup and the phone setup. Gmail accounts keep Gmail's own categories, and nothing is moved there by these.
+- **The senders put in Focused or Other can be listed and undone** (`Contacts::chosen_senders`, `Engine::chosen_senders`).
+- **Each account has a switch of its own under the one for all** (`Settings::set_account_focused`, `Engine::set_account_focused`). The one for all shows on while any account's inbox is divided (`Settings::focused_anywhere`), and is off once the last one is.
+- **The kept inbox is sorted again at once** when that changes, or when a sender is put in a tab, from what is on the device, without waiting for the server (`mailstore::sort_again` for the desktop's store, `listing::sort_again` and `Engine::sort_inbox_again` for the phones', IMAP). On a JMAP account its mailboxes are listed afresh with the next check.
+
+### Changed
+
+- **Breaking (crate):** `Provider::sort_inbox` also takes the rules (`Settings::sorting_rules`).
+
 ### Fixed
 
-- **Focused, Other and the other parts of the inbox open from the kept inbox.** The first time one is opened (the inbox was just divided), its list starts from what the kept inbox has, as far down as that goes (`MailStore::page`). Until the background download had all of All Mail, it was asked of the server first, so on a large account or with a slow server it stayed empty for minutes. Picking its threads no longer reads the whole store either.
+- **Messages listed one by one keep their part of the inbox.** On an IMAP account, a message whose conversation changed was listed in Focused whatever its kind, with conversations turned off.
+
+- **Focused, Other and the other parts of the inbox open from the kept inbox.** The first time one is opened (the inbox was just divided), its list starts from what the kept inbox has, as far down as that goes (`MailStore::page`). Until the background download had all of All Mail, it was asked of the server first, so on a large account or with a slow server it stayed empty for minutes. Picking its threads no longer reads the whole store either. On the phones' store `cached_threads` does the same, and `Engine::mailbox_was_listed` tells a part that is empty from one still to be listed.
 
 ## [0.1.132008] - 2026-12-28
 

@@ -760,7 +760,7 @@ fn the_inbox_is_sorted_into_the_split_inbox_once_the_account_sorts_it() {
     );
     assert!(client.counts(&["CATEGORY_PERSONAL".into()]).is_empty());
 
-    client.sort_inbox(true);
+    client.sort_inbox(true, Default::default());
     let subjects = |view: View| -> Vec<String> {
         let (rows, _) = client.threads_page(view, None, 10, None).unwrap();
         rows.into_iter().map(|row| row.subject).collect()
@@ -794,6 +794,62 @@ fn the_inbox_is_sorted_into_the_split_inbox_once_the_account_sorts_it() {
     client.choose_category("News@paper.test", Some(crate::sorting::Category::Updates));
     assert_eq!(client.history(&point).unwrap().threads, [news]);
     assert!(client.history(&point).unwrap().threads.is_empty());
+}
+
+/// Other rules (`sorting::Rules`) list every mailbox afresh, once, and only while the inbox
+/// is sorted; by them, a sender's threads are told once the account wrote to them.
+#[test]
+fn other_rules_sort_the_inbox_afresh_once() {
+    use crate::sorting::{Rules, Strength};
+    let fake = Fake::start();
+    fake.deliver(
+        &message(
+            "a1@x.test",
+            "Ana <ana@friends.test>",
+            ME,
+            "Dinner",
+            "",
+            "Friday?",
+        ),
+        "inbox",
+        &[],
+        1_000,
+    );
+    let client = fake.client();
+    let contacts = Arc::new(crate::contacts::Contacts::new(ME));
+    client.sort_with(&contacts);
+    client.sort_inbox(true, Rules::default());
+    let (_, point) = client.profile().unwrap();
+    let afresh = || match client.history(&point) {
+        Ok(_) => false,
+        Err(error) => error.is::<HistoryExpired>(),
+    };
+    assert!(afresh() && !afresh(), "an index of another version, once");
+    let strict = Rules::of(Strength::Strict);
+    contacts.sort_by(strict);
+    client.sort_inbox(false, strict);
+    assert!(!afresh(), "not sorted: later");
+    client.sort_inbox(true, strict);
+    assert!(afresh() && !afresh());
+    let subjects = |view: View| -> Vec<String> {
+        let (rows, _) = client.threads_page(view, None, 10, None).unwrap();
+        rows.into_iter().map(|row| row.subject).collect()
+    };
+    assert!(subjects(View::Priority).is_empty());
+    assert_eq!(subjects(View::Other), ["Dinner"]);
+    contacts.learn(&[crate::mail::Met {
+        from: Default::default(),
+        to: vec![crate::mail::Person {
+            name: String::new(),
+            address: "ana@friends.test".into(),
+        }],
+        cc: Vec::new(),
+        timestamp_ms: 2_000,
+        sent: true,
+    }]);
+    assert_eq!(client.history(&point).unwrap().threads.len(), 1);
+    assert!(client.history(&point).unwrap().threads.is_empty());
+    assert_eq!(subjects(View::Priority), ["Dinner"]);
 }
 
 #[test]

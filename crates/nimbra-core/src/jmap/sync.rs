@@ -47,6 +47,10 @@ pub(crate) struct Index {
     /// 0 for an index kept before.
     #[serde(default)]
     pub(super) sorted: u32,
+    /// The rules it sorted them by (`sorting::Rules`): the default ones for an index kept
+    /// before there was a choice.
+    #[serde(default, skip_serializing_if = "crate::sorting::Rules::is_default")]
+    pub(super) by: crate::sorting::Rules,
     /// The record as it was last read or written (`Store::stamp`), until something here
     /// changes: a check that brings nothing new writes nothing.
     #[serde(skip)]
@@ -184,7 +188,10 @@ impl Client {
             }
             Some(_) => {}
             // A new account: nothing kept was sorted by another version.
-            None => index.sorted = crate::sorting::VERSION,
+            None => {
+                index.sorted = crate::sorting::VERSION;
+                index.by = self.rules();
+            }
         }
     }
 

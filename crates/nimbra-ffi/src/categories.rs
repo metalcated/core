@@ -10,7 +10,7 @@
 
 use nimbra_core::mail;
 use nimbra_core::settings::{self, AccountRef, Settings};
-use nimbra_core::sorting::Category;
+use nimbra_core::sorting::{Category, Kind, Rules, Strength};
 
 use crate::engine::{Engine, Open, kind_of, locked};
 use crate::error::{NimbraError, Result};
@@ -100,6 +100,97 @@ pub struct InboxCategories {
     pub choices: Vec<InboxCategory>,
 }
 
+/// How strict Focused is (`Engine::set_sorting_strength`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SortingStrength {
+    /// Only mail that plainly is an offer or a newsletter goes to Other, and nothing from
+    /// anyone the account wrote to.
+    Relaxed,
+    /// Newsletters, offers and mailing lists go to Other. What it starts with.
+    Balanced,
+    /// Focused has people the account wrote to or works with, sign-in codes and alerts.
+    /// Everyone else is in Other, someone who writes for the first time too: say so.
+    Strict,
+}
+
+impl From<SortingStrength> for Strength {
+    fn from(strength: SortingStrength) -> Self {
+        match strength {
+            SortingStrength::Relaxed => Strength::Relaxed,
+            SortingStrength::Balanced => Strength::Balanced,
+            SortingStrength::Strict => Strength::Strict,
+        }
+    }
+}
+
+impl From<Strength> for SortingStrength {
+    fn from(strength: Strength) -> Self {
+        match strength {
+            Strength::Relaxed => SortingStrength::Relaxed,
+            Strength::Balanced => SortingStrength::Balanced,
+            Strength::Strict => SortingStrength::Strict,
+        }
+    }
+}
+
+/// A kind of mail that goes to Other or stays in Focused (`Engine::set_goes_to_other`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SortedKind {
+    Newsletters,
+    /// Offers: mail sent in bulk that sells something.
+    Promotions,
+    /// Mail sent to a list, and services' notifications of a project.
+    Lists,
+    /// Receipts, orders and deliveries.
+    Receipts,
+}
+
+impl From<SortedKind> for Kind {
+    fn from(kind: SortedKind) -> Self {
+        match kind {
+            SortedKind::Newsletters => Kind::Newsletters,
+            SortedKind::Promotions => Kind::Promotions,
+            SortedKind::Lists => Kind::Lists,
+            SortedKind::Receipts => Kind::Receipts,
+        }
+    }
+}
+
+/// What the user wants in Focused and in Other (`Engine::inbox_sorting`): the strength, and
+/// for each kind of mail whether it goes to Other now.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct InboxSorting {
+    pub strength: SortingStrength,
+    pub newsletters: bool,
+    pub promotions: bool,
+    pub lists: bool,
+    pub receipts: bool,
+}
+
+impl From<Rules> for InboxSorting {
+    fn from(rules: Rules) -> Self {
+        Self {
+            strength: rules.strength().into(),
+            newsletters: rules.takes(Kind::Newsletters),
+            promotions: rules.takes(Kind::Promotions),
+            lists: rules.takes(Kind::Lists),
+            receipts: rules.takes(Kind::Receipts),
+        }
+    }
+}
+
+/// A sender whose mail always goes to Focused or to Other (`Engine::chosen_senders`).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ChosenSender {
+    /// The account it was chosen for.
+    pub account_id: String,
+    pub address: String,
+    /// As their mail last had it, empty when not known.
+    pub name: String,
+    /// In Other; otherwise in Focused.
+    pub in_other: bool,
+}
+
 fn choices(style: settings::CategoryStyle) -> Vec<InboxCategory> {
     match style {
         settings::CategoryStyle::Off => Vec::new(),
@@ -157,7 +248,14 @@ impl Engine {
     /// now: held while it is told, so the last change is the one it ends with.
     pub(crate) fn tell_sorting(&self, account_id: &str, open: &Open) {
         let settings = locked(&self.settings);
-        open.client.sort_inbox(self.sorts(&settings, account_id));
+        let rules = settings
+            .accounts
+            .iter()
+            .find(|a| a.id == account_id)
+            .map(|a| settings.sorting_rules(a))
+            .unwrap_or_default();
+        open.client
+            .sort_inbox(self.sorts(&settings, account_id), rules);
     }
 
     /// `tell_sorting` for every account open.
@@ -169,6 +267,21 @@ impl Engine {
         for (id, open) in open {
             self.tell_sorting(&id, &open);
         }
+    }
+
+    /// Changes what goes to Other, saves it and tells every account open.
+    fn change_sorting(&self, change: impl FnOnce(&mut Rules)) -> Result<InboxSorting> {
+        if !self.categories_on {
+            return Err(NimbraError::Unsupported);
+        }
+        let mut rules = Rules::default();
+        self.change_settings(|settings| {
+            change(&mut settings.inbox_sorting);
+            rules = settings.inbox_sorting;
+            Ok(())
+        })?;
+        self.tell_all_sorting();
+        Ok(rules.into())
     }
 
     /// Changes one account's categories, saves them and tells its connection.
@@ -237,10 +350,23 @@ impl Engine {
         })
     }
 
-    /// Whether every account's inbox is divided into Focused and Other
-    /// (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+    /// Whether the switch for every account shows on: an account's inbox is divided into
+    /// Focused and Other (`ImportantOther`), any that is on. Each account's own switch, shown
+    /// under it with more than one account, is on when its `inbox_categories` say so
+    /// (`set_account_focused`). Memory only.
     pub fn focused_inbox(&self) -> bool {
-        self.categories_on && locked(&self.settings).focused_inbox
+        self.categories_on && locked(&self.settings).focused_anywhere()
+    }
+
+    /// Divides one account's inbox into Focused and Other, or no longer. Off for the last
+    /// one is off for every account (`focused_inbox`). Ask for `mailboxes` and
+    /// `inbox_categories` again. In the settings backup. `Unsupported` without
+    /// `EngineConfig::inbox_categories`. Disk.
+    pub fn set_account_focused(&self, account_id: String, on: bool) -> Result<()> {
+        self.change_categories(&account_id, |settings, account| {
+            settings.set_account_focused(&account.id, on);
+            Ok(())
+        })
     }
 
     /// Divides every account's inbox into Focused and Other (`ImportantOther`), whatever was
@@ -258,6 +384,78 @@ impl Engine {
         })?;
         self.tell_all_sorting();
         Ok(())
+    }
+
+    /// What goes to Other, for every account divided into Focused and Other
+    /// (`ImportantOther`) but Gmail's, where Gmail's own categories say it: a note for the
+    /// user when they have one. Memory only.
+    pub fn inbox_sorting(&self) -> InboxSorting {
+        locked(&self.settings).inbox_sorting.into()
+    }
+
+    /// How strict Focused is. A kind of mail the user set (`set_goes_to_other`) stays as it
+    /// is, the others follow the strength: show what this returns. `sort_inbox_again` then
+    /// moves the mail kept here, and a refresh the rest. In the settings backup.
+    /// `Unsupported` without `EngineConfig::inbox_categories`. Disk.
+    pub fn set_sorting_strength(&self, strength: SortingStrength) -> Result<InboxSorting> {
+        self.change_sorting(|rules| rules.set_strength(strength.into()))
+    }
+
+    /// Whether a kind of mail goes to Other, or stays in Focused. A sender the user put in
+    /// one of them stays there (`choose_sender_category`). As `set_sorting_strength`.
+    pub fn set_goes_to_other(&self, kind: SortedKind, on: bool) -> Result<InboxSorting> {
+        self.change_sorting(|rules| rules.set(kind.into(), on))
+    }
+
+    /// Sorts what is kept of the account's inbox again after a change to what goes to Other
+    /// (`set_sorting_strength`, `set_goes_to_other`) or to a sender's category
+    /// (`choose_sender_category`), and says whether anything moved: `cached_threads` then has
+    /// each part of the inbox as it is now, with no answer from the server. Nothing to do,
+    /// and `false`, where the server says what a conversation is (Gmail, JMAP): refresh those.
+    /// The next `refresh_mailbox` of an inbox does the same when this was not called. Disk.
+    pub fn sort_inbox_again(&self, account_id: String) -> Result<bool> {
+        let open = self.connect(&account_id)?;
+        Ok(nimbra_core::listing::sort_again(
+            &*open.client,
+            &open.store,
+        )?)
+    }
+
+    /// The senders the user put in Focused or in Other for good, in every account divided so
+    /// that Nimbra sorts, by account and then name. Undo one with `choose_sender_category`
+    /// and `None`; move it to the other with `Updates` (Focused) or `Forums` (Other). An
+    /// account that is off or signed out is left out. Opens the accounts; no network.
+    pub fn chosen_senders(&self) -> Vec<ChosenSender> {
+        let accounts: Vec<String> = {
+            let settings = locked(&self.settings);
+            settings
+                .on_accounts()
+                .filter(|a| {
+                    self.sorts(&settings, &a.id)
+                        && settings.categories(a) == settings::CategoryStyle::ImportantOther
+                })
+                .map(|a| a.id.clone())
+                .collect()
+        };
+        let mut senders = Vec::new();
+        for account_id in accounts {
+            let Ok(open) = self.connect(&account_id) else {
+                continue;
+            };
+            let Some(contacts) = open.client.contacts() else {
+                continue;
+            };
+            senders.extend(contacts.chosen_senders().into_iter().map(|one| {
+                let in_other = one.category.is_other();
+                ChosenSender {
+                    account_id: account_id.clone(),
+                    address: one.address,
+                    name: one.name,
+                    in_other,
+                }
+            }));
+        }
+        senders
     }
 
     /// Also sorts a Gmail account's inbox on Gmail itself, or no longer: automated mail
@@ -312,8 +510,8 @@ impl Engine {
     }
 
     /// Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
-    /// in the one it says it is (Automatic). Refresh the mailboxes shown after: their
-    /// conversations are sorted again. Kept on this device with the people the account
+    /// in the one it says it is (Automatic). `sort_inbox_again` then moves their mail kept
+    /// here, and a refresh of the mailboxes shown the rest. Kept on this device with the people the account
     /// learnt. On Gmail their inbox conversations (up to a page) are moved there too; one
     /// Gmail does not take keeps the choice for their next mail, and Automatic leaves them
     /// where they are. Refused (`invalid`) while Nimbra does not sort the account's inbox
@@ -451,6 +649,14 @@ mod tests {
         engine.set_category_style(later.clone(), Off).unwrap();
         assert_eq!(style(&engine, &later), Off);
         assert_eq!(style(&engine, &imap), ImportantOther);
+        // One by one: on while any is, and off with the last.
+        engine.set_account_focused(gmail.clone(), false).unwrap();
+        assert!(engine.focused_inbox() && sorts(&engine, &imap));
+        engine.set_account_focused(imap.clone(), false).unwrap();
+        assert!(!engine.focused_inbox() && !sorts(&engine, &imap));
+        engine.set_account_focused(imap.clone(), true).unwrap();
+        assert!(engine.focused_inbox() && sorts(&engine, &imap));
+        assert_eq!(style(&engine, &gmail), Off);
         engine.set_focused_inbox(false).unwrap();
         assert!(!engine.focused_inbox() && !sorts(&engine, &imap));
         for id in [&gmail, &imap, &later] {
@@ -462,6 +668,83 @@ mod tests {
             Err(NimbraError::Unsupported)
         ));
         assert!(!engine.focused_inbox());
+    }
+
+    /// An account whose connection learns whom it writes with, as every real one's does.
+    fn learning_account(engine: &Engine, email: &str) -> String {
+        let id = fake_imap_account(engine, email);
+        let fake = std::sync::Arc::into_inner(Fake::new(email)).unwrap();
+        let open = Open {
+            client: nimbra_core::contacts::wrap(fake, email),
+            store: std::sync::Arc::new(nimbra_core::store::Store::temp()),
+            shown_again: Default::default(),
+        };
+        locked(&engine.open).insert(id.clone(), std::sync::Arc::new(open));
+        id
+    }
+
+    #[test]
+    fn what_goes_to_other_is_for_every_account_and_senders_can_be_undone() {
+        let mut engine = engine_over(Settings::default());
+        assert!(matches!(
+            engine.set_sorting_strength(SortingStrength::Strict),
+            Err(NimbraError::Unsupported)
+        ));
+        engine.categories_on = true;
+        let of = |strength, [newsletters, promotions, lists, receipts]: [bool; 4]| InboxSorting {
+            strength,
+            newsletters,
+            promotions,
+            lists,
+            receipts,
+        };
+        let balanced = of(SortingStrength::Balanced, [true, true, true, false]);
+        assert_eq!(engine.inbox_sorting(), balanced);
+        let strict = engine.set_sorting_strength(SortingStrength::Strict);
+        assert_eq!(strict.unwrap(), of(SortingStrength::Strict, [true; 4]));
+        let kept = engine.set_goes_to_other(SortedKind::Lists, false).unwrap();
+        assert_eq!(kept, of(SortingStrength::Strict, [true, true, false, true]));
+        let kept = engine.set_sorting_strength(SortingStrength::Balanced);
+        assert_eq!(
+            kept.unwrap(),
+            of(SortingStrength::Balanced, [true, true, false, false])
+        );
+        engine.set_goes_to_other(SortedKind::Lists, true).unwrap();
+        assert_eq!(engine.inbox_sorting(), balanced);
+
+        // The senders put in one of the two, in the accounts divided so.
+        let one = learning_account(&engine, "one@example.com");
+        let two = learning_account(&engine, "two@example.com");
+        engine.set_focused_inbox(true).unwrap();
+        let choose = |id: &String, address: &str, category| {
+            engine
+                .choose_sender_category(id.clone(), address.into(), category)
+                .unwrap();
+        };
+        choose(&one, "news@paper.example", Some(InboxCategory::Updates));
+        choose(&one, "Boss@firm.example", Some(InboxCategory::Forums));
+        choose(&two, "ana@example.net", Some(InboxCategory::Forums));
+        let said = || -> Vec<(String, String, bool)> {
+            let senders = engine.chosen_senders().into_iter();
+            senders
+                .map(|s| (s.account_id, s.address, s.in_other))
+                .collect()
+        };
+        let boss = (one.clone(), "boss@firm.example".to_string(), true);
+        let news = (one.clone(), "news@paper.example".to_string(), false);
+        let ana = (two.clone(), "ana@example.net".to_string(), true);
+        assert_eq!(said(), [boss, news.clone(), ana.clone()]);
+        choose(&one, "boss@firm.example", None);
+        assert_eq!(said(), [news, ana.clone()]);
+        // One no longer divided has none to show, and keeps them.
+        engine
+            .set_category_style(one.clone(), CategoryStyle::Off)
+            .unwrap();
+        assert_eq!(said(), [ana]);
+        engine
+            .set_category_style(one, CategoryStyle::ImportantOther)
+            .unwrap();
+        assert_eq!(said().len(), 2);
     }
 
     #[test]
@@ -547,6 +830,53 @@ mod tests {
             .unwrap();
         assert!(engine.has_split(&id).unwrap());
         engine.remove_account(id).unwrap();
+    }
+
+    /// The two parts change with what goes to Other, from what is kept and without the server.
+    #[test]
+    fn the_kept_inbox_is_sorted_again_without_the_server() {
+        let _held = locked(&PREFERENCES);
+        let engine = engine();
+        let id = fake_imap_account(&engine, "sorted@example.com");
+        let fake = Fake::new("sorted@example.com");
+        fake.sort_here();
+        let open = Open {
+            client: fake.clone(),
+            store: std::sync::Arc::new(nimbra_core::store::Store::temp()),
+            shown_again: Default::default(),
+        };
+        locked(&engine.open).insert(id.clone(), std::sync::Arc::new(open));
+        engine.set_focused_inbox(true).unwrap();
+        fake.add(Fake::thread("ana", &["INBOX", "CATEGORY_PERSONAL"], 3));
+        fake.add(Fake::thread("alert", &["INBOX", "CATEGORY_UPDATES"], 2));
+        fake.add(Fake::thread("list", &["INBOX", "CATEGORY_FORUMS"], 1));
+        for part in [Mailbox::Inbox, Mailbox::Priority, Mailbox::Other] {
+            engine.refresh_mailbox(id.clone(), part).unwrap();
+        }
+        let kept = |part| -> Vec<String> {
+            let rows = engine.cached_threads(id.clone(), part).unwrap();
+            rows.into_iter().map(|row| row.id).collect()
+        };
+        assert_eq!(kept(Mailbox::Priority), ["ana", "alert"]);
+        assert_eq!(kept(Mailbox::Other), ["list"]);
+        // One never opened has what the kept inbox has of it, and is still to be listed.
+        let updates = category(SplitCategory::Updates);
+        assert_eq!(kept(updates.clone()), ["alert", "list"]);
+        let was_listed = |mailbox| engine.mailbox_was_listed(id.clone(), mailbox).unwrap();
+        assert!(was_listed(Mailbox::Other) && !was_listed(updates));
+
+        fake.offline.store(true, Ordering::SeqCst);
+        engine.set_goes_to_other(SortedKind::Lists, false).unwrap();
+        assert!(engine.sort_inbox_again(id.clone()).unwrap());
+        assert_eq!(kept(Mailbox::Priority), ["ana", "alert", "list"]);
+        assert_eq!(kept(Mailbox::Other), [] as [&str; 0]);
+        assert!(!engine.sort_inbox_again(id.clone()).unwrap(), "once");
+
+        engine.set_goes_to_other(SortedKind::Lists, true).unwrap();
+        assert!(engine.sort_inbox_again(id.clone()).unwrap());
+        assert_eq!(kept(Mailbox::Other), ["list"]);
+        engine.remove_account(id).unwrap();
+        assert!(engine.sort_inbox_again("gone".into()).is_err());
     }
 
     #[test]

@@ -11,11 +11,13 @@ use rusqlite::{Transaction, params};
 use super::{
     Cursor, HISTORY, MESSAGES_DUE, MailStore, Mailbox, PAST_WINDOW, RELIST_DUE, add_mailbox,
     all_mail_of, cutoff_of, delete_messages_of, delete_thread, get_value, in_inbox, in_window,
-    lists_messages, mailbox, mailboxes, names_recipient, note_done, past_window_in, place,
-    put_thread, set_edge, set_value, shown_down_to, stored_name, stored_name_of, stored_thread,
+    json, lists_messages, locked, mailbox, mailboxes, names_recipient, note_done, past_window_in,
+    place, put_thread, set_edge, set_value, shown_down_to, stored_name, stored_name_of,
+    stored_thread,
 };
-use crate::listing::Row;
+use crate::listing::{Row, category_of};
 use crate::mail::{self, HistoryExpired, Summary, View};
+use crate::sorting::Rules;
 
 /// Threads asked of the server in one page past what the store has.
 pub(crate) const FETCH: usize = 50;
@@ -628,6 +630,11 @@ pub fn sync(client: &mail::Client, db: &MailStore, count_ids: &[String]) -> Resu
 
 fn changes(client: &mail::Client, db: &MailStore, count_ids: &[String]) -> Result<Synced> {
     note_done(client, db)?;
+    // Never in the way of the sync: tried again with the next one.
+    let sorted = sort_again(client, db).unwrap_or_else(|error| {
+        eprintln!("nimbra: the kept inbox was not sorted again: {error:#}");
+        Vec::new()
+    });
     let kept = db.read(mailboxes)?;
     // A relist cut short (the check given up, the app quit) goes on where it stopped.
     if let Some(due) = db.value::<RelistDue>(RELIST_DUE)? {
@@ -682,6 +689,7 @@ fn changes(client: &mail::Client, db: &MailStore, count_ids: &[String]) -> Resul
         .collect();
     let mut synced = Synced {
         new_unread_inbox: changes.new_unread_inbox.clone(),
+        changed: sorted,
         ..Default::default()
     };
     for (id, row) in &rows {
@@ -907,6 +915,112 @@ fn apply(
         }
         None => delete_thread(tx, id),
     }
+}
+
+/// The rules the kept inbox was last sorted by (`sort_again`): the default ones until it
+/// was by others.
+const SORTED_BY: &str = "sorted_by";
+
+/// The rows sorted again in one write (`sort_again`): others go on between them.
+const SORTED_TOGETHER: usize = 200;
+
+/// Puts the kept inbox's rows in the categories they have by the rules the user has now
+/// (`sorting::Rules`), when it was sorted by others, when a sender was put in a category
+/// (`Provider::choose_category`) or, by any but the default ones, when whom the account
+/// wrote to changed since (once a session at least): each is listed at once in every kept
+/// part of the inbox it belongs in. Only where rows are made on this device
+/// (`Provider::sorts_again`), so nothing is asked of the server once its folders are known.
+/// Nothing else of a row is touched, and one whose headers are not read yet is left. The
+/// threads that moved. Blocking (disk).
+pub fn sort_again(client: &mail::Client, db: &MailStore) -> Result<Vec<String>> {
+    let Some(contacts) = client.contacts().filter(|_| client.sorts_again()) else {
+        return Ok(Vec::new());
+    };
+    // One at a time, each by the rules as they are when it starts: the last one asked for
+    // is the one the lists end with.
+    let _sorting = locked(&db.sorting);
+    // Before the rows are read: a change meanwhile is then seen the next time.
+    let (rules, generation) = (contacts.rules(), contacts.generation());
+    let by: Rules = db.value(SORTED_BY)?.unwrap_or_default();
+    if by == rules && !contacts.chose() && (rules.is_default() || contacts.sorted()) {
+        return Ok(Vec::new());
+    }
+    let kept: Vec<(String, Option<String>)> = db.read(|db| {
+        let mut find =
+            db.prepare("SELECT id, labels FROM threads WHERE labels LIKE '%\"INBOX\"%'")?;
+        let found = find.query_map([], |row| Ok((row.get(0)?, json(row.get(1)?))))?;
+        Ok(found
+            .map(|row| row.map(|(id, labels): (String, Vec<String>)| (id, category_of(&labels))))
+            .collect::<rusqlite::Result<_>>()?)
+    })?;
+    let (messages, threads): (Vec<&String>, Vec<&String>) = kept
+        .iter()
+        .map(|(id, _)| id)
+        .partition(|id| mail::is_message_row(id));
+    let threads: Vec<String> = threads.into_iter().cloned().collect();
+    let of_messages: BTreeSet<String> = messages
+        .into_iter()
+        .map(|id| mail::thread_of_row(id).to_string())
+        .collect();
+    let of_messages: Vec<String> = of_messages.into_iter().collect();
+    let mut now: HashMap<String, String> = HashMap::new();
+    let rows = summaries(client, &threads, false)?.into_iter().flatten();
+    let messages = message_rows_of(client, &of_messages, false)?;
+    for row in rows.chain(messages.into_iter().flatten().flatten()) {
+        if let Some(category) = category_of(&row.labels) {
+            now.insert(row.id, category);
+        }
+    }
+    let moved: Vec<(String, String)> = kept
+        .into_iter()
+        .filter_map(|(id, had)| {
+            let category = now.remove(&id)?;
+            (had.as_ref() != Some(&category)).then_some((id, category))
+        })
+        .collect();
+    for some in moved.chunks(SORTED_TOGETHER) {
+        let some = some.to_vec();
+        db.write(move |tx| {
+            let all = mailboxes(tx)?;
+            for (id, category) in some {
+                put_in_category(tx, &id, &category, &all)?;
+            }
+            Ok(())
+        })?;
+    }
+    if by != rules {
+        db.write(move |tx| set_value(tx, SORTED_BY, &rules))?;
+    }
+    contacts.sorted_at(generation);
+    let mut threads: Vec<String> = Vec::new();
+    let mut said: HashSet<String> = HashSet::new();
+    for (id, _) in moved {
+        let thread = mail::thread_of_row(&id).to_string();
+        if said.insert(thread.clone()) {
+            threads.push(thread);
+        }
+    }
+    Ok(threads)
+}
+
+/// Moves a kept row to an inbox category from the one it has (`sorting::sort`), in every
+/// kept mailbox. One no longer kept, or that left the inbox meanwhile, is left alone.
+fn put_in_category(tx: &Transaction, id: &str, category: &str, all: &[Mailbox]) -> Result<()> {
+    let Some(mut kept) = stored_thread(tx, id)? else {
+        return Ok(());
+    };
+    let summary = &mut kept.summary;
+    if !summary.labels.iter().any(|l| l == "INBOX") {
+        return Ok(());
+    }
+    for labels in std::iter::once(&mut summary.labels).chain(&mut summary.message_labels) {
+        labels.retain(|l| !l.starts_with("CATEGORY_"));
+        if labels.iter().any(|l| l == "INBOX") {
+            labels.push(category.to_string());
+        }
+    }
+    let rowid = put_thread(tx, summary, None)?;
+    place(tx, rowid, summary, all)
 }
 
 /// Brings one thread's row up to date from the server now, as `sync` would when the feed

@@ -59,6 +59,10 @@ pub struct Settings {
     /// `inbox_categories`. Turned on and off with `set_focused_inbox`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub focused_inbox: bool,
+    /// How strict Focused is and which kinds of mail go to Other, for every account whose
+    /// inbox is divided so (`sorting_rules`).
+    #[serde(default, skip_serializing_if = "crate::sorting::Rules::is_default")]
+    pub inbox_sorting: crate::sorting::Rules,
     /// By local account id, the inbox categories an account was set to show
     /// (`categories`). One not in it has its default (`focused_inbox`).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
@@ -1584,6 +1588,7 @@ impl Default for Settings {
             muted_accounts: Default::default(),
             off_accounts: Default::default(),
             focused_inbox: false,
+            inbox_sorting: Default::default(),
             inbox_categories: Default::default(),
             important_only: Default::default(),
             sort_on_gmail: Default::default(),
@@ -1880,6 +1885,30 @@ impl Settings {
             .retain(|_, style| !on && *style == CategoryStyle::Categories);
     }
 
+    /// Whether the switch for every account shows on: any account that is on has its inbox
+    /// divided into Focused and Other. With no account on, whether one added will.
+    pub fn focused_anywhere(&self) -> bool {
+        let mut accounts = self.on_accounts().peekable();
+        if accounts.peek().is_none() {
+            return self.focused_inbox;
+        }
+        accounts.any(|a| self.categories(a) == CategoryStyle::ImportantOther)
+    }
+
+    /// Divides one account's inbox into Focused and Other, or no longer: its own switch,
+    /// under the one for every account. Off for the last one is off for every account
+    /// (`set_focused_inbox`), one added later too.
+    pub fn set_account_focused(&mut self, account: &str, on: bool) {
+        let style = match on {
+            true => CategoryStyle::ImportantOther,
+            false => CategoryStyle::Off,
+        };
+        self.inbox_categories.insert(account.to_string(), style);
+        if !self.focused_anywhere() {
+            self.set_focused_inbox(false);
+        }
+    }
+
     /// Which of the account's inbox mail notifies (`notifying::important`): with
     /// `important_only`, its categories' important ones; otherwise all of it (`Off`).
     pub fn notifies_only(&self, account: &AccountRef) -> CategoryStyle {
@@ -1902,6 +1931,19 @@ impl Settings {
         self.has_split(account)
             && (account.kind() != crate::accounts::Kind::Gmail
                 || self.sort_on_gmail.contains(&account.id))
+    }
+
+    /// The rules the account's connection sorts its inbox by (`mail::Provider::sort_inbox`):
+    /// the user's (`inbox_sorting`), which say what is in Focused and what in Other. With
+    /// People, Notifications and Newsletters, and on Gmail, whose own categories are shown
+    /// and may be sorted for every app that reads it, the default ones.
+    pub fn sorting_rules(&self, account: &AccountRef) -> crate::sorting::Rules {
+        if self.categories(account) == CategoryStyle::Categories
+            || account.kind() == crate::accounts::Kind::Gmail
+        {
+            return Default::default();
+        }
+        self.inbox_sorting
     }
 
     /// Whether the account was turned off (`accounts::turn_off`).
@@ -3138,6 +3180,78 @@ mod tests {
             !serde_json::to_string(&Settings::default())
                 .unwrap()
                 .contains("focused")
+        );
+    }
+
+    #[test]
+    fn each_account_has_a_switch_under_the_one_for_all() {
+        use CategoryStyle::{Categories, ImportantOther, Off};
+        let styles = |settings: &Settings| -> Vec<CategoryStyle> {
+            let accounts = settings.accounts.iter();
+            accounts.map(|a| settings.categories(a)).collect()
+        };
+        let mut settings = three();
+        assert!(!settings.focused_anywhere());
+        settings.inbox_categories.insert("c".into(), Categories);
+        // One alone: the switch for all shows on, and turns it off with the rest.
+        settings.set_account_focused("a", true);
+        assert_eq!(styles(&settings), [ImportantOther, Off, Categories]);
+        assert!(settings.focused_anywhere() && !settings.focused_inbox);
+        settings.set_focused_inbox(false);
+        assert_eq!(styles(&settings), [Off, Off, Categories]);
+
+        // All of them, then one after the other off: with the last, one added later too.
+        settings.set_focused_inbox(true);
+        settings.set_account_focused("a", false);
+        settings.set_account_focused("b", false);
+        assert_eq!(styles(&settings), [Off, Off, ImportantOther]);
+        assert!(settings.focused_anywhere() && settings.focused_inbox);
+        settings.set_account_focused("c", false);
+        assert_eq!(styles(&settings), [Off; 3]);
+        assert!(!settings.focused_anywhere() && !settings.focused_inbox);
+
+        // An account that is turned off counts for nothing.
+        settings.set_account_focused("b", true);
+        settings.off_accounts.insert("b".into());
+        assert!(!settings.focused_anywhere());
+    }
+
+    #[test]
+    fn the_sorting_rules_are_for_focused_and_other_on_this_device_alone() {
+        use crate::sorting::{Rules, Strength};
+        let mut settings = three();
+        settings.accounts[1].servers = Some(crate::microsoft::servers("b@example.com"));
+        settings.set_focused_inbox(true);
+        settings.inbox_sorting = Rules::of(Strength::Strict);
+        let rules = |settings: &Settings| -> Vec<bool> {
+            let accounts = settings.accounts.iter();
+            accounts
+                .map(|a| !settings.sorting_rules(a).is_default())
+                .collect()
+        };
+        // Gmail's own are Gmail's, also where Nimbra sorts them there.
+        let own: Vec<bool> = settings
+            .accounts
+            .iter()
+            .map(|a| a.kind() != crate::accounts::Kind::Gmail)
+            .collect();
+        assert!(own.contains(&true) && own.contains(&false), "both kinds");
+        settings.sort_on_gmail = settings.accounts.iter().map(|a| a.id.clone()).collect();
+        assert_eq!(rules(&settings), own);
+        let ids: Vec<String> = settings.accounts.iter().map(|a| a.id.clone()).collect();
+        for id in ids {
+            settings
+                .inbox_categories
+                .insert(id, CategoryStyle::Categories);
+        }
+        assert_eq!(rules(&settings), [false; 3]);
+        let kept = serde_json::to_string(&settings).unwrap();
+        let kept: Settings = serde_json::from_str(&kept).unwrap();
+        assert_eq!(kept.inbox_sorting, settings.inbox_sorting);
+        assert!(
+            !serde_json::to_string(&Settings::default())
+                .unwrap()
+                .contains("inbox_sorting")
         );
     }
 
