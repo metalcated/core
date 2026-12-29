@@ -11,8 +11,9 @@ use rusqlite::{Transaction, params};
 use super::{
     Cursor, HISTORY, MESSAGES_DUE, MailStore, Mailbox, PAST_WINDOW, RELIST_DUE, add_mailbox,
     all_mail_of, cutoff_of, delete_messages_of, delete_thread, get_value, in_inbox, in_window,
-    json, lists_messages, mailbox, mailboxes, names_recipient, note_done, past_window_in, place,
-    put_thread, set_edge, set_value, shown_down_to, stored_name, stored_name_of, stored_thread,
+    json, lists_messages, locked, mailbox, mailboxes, names_recipient, note_done, past_window_in,
+    place, put_thread, set_edge, set_value, shown_down_to, stored_name, stored_name_of,
+    stored_thread,
 };
 use crate::listing::Row;
 use crate::mail::{self, HistoryExpired, Summary, View};
@@ -924,9 +925,10 @@ const SORTED_BY: &str = "sorted_by";
 const SORTED_TOGETHER: usize = 200;
 
 /// Puts the kept inbox's rows in the categories they have by the rules the user has now
-/// (`sorting::Rules`), when it was sorted by others or, by any but the default ones, when
-/// whom the account wrote to changed since (once a session at least): each is listed at once
-/// in every kept part of the inbox it belongs in. Only where rows are made on this device
+/// (`sorting::Rules`), when it was sorted by others, when a sender was put in a category
+/// (`Provider::choose_category`) or, by any but the default ones, when whom the account
+/// wrote to changed since (once a session at least): each is listed at once in every kept
+/// part of the inbox it belongs in. Only where rows are made on this device
 /// (`Provider::sorts_again`), so nothing is asked of the server once its folders are known.
 /// Nothing else of a row is touched, and one whose headers are not read yet is left. The
 /// threads that moved. Blocking (disk).
@@ -934,10 +936,13 @@ pub fn sort_again(client: &mail::Client, db: &MailStore) -> Result<Vec<String>> 
     let Some(contacts) = client.contacts().filter(|_| client.sorts_again()) else {
         return Ok(Vec::new());
     };
+    // One at a time, each by the rules as they are when it starts: the last one asked for
+    // is the one the lists end with.
+    let _sorting = locked(&db.sorting);
     // Before the rows are read: a change meanwhile is then seen the next time.
     let (rules, generation) = (contacts.rules(), contacts.generation());
     let by: Rules = db.value(SORTED_BY)?.unwrap_or_default();
-    if by == rules && (rules.is_default() || contacts.sorted()) {
+    if by == rules && !contacts.chose() && (rules.is_default() || contacts.sorted()) {
         return Ok(Vec::new());
     }
     let kept: Vec<(String, Option<String>)> = db.read(|db| {

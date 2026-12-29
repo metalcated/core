@@ -460,6 +460,8 @@ pub struct Contacts {
     /// The generation the kept lists were last sorted at (`mailstore::sort_again`):
     /// `u64::MAX` until they were.
     sorted: std::sync::atomic::AtomicU64,
+    /// A sender was put in a category (`choose`) since the kept lists were sorted.
+    chose: std::sync::atomic::AtomicBool,
 }
 
 /// A sender whose mail the user always wants in one part of the inbox (`Contacts::choose`).
@@ -485,6 +487,7 @@ impl Contacts {
             }),
             generation: Default::default(),
             sorted: std::sync::atomic::AtomicU64::new(u64::MAX),
+            chose: Default::default(),
         }
     }
 
@@ -508,9 +511,19 @@ impl Contacts {
         self.sorted.load(std::sync::atomic::Ordering::Acquire) == self.generation()
     }
 
+    /// The kept lists were sorted with what the contacts were at `generation`.
     pub(crate) fn sorted_at(&self, generation: u64) {
         self.sorted
             .store(generation, std::sync::atomic::Ordering::Release);
+        if self.sorted() {
+            self.chose
+                .store(false, std::sync::atomic::Ordering::Release);
+        }
+    }
+
+    /// Whether a sender was put in a category since the kept lists were sorted.
+    pub(crate) fn chose(&self) -> bool {
+        self.chose.load(std::sync::atomic::Ordering::Acquire)
     }
 
     /// The senders the user put in a category (`choose`), by name or else address.
@@ -639,6 +652,7 @@ impl Contacts {
             Some(category) => state.book.chosen.insert(address, category),
             None => state.book.chosen.remove(&address),
         };
+        self.chose.store(true, std::sync::atomic::Ordering::Release);
         Self::save(&mut state);
         drop(state);
         self.moved();

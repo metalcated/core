@@ -8,7 +8,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 - **What goes to Other can be chosen.** `Settings::inbox_sorting` (`Engine::inbox_sorting`, `set_sorting_strength` and `set_goes_to_other` in Swift and Kotlin) says how strict Focused is, for every account divided into Focused and Other. *Relaxed*: only mail that plainly is an offer or a newsletter goes to Other, and nothing from anyone the account wrote to. *Balanced*: as before, and the default. *Strict*: Focused has people the account wrote to or works with (its own domain), sign-in codes and alerts. Newsletters, promotions, mailing lists and receipts can each be kept in Focused or sent to Other at any strength. In the settings backup and the phone setup. Gmail accounts keep Gmail's own categories, and nothing is moved there by these.
 - **The senders put in Focused or Other can be listed and undone** (`Contacts::chosen_senders`, `Engine::chosen_senders`).
-- **The kept inbox is sorted again at once** when that changes, from what is on the device, without waiting for the server (`mailstore::sort_again`, IMAP). On a JMAP account its mailboxes are listed afresh with the next check.
+- **Each account has a switch of its own under the one for all** (`Settings::set_account_focused`, `Engine::set_account_focused`). The one for all shows on while any account's inbox is divided (`Settings::focused_anywhere`), and is off once the last one is.
+- **The kept inbox is sorted again at once** when that changes, or when a sender is put in a tab, from what is on the device, without waiting for the server (`mailstore::sort_again`, IMAP). On a JMAP account its mailboxes are listed afresh with the next check.
 
 ### Changed
 

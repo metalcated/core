@@ -17914,12 +17914,24 @@ mod tests {
             both(&["ana@example.net", "old@example.net"])
         );
 
+        // A sender put in Other: their mail leaves at once by any rules, and comes back.
+        let ana = |category| {
+            client.choose_category("ana@example.net", category);
+            sort_again(&*client, &db).unwrap()
+        };
+        assert_eq!(ana(Some(Category::Forums)), [ids[1].clone()]);
+        assert_eq!(listed(View::Priority), both(&["old@example.net"]));
+        assert_eq!(ana(None), [ids[1].clone()]);
+        assert!(sort_again(&*client, &db).unwrap().is_empty());
+
         // And back: as it was before there was a choice, also after a launch.
         contacts.sorted_at(u64::MAX);
         client.sort_inbox(true, Rules::default());
         assert_eq!(sort_again(&*client, &db).unwrap(), [ids[2].clone()]);
         assert_eq!(listed(View::Priority), both(&balanced));
         assert_eq!(listed(View::Other), both(&["news@paper.example"]));
+        assert_eq!(ana(Some(Category::Forums)), [ids[1].clone()]);
+        assert_eq!(ana(None), [ids[1].clone()]);
     }
 
     /// Every row of these folders' index (All Mail's).

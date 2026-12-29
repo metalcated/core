@@ -1885,6 +1885,30 @@ impl Settings {
             .retain(|_, style| !on && *style == CategoryStyle::Categories);
     }
 
+    /// Whether the switch for every account shows on: any account that is on has its inbox
+    /// divided into Focused and Other. With no account on, whether one added will.
+    pub fn focused_anywhere(&self) -> bool {
+        let mut accounts = self.on_accounts().peekable();
+        if accounts.peek().is_none() {
+            return self.focused_inbox;
+        }
+        accounts.any(|a| self.categories(a) == CategoryStyle::ImportantOther)
+    }
+
+    /// Divides one account's inbox into Focused and Other, or no longer: its own switch,
+    /// under the one for every account. Off for the last one is off for every account
+    /// (`set_focused_inbox`), one added later too.
+    pub fn set_account_focused(&mut self, account: &str, on: bool) {
+        let style = match on {
+            true => CategoryStyle::ImportantOther,
+            false => CategoryStyle::Off,
+        };
+        self.inbox_categories.insert(account.to_string(), style);
+        if !self.focused_anywhere() {
+            self.set_focused_inbox(false);
+        }
+    }
+
     /// Which of the account's inbox mail notifies (`notifying::important`): with
     /// `important_only`, its categories' important ones; otherwise all of it (`Off`).
     pub fn notifies_only(&self, account: &AccountRef) -> CategoryStyle {
@@ -3157,6 +3181,39 @@ mod tests {
                 .unwrap()
                 .contains("focused")
         );
+    }
+
+    #[test]
+    fn each_account_has_a_switch_under_the_one_for_all() {
+        use CategoryStyle::{Categories, ImportantOther, Off};
+        let styles = |settings: &Settings| -> Vec<CategoryStyle> {
+            let accounts = settings.accounts.iter();
+            accounts.map(|a| settings.categories(a)).collect()
+        };
+        let mut settings = three();
+        assert!(!settings.focused_anywhere());
+        settings.inbox_categories.insert("c".into(), Categories);
+        // One alone: the switch for all shows on, and turns it off with the rest.
+        settings.set_account_focused("a", true);
+        assert_eq!(styles(&settings), [ImportantOther, Off, Categories]);
+        assert!(settings.focused_anywhere() && !settings.focused_inbox);
+        settings.set_focused_inbox(false);
+        assert_eq!(styles(&settings), [Off, Off, Categories]);
+
+        // All of them, then one after the other off: with the last, one added later too.
+        settings.set_focused_inbox(true);
+        settings.set_account_focused("a", false);
+        settings.set_account_focused("b", false);
+        assert_eq!(styles(&settings), [Off, Off, ImportantOther]);
+        assert!(settings.focused_anywhere() && settings.focused_inbox);
+        settings.set_account_focused("c", false);
+        assert_eq!(styles(&settings), [Off; 3]);
+        assert!(!settings.focused_anywhere() && !settings.focused_inbox);
+
+        // An account that is turned off counts for nothing.
+        settings.set_account_focused("b", true);
+        settings.off_accounts.insert("b".into());
+        assert!(!settings.focused_anywhere());
     }
 
     #[test]

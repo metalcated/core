@@ -350,10 +350,23 @@ impl Engine {
         })
     }
 
-    /// Whether every account's inbox is divided into Focused and Other
-    /// (`set_focused_inbox`). An account can still differ (`inbox_categories`). Memory only.
+    /// Whether the switch for every account shows on: an account's inbox is divided into
+    /// Focused and Other (`ImportantOther`), any that is on. Each account's own switch, shown
+    /// under it with more than one account, is on when its `inbox_categories` say so
+    /// (`set_account_focused`). Memory only.
     pub fn focused_inbox(&self) -> bool {
-        self.categories_on && locked(&self.settings).focused_inbox
+        self.categories_on && locked(&self.settings).focused_anywhere()
+    }
+
+    /// Divides one account's inbox into Focused and Other, or no longer. Off for the last
+    /// one is off for every account (`focused_inbox`). Ask for `mailboxes` and
+    /// `inbox_categories` again. In the settings backup. `Unsupported` without
+    /// `EngineConfig::inbox_categories`. Disk.
+    pub fn set_account_focused(&self, account_id: String, on: bool) -> Result<()> {
+        self.change_categories(&account_id, |settings, account| {
+            settings.set_account_focused(&account.id, on);
+            Ok(())
+        })
     }
 
     /// Divides every account's inbox into Focused and Other (`ImportantOther`), whatever was
@@ -622,6 +635,14 @@ mod tests {
         engine.set_category_style(later.clone(), Off).unwrap();
         assert_eq!(style(&engine, &later), Off);
         assert_eq!(style(&engine, &imap), ImportantOther);
+        // One by one: on while any is, and off with the last.
+        engine.set_account_focused(gmail.clone(), false).unwrap();
+        assert!(engine.focused_inbox() && sorts(&engine, &imap));
+        engine.set_account_focused(imap.clone(), false).unwrap();
+        assert!(!engine.focused_inbox() && !sorts(&engine, &imap));
+        engine.set_account_focused(imap.clone(), true).unwrap();
+        assert!(engine.focused_inbox() && sorts(&engine, &imap));
+        assert_eq!(style(&engine, &gmail), Off);
         engine.set_focused_inbox(false).unwrap();
         assert!(!engine.focused_inbox() && !sorts(&engine, &imap));
         for id in [&gmail, &imap, &later] {

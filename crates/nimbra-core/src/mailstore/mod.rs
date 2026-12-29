@@ -177,6 +177,8 @@ pub struct MailStore {
     /// Read or written since the connections last let go of their pages (`QUIET`).
     used: Arc<AtomicBool>,
     closed: AtomicBool,
+    /// Held while the kept inbox is sorted again (`sort_again`).
+    sorting: Mutex<()>,
     /// The account's record store, where the apps keep its labels (`listing::META`):
     /// whether a label is a shared mailbox's folder. `None` for a database of its own.
     records: Option<Store>,
@@ -316,6 +318,7 @@ impl MailStore {
             readers,
             used,
             closed: AtomicBool::new(false),
+            sorting: Mutex::default(),
             records: None,
         })
     }

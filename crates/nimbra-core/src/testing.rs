@@ -4,14 +4,16 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use anyhow::{Result, anyhow};
 
+use crate::contacts::Contacts;
 use crate::mail::{
     Busy, Change, Changes, Draft, DraftGone, HistoryExpired, Label, Message, Offline, Outgoing,
     Person, Provider, RateLimited, SavedDraft, SearchCount, Summary, View,
 };
+use crate::sorting::{self, Category, Shape};
 use crate::store::Store;
 
 mod keychain;
@@ -122,7 +124,9 @@ pub struct Fake {
     /// Whether the account's inbox is sorted, as it was last told (`Provider::sort_inbox`).
     pub sorts: AtomicBool,
     /// The senders put in a category, in order (`Provider::choose_category`).
-    pub chosen: Mutex<Vec<(String, Option<crate::sorting::Category>)>>,
+    pub chosen: Mutex<Vec<(String, Option<Category>)>>,
+    /// Who the account knows, once its inbox is sorted here (`Fake::sort_here`).
+    contacts: OnceLock<Arc<Contacts>>,
     /// The files of each thread's message, by thread id (none unless a test adds them).
     pub files: Mutex<HashMap<String, Vec<crate::mail::Attachment>>>,
     clock: crate::listing::CountClock,
@@ -183,6 +187,7 @@ impl Fake {
             fill_page: AtomicUsize::new(50),
             sorts: AtomicBool::new(false),
             chosen: Mutex::new(Vec::new()),
+            contacts: OnceLock::new(),
             files: Mutex::new(HashMap::new()),
             clock: crate::listing::CountClock::default(),
             serial: AtomicU64::new(0),
@@ -214,6 +219,37 @@ impl Fake {
             people: Vec::new(),
             shapes: Vec::new(),
         }
+    }
+
+    /// From now on the inbox is sorted on the device by the user's rules, as over IMAP
+    /// (`Provider::sorts_again`): the category each thread was added in says only what its
+    /// mail is (written by a person, a system's, a list's, sent in bulk), and a thread's
+    /// row is there with the server out of reach.
+    pub fn sort_here(&self) {
+        let _ = self.contacts.set(Arc::new(Contacts::new(&self.email)));
+    }
+
+    /// A row as it is listed: sorted by the user's rules after `sort_here`.
+    fn sorted(&self, mut row: Summary) -> Summary {
+        let Some(contacts) = self.contacts.get() else {
+            return row;
+        };
+        let sent_as = Category::ALL
+            .into_iter()
+            .find(|c| row.labels.iter().any(|l| l == c.label()));
+        let shape = match sent_as {
+            Some(Category::Primary) => Shape::Plain,
+            Some(Category::Updates) => Shape::Automated,
+            Some(Category::Forums) => Shape::Listed,
+            Some(Category::Promotions) => Shape::Bulk,
+            None => return row,
+        };
+        row.shapes = vec![Some(shape); row.senders.len()];
+        for labels in std::iter::once(&mut row.labels).chain(&mut row.message_labels) {
+            labels.retain(|l| !l.starts_with("CATEGORY_"));
+        }
+        sorting::sort(&mut row, &**contacts);
+        row
     }
 
     /// Adds message `message` to thread `thread` (made when new), with these labels, at
@@ -506,18 +542,30 @@ impl Provider for Fake {
         self.downloaded.load(Ordering::SeqCst)
     }
     fn forget_rows(&self) {}
-    fn sort_inbox(&self, on: bool, _rules: crate::sorting::Rules) {
+    fn sort_inbox(&self, on: bool, rules: sorting::Rules) {
         self.sorts.store(on, Ordering::SeqCst);
+        if let Some(contacts) = self.contacts.get() {
+            contacts.sort_by(rules);
+        }
     }
-    fn chosen_category(&self, address: &str) -> Option<crate::sorting::Category> {
+    fn sorts_again(&self) -> bool {
+        self.contacts.get().is_some()
+    }
+    fn contacts(&self) -> Option<&Arc<Contacts>> {
+        self.contacts.get()
+    }
+    fn chosen_category(&self, address: &str) -> Option<Category> {
         locked(&self.chosen)
             .iter()
             .rev()
             .find(|(sender, _)| sender == address)
             .and_then(|(_, category)| *category)
     }
-    fn choose_category(&self, address: &str, category: Option<crate::sorting::Category>) {
+    fn choose_category(&self, address: &str, category: Option<Category>) {
         locked(&self.chosen).push((address.to_string(), category));
+        if let Some(contacts) = self.contacts.get() {
+            contacts.choose(address, category);
+        }
     }
     fn keep_rows_in(&self, _: &Arc<Store>) {}
     fn history(&self, start: &str) -> Result<Changes> {
@@ -585,7 +633,10 @@ impl Provider for Fake {
         if view == View::Search && self.searches_fail.load(Ordering::SeqCst) {
             return Err(Busy.into());
         }
-        let threads = locked(&self.threads).clone();
+        let threads: Vec<Summary> = locked(&self.threads)
+            .iter()
+            .map(|t| self.sorted(t.clone()))
+            .collect();
         Ok(self.listed(&threads, view, label_id, limit, page))
     }
     /// Once a message was added (`add_message`).
@@ -655,14 +706,16 @@ impl Provider for Fake {
         Ok((count < all.len()).then(|| count.to_string()))
     }
     fn summary(&self, id: &str, _: bool) -> Result<Summary> {
-        self.online()?;
+        if self.contacts.get().is_none() {
+            self.online()?;
+        }
         if self.summaries_fail.load(Ordering::SeqCst) {
             return Err(Busy.into());
         }
         locked(&self.threads)
             .iter()
             .find(|t| t.id == id)
-            .cloned()
+            .map(|t| self.sorted(t.clone()))
             .ok_or_else(|| {
                 crate::mail::Answered {
                     code: 404,
