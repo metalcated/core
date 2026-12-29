@@ -2902,7 +2902,7 @@ DTEND;TZID=Asia/Tokyo:20270108T060000\r\nRRULE:FREQ=MONTHLY;BYDAY=TH;BYSETPOS=1;
 
         // A computer that has the same says the same of them (its `calendar::phone`).
         let marks = phone.calendar_marks();
-        for mark in ["Uca0xLu2tWGvpUHsFqQrBg", "76nzQaTwMqAtadADN3NQrg"] {
+        for mark in ["5D4VkPrFwuV8DuMgJENC6A", "MxouuPEPg1WNJsPmZmSTIg"] {
             assert!(marks.iter().any(|m| m == mark), "{marks:?}");
         }
 

@@ -2825,7 +2825,7 @@ pub(crate) fn from_file(bytes: &[u8]) -> Option<Settings> {
     let FileIn {
         mut settings,
         mut jmap_accounts,
-    } = serde_json::from_slice(bytes).ok()?;
+    } = serde_json::from_slice(&crate::legacy::settings(bytes)).ok()?;
     jmap_accounts.sort_by_key(|placed| placed.at);
     for Placed { at, account } in jmap_accounts {
         // Only what is a JMAP account, and once: the file may have been edited by hand.

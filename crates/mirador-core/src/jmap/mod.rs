@@ -1555,7 +1555,7 @@ impl Provider for Client {
         let raw = self.routed(message_id, |client, id| {
             Ok(shared::Unscoped(client.raw(id)?))
         })?;
-        if attachment_id == crate::mail::ORIGINAL {
+        if crate::legacy::is_original(attachment_id) {
             return Ok(raw.0.to_vec());
         }
         crate::mime::attachment(&raw.0, attachment_id, &self.keys())

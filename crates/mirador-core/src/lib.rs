@@ -82,6 +82,7 @@ pub mod imap_mail;
 pub mod jmap;
 pub mod label_colors;
 pub mod leaving;
+mod legacy;
 pub mod links;
 pub mod listing;
 pub mod mail;

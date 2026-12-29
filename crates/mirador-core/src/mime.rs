@@ -237,6 +237,7 @@ pub fn draft(
     }
     let parsed = parse(&opened.raw)?;
     let protection = header_raw(&parsed, crate::protection::PROTECTION_HEADER)
+        .or_else(|| header_raw(&parsed, crate::legacy::PROTECTION_HEADER))
         .map(crate::protection::protection_of)
         .unwrap_or_default();
     let (body, quoted) = split_quote(&body_text(&parsed));
@@ -893,7 +894,11 @@ fn left_out(part: &MessagePart) -> Option<u64> {
     if part.decoded_len() != 0 {
         return None;
     }
-    let value = part.headers().get(LEFT_OUT)?.raw_value();
+    let headers = part.headers();
+    let value = headers
+        .get(LEFT_OUT)
+        .or_else(|| headers.get(crate::legacy::LEFT_OUT))?
+        .raw_value();
     std::str::from_utf8(value).ok()?.trim().parse().ok()
 }
 

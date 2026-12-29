@@ -7506,7 +7506,7 @@ impl Client {
     /// A file of a message (`attachment_id`), or the whole message as it arrived
     /// (`mail::ORIGINAL`).
     fn part(&self, raw: &[u8], attachment_id: &str) -> Result<Vec<u8>> {
-        if attachment_id == crate::mail::ORIGINAL {
+        if crate::legacy::is_original(attachment_id) {
             return Ok(raw.to_vec());
         }
         crate::mime::attachment(raw, attachment_id, &self.keys())
@@ -11346,8 +11346,10 @@ const MADE_UP_DOMAIN: &str = "mirador.invalid";
 /// up for a message that came without (`MADE_UP_DOMAIN`), which no other app or device
 /// would know.
 fn real_message_id(message_id: &str) -> Option<String> {
-    crate::mail::normal_message_id(message_id)
-        .filter(|id| !id.ends_with(&format!("@{MADE_UP_DOMAIN}>")))
+    crate::mail::normal_message_id(message_id).filter(|id| {
+        !id.ends_with(&format!("@{MADE_UP_DOMAIN}>"))
+            && !id.ends_with(crate::legacy::MADE_UP_ID_END)
+    })
 }
 
 /// The id of the thread a message is in, as the listing names it: its first References,

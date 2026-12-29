@@ -72,6 +72,7 @@ pub fn own_html(html: &str) -> Option<String> {
     let marker = [
         "class=\"gmail_quote",
         "class=\"mirador-quote",
+        crate::legacy::QUOTE,
         "class=gmail_quote",
     ]
     .iter()
@@ -144,7 +145,11 @@ pub fn split_signature(own: &str) -> (String, Option<String>) {
         .root_element()
         .descendants()
         .filter_map(scraper::ElementRef::wrap)
-        .find(|e| e.value().classes().any(|c| c == SIGNATURE_CLASS))
+        .find(|e| {
+            e.value()
+                .classes()
+                .any(|c| c == SIGNATURE_CLASS || c == crate::legacy::SIGNATURE_CLASS)
+        })
         .map(|e| {
             // The line break `message_html` puts before it goes with it.
             let before = e

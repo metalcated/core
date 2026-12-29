@@ -1068,6 +1068,9 @@ fn push_names(tag: &mut String, element: &scraper::node::Element) {
                 .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
             && !name.to_ascii_lowercase().starts_with("gmail_")
             && !name.to_ascii_lowercase().starts_with("mirador-")
+            && !name
+                .to_ascii_lowercase()
+                .starts_with(crate::legacy::CLASS_PREFIX)
     };
     let classes: Vec<&str> = element
         .attr("class")

@@ -2505,1153 +2505,1153 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
-    if ((lib.uniffi_mirador_ffi_checksum_func_color_palette() and 0xFFFF) != 25380) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_color_palette() and 0xFFFF) != 16189) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_contact_scan_pause_seconds() and 0xFFFF) != 37713) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_contact_scan_pause_seconds() and 0xFFFF) != 58652) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_core_version() and 0xFFFF) != 19305) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_core_version() and 0xFFFF) != 7895) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_day_time() and 0xFFFF) != 16230) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_day_time() and 0xFFFF) != 1329) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_images_entry() and 0xFFFF) != 1562) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_images_entry() and 0xFFFF) != 39932) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_images_listed() and 0xFFFF) != 26062) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_images_listed() and 0xFFFF) != 41438) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_images_load() and 0xFFFF) != 33845) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_images_load() and 0xFFFF) != 20852) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_is_email_address() and 0xFFFF) != 2153) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_is_email_address() and 0xFFFF) != 63783) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_jmap_foreign_host() and 0xFFFF) != 62486) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_jmap_foreign_host() and 0xFFFF) != 16314) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_known_servers() and 0xFFFF) != 39027) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_known_servers() and 0xFFFF) != 14563) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_look_alike_slash() and 0xFFFF) != 11090) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_look_alike_slash() and 0xFFFF) != 30059) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_parse_message() and 0xFFFF) != 21103) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_parse_message() and 0xFFFF) != 21264) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_parse_time() and 0xFFFF) != 53058) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_parse_time() and 0xFFFF) != 6724) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_people_search_query() and 0xFFFF) != 24356) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_people_search_query() and 0xFFFF) != 45068) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_snooze_times() and 0xFFFF) != 49777) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_snooze_times() and 0xFFFF) != 40228) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_typed_jmap_server() and 0xFFFF) != 22454) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_typed_jmap_server() and 0xFFFF) != 24568) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_undo_action() and 0xFFFF) != 19290) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_undo_action() and 0xFFFF) != 48088) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_settings_backup_file_name() and 0xFFFF) != 42142) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_settings_backup_file_name() and 0xFFFF) != 25504) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_event_draft_starting() and 0xFFFF) != 62993) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_event_draft_starting() and 0xFFFF) != 11652) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_event_ends_before_start() and 0xFFFF) != 23820) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_event_ends_before_start() and 0xFFFF) != 52254) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_event_rule_choices() and 0xFFFF) != 48628) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_event_rule_choices() and 0xFFFF) != 10606) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_event_rule_toggling() and 0xFFFF) != 48985) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_event_rule_toggling() and 0xFFFF) != 6079) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_draft_parts() and 0xFFFF) != 55410) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_draft_parts() and 0xFFFF) != 20588) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_message_html() and 0xFFFF) != 47596) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_message_html() and 0xFFFF) != 29515) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_message_html_quoting() and 0xFFFF) != 553) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_message_html_quoting() and 0xFFFF) != 59753) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_split_draft_html() and 0xFFFF) != 17313) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_split_draft_html() and 0xFFFF) != 23501) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_text_to_html() and 0xFFFF) != 625) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_text_to_html() and 0xFFFF) != 10645) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_check_dns_server() and 0xFFFF) != 35995) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_check_dns_server() and 0xFFFF) != 35162) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_dns_server_address() and 0xFFFF) != 56380) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_dns_server_address() and 0xFFFF) != 17336) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_dns_servers() and 0xFFFF) != 5450) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_dns_servers() and 0xFFFF) != 44455) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_use_dns_resolver() and 0xFFFF) != 43950) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_use_dns_resolver() and 0xFFFF) != 61153) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_filter_rule() and 0xFFFF) != 41609) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_filter_rule() and 0xFFFF) != 19041) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_rule_hows() and 0xFFFF) != 18741) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_rule_hows() and 0xFFFF) != 8241) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_fetch_remote_image() and 0xFFFF) != 62596) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_fetch_remote_image() and 0xFFFF) != 32192) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_is_mirador_link() and 0xFFFF) != 62243) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_is_mirador_link() and 0xFFFF) != 19929) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_leave_mailing_list() and 0xFFFF) != 54632) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_leave_mailing_list() and 0xFFFF) != 33444) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_message_link() and 0xFFFF) != 60545) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_message_link() and 0xFFFF) != 27753) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_parse_mailto() and 0xFFFF) != 14637) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_parse_mailto() and 0xFFFF) != 13926) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_parse_message_link() and 0xFFFF) != 51954) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_parse_message_link() and 0xFFFF) != 49365) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_unsubscribe_action() and 0xFFFF) != 44116) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_unsubscribe_action() and 0xFFFF) != 2930) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_next_time_of_day() and 0xFFFF) != 39838) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_next_time_of_day() and 0xFFFF) != 35325) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_parse_snooze_text() and 0xFFFF) != 5188) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_parse_snooze_text() and 0xFFFF) != 58505) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_parse_time_of_day() and 0xFFFF) != 51309) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_parse_time_of_day() and 0xFFFF) != 21985) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_snooze_text_examples() and 0xFFFF) != 32921) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_snooze_text_examples() and 0xFFFF) != 38019) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_note_default_color() and 0xFFFF) != 38388) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_note_default_color() and 0xFFFF) != 49517) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_note_line() and 0xFFFF) != 12783) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_note_line() and 0xFFFF) != 17299) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_note_links() and 0xFFFF) != 51342) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_note_links() and 0xFFFF) != 63380) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_note_max_chars() and 0xFFFF) != 41958) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_note_max_chars() and 0xFFFF) != 64218) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_is_openpgp_key_file() and 0xFFFF) != 37096) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_is_openpgp_key_file() and 0xFFFF) != 4410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_is_phone_setup_code() and 0xFFFF) != 23890) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_is_phone_setup_code() and 0xFFFF) != 17528) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_use_shared_folder() and 0xFFFF) != 1751) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_use_shared_folder() and 0xFFFF) != 26783) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_mentions_attachment() and 0xFFFF) != 59349) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_mentions_attachment() and 0xFFFF) != 25318) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_sign_in_code() and 0xFFFF) != 36421) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_sign_in_code() and 0xFFFF) != 47090) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_split_quoted_html() and 0xFFFF) != 20268) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_split_quoted_html() and 0xFFFF) != 23142) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_send_later_times() and 0xFFFF) != 41834) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_send_later_times() and 0xFFFF) != 32144) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_add_signature_picture() and 0xFFFF) != 47127) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_add_signature_picture() and 0xFFFF) != 17935) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_signature_html_shown() and 0xFFFF) != 43864) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_signature_html_shown() and 0xFFFF) != 61723) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_signature_picture_data_uri() and 0xFFFF) != 43346) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_signature_picture_data_uri() and 0xFFFF) != 61600) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_signature_picture_html() and 0xFFFF) != 18219) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_signature_picture_html() and 0xFFFF) != 19232) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_func_space_name_chars() and 0xFFFF) != 9970) {
+    if ((lib.uniffi_mirador_ffi_checksum_func_space_name_chars() and 0xFFFF) != 55465) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_dnsresolver_mx() and 0xFFFF) != 15024) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_dnsresolver_mx() and 0xFFFF) != 43242) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_dnsresolver_txt() and 0xFFFF) != 24438) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_dnsresolver_txt() and 0xFFFF) != 1933) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_sent_with_signature() and 0xFFFF) != 58502) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_sent_with_signature() and 0xFFFF) != 2001) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_shared_mailbox() and 0xFFFF) != 48882) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_shared_mailbox() and 0xFFFF) != 8198) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_avatar_color() and 0xFFFF) != 15334) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_avatar_color() and 0xFFFF) != 58847) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_hide_space_from_badge() and 0xFFFF) != 5850) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_hide_space_from_badge() and 0xFFFF) != 27437) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mute_account() and 0xFFFF) != 59154) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mute_account() and 0xFFFF) != 42204) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_notifies_account() and 0xFFFF) != 23392) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_notifies_account() and 0xFFFF) != 59440) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_shared_mailbox() and 0xFFFF) != 54726) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_shared_mailbox() and 0xFFFF) != 4406) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_role_folders() and 0xFFFF) != 51350) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_role_folders() and 0xFFFF) != 55631) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_name() and 0xFFFF) != 36999) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_name() and 0xFFFF) != 26880) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_always_bcc() and 0xFFFF) != 13976) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_always_bcc() and 0xFFFF) != 37803) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_avatar_color() and 0xFFFF) != 45859) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_avatar_color() and 0xFFFF) != 55317) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_from() and 0xFFFF) != 14684) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_from() and 0xFFFF) != 33687) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_role_folder() and 0xFFFF) != 56920) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_role_folder() and 0xFFFF) != 22231) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_signature_shared() and 0xFFFF) != 16621) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_signature_shared() and 0xFFFF) != 8130) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_turn_account_off() and 0xFFFF) != 15681) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_turn_account_off() and 0xFFFF) != 26572) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_turn_account_on() and 0xFFFF) != 18276) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_turn_account_on() and 0xFFFF) != 48960) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_export_settings() and 0xFFFF) != 44545) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_export_settings() and 0xFFFF) != 25946) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_computer_settings() and 0xFFFF) != 24390) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_computer_settings() and 0xFFFF) != 16445) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_settings_backup() and 0xFFFF) != 59809) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_settings_backup() and 0xFFFF) != 23765) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_review_computer_settings() and 0xFFFF) != 29465) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_review_computer_settings() and 0xFFFF) != 42993) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_review_settings_backup() and 0xFFFF) != 53960) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_review_settings_backup() and 0xFFFF) != 27154) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_calendar_account() and 0xFFFF) != 59428) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_calendar_account() and 0xFFFF) != 61200) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_calendar_link() and 0xFFFF) != 50100) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_calendar_link() and 0xFFFF) != 18047) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_device_calendar() and 0xFFFF) != 5635) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_device_calendar() and 0xFFFF) != 86) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_event() and 0xFFFF) != 7777) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_event() and 0xFFFF) != 54659) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_from_invitation() and 0xFFFF) != 8836) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_from_invitation() and 0xFFFF) != 10468) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_mail_account_calendars() and 0xFFFF) != 1405) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_mail_account_calendars() and 0xFFFF) != 18240) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_answer_event() and 0xFFFF) != 3745) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_answer_event() and 0xFFFF) != 61103) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_answer_invitation() and 0xFFFF) != 41914) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_answer_invitation() and 0xFFFF) != 36733) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_calendar_sign_in() and 0xFFFF) != 18904) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_calendar_sign_in() and 0xFFFF) != 45173) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_bring_mail_calendars() and 0xFFFF) != 48567) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_bring_mail_calendars() and 0xFFFF) != 44994) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_for_new_event() and 0xFFFF) != 31067) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_for_new_event() and 0xFFFF) != 63332) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_mail_logins() and 0xFFFF) != 54306) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_mail_logins() and 0xFFFF) != 25148) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_provider_of() and 0xFFFF) != 15261) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_provider_of() and 0xFFFF) != 39015) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_providers() and 0xFFFF) != 5247) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendar_providers() and 0xFFFF) != 7647) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendars() and 0xFFFF) != 48092) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_calendars() and 0xFFFF) != 42336) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_change_calendar_account() and 0xFFFF) != 61010) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_change_calendar_account() and 0xFFFF) != 14761) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_change_event() and 0xFFFF) != 17673) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_change_event() and 0xFFFF) != 53608) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_decline_mail_calendars() and 0xFFFF) != 14622) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_decline_mail_calendars() and 0xFFFF) != 27630) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_device_calendar() and 0xFFFF) != 31364) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_device_calendar() and 0xFFFF) != 6966) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_event() and 0xFFFF) != 30627) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_event() and 0xFFFF) != 58340) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event() and 0xFFFF) != 42283) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event() and 0xFFFF) != 37102) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_changes_wait() and 0xFFFF) != 47742) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_changes_wait() and 0xFFFF) != 51285) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_draft() and 0xFFFF) != 62162) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_draft() and 0xFFFF) != 22164) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_invitations() and 0xFFFF) != 48937) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_invitations() and 0xFFFF) != 65353) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_reminders() and 0xFFFF) != 8225) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_event_reminders() and 0xFFFF) != 40723) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_events() and 0xFFFF) != 189) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_events() and 0xFFFF) != 51152) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_finish_calendar_sign_in() and 0xFFFF) != 45836) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_finish_calendar_sign_in() and 0xFFFF) != 3052) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_event() and 0xFFFF) != 7302) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_event() and 0xFFFF) != 41195) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_new_event_draft() and 0xFFFF) != 31504) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_new_event_draft() and 0xFFFF) != 57404) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_calendar_source() and 0xFFFF) != 60453) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_calendar_source() and 0xFFFF) != 52580) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_called_off() and 0xFFFF) != 20594) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_called_off() and 0xFFFF) != 19790) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_events() and 0xFFFF) != 14890) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_events() and 0xFFFF) != 34195) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_seen_refused_event_changes() and 0xFFFF) != 62499) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_seen_refused_event_changes() and 0xFFFF) != 9423) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_color() and 0xFFFF) != 41902) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_color() and 0xFFFF) != 59740) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_name() and 0xFFFF) != 49836) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_name() and 0xFFFF) != 45233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_password() and 0xFFFF) != 15554) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_password() and 0xFFFF) != 19736) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_time_zone() and 0xFFFF) != 37302) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_calendar_time_zone() and 0xFFFF) != 52040) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_show_calendar() and 0xFFFF) != 45838) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_show_calendar() and 0xFFFF) != 54541) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_show_whole_calendar_account() and 0xFFFF) != 57000) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_show_whole_calendar_account() and 0xFFFF) != 20046) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sync_calendars() and 0xFFFF) != 55528) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sync_calendars() and 0xFFFF) != 41503) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_from_invitation() and 0xFFFF) != 61642) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_from_invitation() and 0xFFFF) != 36614) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_choose_sender_category() and 0xFFFF) != 49689) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_choose_sender_category() and 0xFFFF) != 64871) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_chosen_senders() and 0xFFFF) != 36519) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_chosen_senders() and 0xFFFF) != 15316) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_focused_inbox() and 0xFFFF) != 62513) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_focused_inbox() and 0xFFFF) != 2861) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_inbox_categories() and 0xFFFF) != 45373) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_inbox_categories() and 0xFFFF) != 41984) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_inbox_sorting() and 0xFFFF) != 49298) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_inbox_sorting() and 0xFFFF) != 16016) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sender_category() and 0xFFFF) != 6996) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sender_category() and 0xFFFF) != 22204) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_focused() and 0xFFFF) != 10413) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_focused() and 0xFFFF) != 4408) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_category_style() and 0xFFFF) != 6293) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_category_style() and 0xFFFF) != 57625) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_focused_inbox() and 0xFFFF) != 53317) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_focused_inbox() and 0xFFFF) != 52452) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_goes_to_other() and 0xFFFF) != 27390) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_goes_to_other() and 0xFFFF) != 58347) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_important_only() and 0xFFFF) != 27750) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_important_only() and 0xFFFF) != 17859) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_sort_on_gmail() and 0xFFFF) != 23112) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_sort_on_gmail() and 0xFFFF) != 62260) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_sorting_strength() and 0xFFFF) != 6847) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_sorting_strength() and 0xFFFF) != 53759) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sort_inbox_again() and 0xFFFF) != 30613) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sort_inbox_again() and 0xFFFF) != 45790) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_start_answer() and 0xFFFF) != 20709) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_start_answer() and 0xFFFF) != 48113) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_start_answer_to() and 0xFFFF) != 63448) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_start_answer_to() and 0xFFFF) != 10847) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply_to_copies() and 0xFFFF) != 30988) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply_to_copies() and 0xFFFF) != 61591) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_combine_rows() and 0xFFFF) != 15313) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_combine_rows() and 0xFFFF) != 62144) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_copy_to_answer() and 0xFFFF) != 15563) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_copy_to_answer() and 0xFFFF) != 1564) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_duplicate_unread() and 0xFFFF) != 25176) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_duplicate_unread() and 0xFFFF) != 18104) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_undo_on_copies() and 0xFFFF) != 62552) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_undo_on_copies() and 0xFFFF) != 1784) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_account_photo() and 0xFFFF) != 65432) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_account_photo() and 0xFFFF) != 9024) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_accounts() and 0xFFFF) != 52599) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_accounts() and 0xFFFF) != 51889) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_alias() and 0xFFFF) != 10835) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_alias() and 0xFFFF) != 10806) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_imap_account() and 0xFFFF) != 59495) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_imap_account() and 0xFFFF) != 23972) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_imap_account_with_smtp_password() and 0xFFFF) != 20507) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_imap_account_with_smtp_password() and 0xFFFF) != 22874) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_jmap_account() and 0xFFFF) != 18779) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_jmap_account() and 0xFFFF) != 27639) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_jmap_password_account() and 0xFFFF) != 16298) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_jmap_password_account() and 0xFFFF) != 16964) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_signature() and 0xFFFF) != 16943) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_signature() and 0xFFFF) != 65481) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_alias_signature() and 0xFFFF) != 57237) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_alias_signature() and 0xFFFF) != 16251) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_app_password_provider() and 0xFFFF) != 912) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_app_password_provider() and 0xFFFF) != 494) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply() and 0xFFFF) != 29992) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply() and 0xFFFF) != 38497) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply_many() and 0xFFFF) != 28805) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply_many() and 0xFFFF) != 22437) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_avatar_sources() and 0xFFFF) != 27559) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_avatar_sources() and 0xFFFF) != 10558) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_badge_count() and 0xFFFF) != 20246) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_badge_count() and 0xFFFF) != 32678) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_google_sign_in() and 0xFFFF) != 22136) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_google_sign_in() and 0xFFFF) != 7514) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in() and 0xFFFF) != 55953) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in() and 0xFFFF) != 18106) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in_with_calendars() and 0xFFFF) != 27058) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in_with_calendars() and 0xFFFF) != 50177) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_block_sender() and 0xFFFF) != 55650) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_block_sender() and 0xFFFF) != 25626) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_blocked_senders() and 0xFFFF) != 59366) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_blocked_senders() and 0xFFFF) != 55276) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_brand_logo() and 0xFFFF) != 52537) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_brand_logo() and 0xFFFF) != 58389) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_sender_pictures() and 0xFFFF) != 14032) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_sender_pictures() and 0xFFFF) != 1878) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cancel_sign_in() and 0xFFFF) != 46164) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cancel_sign_in() and 0xFFFF) != 9508) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_check_for_changes() and 0xFFFF) != 49560) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_check_for_changes() and 0xFFFF) != 58355) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_chosen_account_picture() and 0xFFFF) != 17557) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_chosen_account_picture() and 0xFFFF) != 16882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_account_mail() and 0xFFFF) != 61814) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_account_mail() and 0xFFFF) != 8126) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_account_picture() and 0xFFFF) != 11674) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_account_picture() and 0xFFFF) != 15027) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_avatar_cache() and 0xFFFF) != 2087) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_avatar_cache() and 0xFFFF) != 19229) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_kept_mail() and 0xFFFF) != 16697) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_kept_mail() and 0xFFFF) != 30511) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_count_unread_elsewhere() and 0xFFFF) != 43971) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_count_unread_elsewhere() and 0xFFFF) != 3524) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_counts() and 0xFFFF) != 38578) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_counts() and 0xFFFF) != 17490) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_create_label() and 0xFFFF) != 37073) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_create_label() and 0xFFFF) != 958) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_create_tag() and 0xFFFF) != 12145) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_create_tag() and 0xFFFF) != 20340) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_draft() and 0xFFFF) != 331) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_draft() and 0xFFFF) != 8190) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_label() and 0xFFFF) != 31199) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_label() and 0xFFFF) != 18357) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_signature() and 0xFFFF) != 58118) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_signature() and 0xFFFF) != 14930) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_thread() and 0xFFFF) != 16871) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_thread() and 0xFFFF) != 709) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_discover_jmap() and 0xFFFF) != 15548) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_discover_jmap() and 0xFFFF) != 64866) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_discover_servers() and 0xFFFF) != 32236) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_discover_servers() and 0xFFFF) != 37244) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_download_attachment() and 0xFFFF) != 15596) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_download_attachment() and 0xFFFF) != 30666) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_draft() and 0xFFFF) != 61053) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_draft() and 0xFFFF) != 17691) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_draft_for_thread() and 0xFFFF) != 61266) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_draft_for_thread() and 0xFFFF) != 4343) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_draft_state() and 0xFFFF) != 52957) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_draft_state() and 0xFFFF) != 52680) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_empty_bin() and 0xFFFF) != 46418) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_empty_bin() and 0xFFFF) != 31670) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_finish_google_sign_in() and 0xFFFF) != 64005) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_finish_google_sign_in() and 0xFFFF) != 23667) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_finish_microsoft_sign_in() and 0xFFFF) != 54643) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_finish_microsoft_sign_in() and 0xFFFF) != 4045) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_flush() and 0xFFFF) != 63158) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_flush() and 0xFFFF) != 39763) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_folders_only() and 0xFFFF) != 29709) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_folders_only() and 0xFFFF) != 17984) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_gmail_signature() and 0xFFFF) != 22459) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_gmail_signature() and 0xFFFF) != 17094) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_inbox_folder() and 0xFFFF) != 14360) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_inbox_folder() and 0xFFFF) != 38065) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_keeps_tags() and 0xFFFF) != 29413) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_keeps_tags() and 0xFFFF) != 52790) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_kept_account_photo() and 0xFFFF) != 12275) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_kept_account_photo() and 0xFFFF) != 52041) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_labels() and 0xFFFF) != 28961) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_labels() and 0xFFFF) != 11991) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_learn_contacts() and 0xFFFF) != 29216) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_learn_contacts() and 0xFFFF) != 7740) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mark_read_after_ms() and 0xFFFF) != 11725) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mark_read_after_ms() and 0xFFFF) != 23174) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_account() and 0xFFFF) != 28008) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_account() and 0xFFFF) != 39998) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_to_inbox() and 0xFFFF) != 13387) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_to_inbox() and 0xFFFF) != 43494) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_to_label() and 0xFFFF) != 36179) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_to_label() and 0xFFFF) != 6040) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_own_picture() and 0xFFFF) != 12983) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_own_picture() and 0xFFFF) != 45435) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_preferences() and 0xFFFF) != 26919) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_preferences() and 0xFFFF) != 62892) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_refresh_aliases() and 0xFFFF) != 40651) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_refresh_aliases() and 0xFFFF) != 14553) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_relabel() and 0xFFFF) != 26244) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_relabel() and 0xFFFF) != 12260) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_relabel_many() and 0xFFFF) != 63193) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_relabel_many() and 0xFFFF) != 12438) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_account() and 0xFFFF) != 44739) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_account() and 0xFFFF) != 36700) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_alias() and 0xFFFF) != 10695) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_alias() and 0xFFFF) != 32786) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_rename_label() and 0xFFFF) != 54657) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_rename_label() and 0xFFFF) != 62885) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_save_draft() and 0xFFFF) != 49151) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_save_draft() and 0xFFFF) != 45151) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search() and 0xFFFF) != 6806) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search() and 0xFFFF) != 56687) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sender_picture() and 0xFFFF) != 63247) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sender_picture() and 0xFFFF) != 25801) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_color() and 0xFFFF) != 51043) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_color() and 0xFFFF) != 51508) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_nickname() and 0xFFFF) != 51633) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_nickname() and 0xFFFF) != 49214) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_picture() and 0xFFFF) != 20116) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_picture() and 0xFFFF) != 3397) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_alias_signature() and 0xFFFF) != 27592) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_alias_signature() and 0xFFFF) != 60957) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_avatar_sources() and 0xFFFF) != 282) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_avatar_sources() and 0xFFFF) != 17299) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_account() and 0xFFFF) != 47931) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_account() and 0xFFFF) != 15695) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_signature() and 0xFFFF) != 485) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_signature() and 0xFFFF) != 32096) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_label_color() and 0xFFFF) != 29752) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_label_color() and 0xFFFF) != 62971) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_preferences() and 0xFFFF) != 18405) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_preferences() and 0xFFFF) != 32432) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_signature_for() and 0xFFFF) != 4245) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_signature_for() and 0xFFFF) != 54776) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_signatures() and 0xFFFF) != 3737) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_signatures() and 0xFFFF) != 11568) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_snooze() and 0xFFFF) != 13074) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_snooze() and 0xFFFF) != 11116) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_snoozed() and 0xFFFF) != 44478) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_snoozed() and 0xFFFF) != 26688) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_storage() and 0xFFFF) != 37687) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_storage() and 0xFFFF) != 48279) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_suggest_contacts() and 0xFFFF) != 23572) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_suggest_contacts() and 0xFFFF) != 21438) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_thread_summaries() and 0xFFFF) != 8440) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_thread_summaries() and 0xFFFF) != 13889) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_thread_summary() and 0xFFFF) != 54559) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_thread_summary() and 0xFFFF) != 27475) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_unblock_sender() and 0xFFFF) != 29576) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_unblock_sender() and 0xFFFF) != 16232) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_unsnooze() and 0xFFFF) != 38640) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_unsnooze() and 0xFFFF) != 20486) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_imap_password() and 0xFFFF) != 63732) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_imap_password() and 0xFFFF) != 11251) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_imap_passwords() and 0xFFFF) != 10499) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_imap_passwords() and 0xFFFF) != 39238) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_jmap_token() and 0xFFFF) != 17388) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_jmap_token() and 0xFFFF) != 31688) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_signature() and 0xFFFF) != 53585) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_signature() and 0xFFFF) != 44334) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_wake_due() and 0xFFFF) != 52554) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_wake_due() and 0xFFFF) != 37865) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply_filter() and 0xFFFF) != 55113) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_apply_filter() and 0xFFFF) != 7103) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_count_filter_matches() and 0xFFFF) != 9653) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_count_filter_matches() and 0xFFFF) != 28595) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_filter() and 0xFFFF) != 25742) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_filter() and 0xFFFF) != 31706) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filter_matches() and 0xFFFF) != 33749) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filter_matches() and 0xFFFF) != 24678) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filter_matches_message() and 0xFFFF) != 47586) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filter_matches_message() and 0xFFFF) != 42565) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filter_problem() and 0xFFFF) != 21216) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filter_problem() and 0xFFFF) != 56614) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filters() and 0xFFFF) != 53772) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_filters() and 0xFFFF) != 60242) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_filter() and 0xFFFF) != 48903) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_filter() and 0xFFFF) != 3470) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_save_filter() and 0xFFFF) != 43449) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_save_filter() and 0xFFFF) != 27551) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_suggest_conditions() and 0xFFFF) != 20377) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_suggest_conditions() and 0xFFFF) != 31738) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sweep_filters() and 0xFFFF) != 14360) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_sweep_filters() and 0xFFFF) != 3212) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_all_inboxes() and 0xFFFF) != 45754) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_all_inboxes() and 0xFFFF) != 12824) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_attachment_facts() and 0xFFFF) != 45312) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_attachment_facts() and 0xFFFF) != 44790) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_attachment_flags() and 0xFFFF) != 24893) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_attachment_flags() and 0xFFFF) != 41642) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_all_inboxes() and 0xFFFF) != 43383) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_all_inboxes() and 0xFFFF) != 32493) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_counts() and 0xFFFF) != 424) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_counts() and 0xFFFF) != 47310) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_every_mailbox() and 0xFFFF) != 59578) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_every_mailbox() and 0xFFFF) != 61631) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_thread() and 0xFFFF) != 43404) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_thread() and 0xFFFF) != 64203) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_threads() and 0xFFFF) != 60306) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cached_threads() and 0xFFFF) != 44147) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_every_mailbox() and 0xFFFF) != 23915) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_every_mailbox() and 0xFFFF) != 34364) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_load_more() and 0xFFFF) != 48061) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_load_more() and 0xFFFF) != 5174) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mailbox_was_listed() and 0xFFFF) != 5055) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mailbox_was_listed() and 0xFFFF) != 34081) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mailboxes() and 0xFFFF) != 61535) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mailboxes() and 0xFFFF) != 42310) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_read_thread() and 0xFFFF) != 31198) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_read_thread() and 0xFFFF) != 35227) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_refresh_mailbox() and 0xFFFF) != 8412) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_refresh_mailbox() and 0xFFFF) != 396) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_attachment_facts() and 0xFFFF) != 8277) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_attachment_facts() and 0xFFFF) != 25635) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_find_linked_message() and 0xFFFF) != 31941) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_find_linked_message() and 0xFFFF) != 58719) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_messages_page() and 0xFFFF) != 31224) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_messages_page() and 0xFFFF) != 14163) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_read_message() and 0xFFFF) != 37646) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_read_message() and 0xFFFF) != 44593) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_messages() and 0xFFFF) != 59208) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_messages() and 0xFFFF) != 44417) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_note() and 0xFFFF) != 2192) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_note() and 0xFFFF) != 27048) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_notes() and 0xFFFF) != 29700) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_notes() and 0xFFFF) != 42975) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_notes() and 0xFFFF) != 64004) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_notes() and 0xFFFF) != 57046) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_note() and 0xFFFF) != 14297) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_note() and 0xFFFF) != 29110) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_attached_openpgp_key() and 0xFFFF) != 41589) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_attached_openpgp_key() and 0xFFFF) != 18942) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_discover_openpgp_key() and 0xFFFF) != 1460) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_discover_openpgp_key() and 0xFFFF) != 61807) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_export_openpgp_backup() and 0xFFFF) != 15873) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_export_openpgp_backup() and 0xFFFF) != 22702) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_export_openpgp_public_key() and 0xFFFF) != 37179) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_export_openpgp_public_key() and 0xFFFF) != 21587) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_generate_openpgp_key() and 0xFFFF) != 35662) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_generate_openpgp_key() and 0xFFFF) != 63388) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_openpgp_key() and 0xFFFF) != 5969) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_openpgp_key() and 0xFFFF) != 29737) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_openpgp_public_keys() and 0xFFFF) != 12708) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_openpgp_public_keys() and 0xFFFF) != 65) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_missing_openpgp_keys() and 0xFFFF) != 61794) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_missing_openpgp_keys() and 0xFFFF) != 51115) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_book() and 0xFFFF) != 11458) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_book() and 0xFFFF) != 9408) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_book_key() and 0xFFFF) != 12732) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_book_key() and 0xFFFF) != 61661) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_key() and 0xFFFF) != 33496) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_key() and 0xFFFF) != 39313) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_key_before() and 0xFFFF) != 50562) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_key_before() and 0xFFFF) != 7638) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_known_key() and 0xFFFF) != 13580) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_known_key() and 0xFFFF) != 2482) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_public_key_file() and 0xFFFF) != 57792) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_openpgp_public_key_file() and 0xFFFF) != 52455) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_refresh_openpgp_key() and 0xFFFF) != 43413) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_refresh_openpgp_key() and 0xFFFF) != 14537) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_book_key() and 0xFFFF) != 61975) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_book_key() and 0xFFFF) != 46447) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_key() and 0xFFFF) != 38346) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_key() and 0xFFFF) != 14612) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_openpgp_keyserver() and 0xFFFF) != 33411) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_openpgp_keyserver() and 0xFFFF) != 36884) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_verify_openpgp_key() and 0xFFFF) != 16952) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_verify_openpgp_key() and 0xFFFF) != 33107) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_forget_computer() and 0xFFFF) != 59447) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_forget_computer() and 0xFFFF) != 34691) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_keep_phone_sign_ins() and 0xFFFF) != 24808) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_keep_phone_sign_ins() and 0xFFFF) != 64986) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_new_from_computers() and 0xFFFF) != 49965) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_new_from_computers() and 0xFFFF) != 34426) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_paired_computers() and 0xFFFF) != 5877) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_paired_computers() and 0xFFFF) != 32175) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_tell_phone_setup() and 0xFFFF) != 29872) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_tell_phone_setup() and 0xFFFF) != 6097) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_disable_push() and 0xFFFF) != 43053) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_disable_push() and 0xFFFF) != 36956) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_enable_push() and 0xFFFF) != 9951) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_enable_push() and 0xFFFF) != 31669) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_forget_push_device() and 0xFFFF) != 59654) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_forget_push_device() and 0xFFFF) != 11126) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_register_push_device() and 0xFFFF) != 27910) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_register_push_device() and 0xFFFF) != 10183) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_register_push_device_fcm() and 0xFFFF) != 64148) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_register_push_device_fcm() and 0xFFFF) != 24047) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_renew_push() and 0xFFFF) != 41384) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_renew_push() and 0xFFFF) != 51232) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_block_waiting_sender() and 0xFFFF) != 7649) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_block_waiting_sender() and 0xFFFF) != 42965) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_check_screener() and 0xFFFF) != 49223) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_check_screener() and 0xFFFF) != 6839) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_let_sender_in() and 0xFFFF) != 51567) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_let_sender_in() and 0xFFFF) != 30692) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_screener_on() and 0xFFFF) != 49111) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_screener_on() and 0xFFFF) != 25620) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_screener_waiting() and 0xFFFF) != 5140) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_screener_waiting() and 0xFFFF) != 14689) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_screener() and 0xFFFF) != 5208) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_screener() and 0xFFFF) != 18235) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_undo_sender_answer() and 0xFFFF) != 8724) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_undo_sender_answer() and 0xFFFF) != 41466) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_account_security() and 0xFFFF) != 33911) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_account_security() and 0xFFFF) != 30440) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_choose_security_scheme() and 0xFFFF) != 22080) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_choose_security_scheme() and 0xFFFF) != 19672) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_parse_message_for_account() and 0xFFFF) != 29757) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_parse_message_for_account() and 0xFFFF) != 38588) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_protection_problem() and 0xFFFF) != 64346) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_protection_problem() and 0xFFFF) != 29621) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_protection() and 0xFFFF) != 8790) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_default_protection() and 0xFFFF) != 32668) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cancel_scheduled() and 0xFFFF) != 16787) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cancel_scheduled() and 0xFFFF) != 49482) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cancel_send() and 0xFFFF) != 14691) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_cancel_send() and 0xFFFF) != 64743) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_catch_up() and 0xFFFF) != 29231) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_catch_up() and 0xFFFF) != 55207) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_file_sent_copies() and 0xFFFF) != 37490) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_file_sent_copies() and 0xFFFF) != 54096) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_pending_work() and 0xFFFF) != 54464) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_pending_work() and 0xFFFF) != 51413) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_queue_send() and 0xFFFF) != 31712) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_queue_send() and 0xFFFF) != 60296) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_reschedule() and 0xFFFF) != 37469) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_reschedule() and 0xFFFF) != 8029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_schedule_send() and 0xFFFF) != 2460) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_schedule_send() and 0xFFFF) != 1258) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_scheduled_sends() and 0xFFFF) != 31601) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_scheduled_sends() and 0xFFFF) != 1239) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_send_due() and 0xFFFF) != 54126) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_send_due() and 0xFFFF) != 53357) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_send_due_with_report() and 0xFFFF) != 50095) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_send_due_with_report() and 0xFFFF) != 26012) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_send_scheduled_now() and 0xFFFF) != 13862) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_send_scheduled_now() and 0xFFFF) != 37661) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_unsent() and 0xFFFF) != 56495) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_unsent() and 0xFFFF) != 44806) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_wait_for_connection() and 0xFFFF) != 47733) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_wait_for_connection() and 0xFFFF) != 16472) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_smime_certificate() and 0xFFFF) != 9148) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_import_smime_certificate() and 0xFFFF) != 23304) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_missing_smime_certificates() and 0xFFFF) != 34070) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_missing_smime_certificates() and 0xFFFF) != 22766) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_smime_certificate() and 0xFFFF) != 59080) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_smime_certificate() and 0xFFFF) != 22040) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_smime_certificate() and 0xFFFF) != 445) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_smime_certificate() and 0xFFFF) != 62787) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_active_space() and 0xFFFF) != 15915) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_active_space() and 0xFFFF) != 17128) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_space() and 0xFFFF) != 7382) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_add_space() and 0xFFFF) != 57198) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_space() and 0xFFFF) != 64742) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_move_space() and 0xFFFF) != 28714) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mute_space() and 0xFFFF) != 62980) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_mute_space() and 0xFFFF) != 51973) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_space() and 0xFFFF) != 42496) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_remove_space() and 0xFFFF) != 46030) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_space() and 0xFFFF) != 45364) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_account_space() and 0xFFFF) != 40510) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_space_accounts() and 0xFFFF) != 44560) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_space_accounts() and 0xFFFF) != 28349) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_space_default_account() and 0xFFFF) != 19507) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_space_default_account() and 0xFFFF) != 37726) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_spaces() and 0xFFFF) != 55571) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_spaces() and 0xFFFF) != 22171) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_switch_space() and 0xFFFF) != 58112) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_switch_space() and 0xFFFF) != 65480) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_space() and 0xFFFF) != 11412) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_update_space() and 0xFFFF) != 54525) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_system_contacts() and 0xFFFF) != 61968) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_clear_system_contacts() and 0xFFFF) != 19678) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_people() and 0xFFFF) != 4276) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_search_people() and 0xFFFF) != 22820) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_system_contacts() and 0xFFFF) != 63896) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_set_system_contacts() and 0xFFFF) != 34936) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_system_contacts_count() and 0xFFFF) != 32832) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_system_contacts_count() and 0xFFFF) != 14928) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_template() and 0xFFFF) != 12350) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_delete_template() and 0xFFFF) != 29457) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_rename_template() and 0xFFFF) != 52270) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_rename_template() and 0xFFFF) != 22174) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_restore_template() and 0xFFFF) != 59409) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_restore_template() and 0xFFFF) != 591) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_save_template() and 0xFFFF) != 261) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_save_template() and 0xFFFF) != 61260) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_template_named() and 0xFFFF) != 50770) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_template_named() and 0xFFFF) != 43914) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_templates() and 0xFFFF) != 32775) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_templates() and 0xFFFF) != 18808) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_check_interval_seconds() and 0xFFFF) != 15347) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_check_interval_seconds() and 0xFFFF) != 12521) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_engine_watch() and 0xFFFF) != 41545) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_watch() and 0xFFFF) != 46992) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_calendars() and 0xFFFF) != 61836) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_calendars() and 0xFFFF) != 14471) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_cancel() and 0xFFFF) != 11312) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_cancel() and 0xFFFF) != 22944) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_computer() and 0xFFFF) != 16856) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_computer() and 0xFFFF) != 29389) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_number() and 0xFFFF) != 52144) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_number() and 0xFFFF) != 10268) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_receive() and 0xFFFF) != 25453) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_receive() and 0xFFFF) != 61917) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_signed_in() and 0xFFFF) != 7374) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_signed_in() and 0xFFFF) != 20850) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_pushpeek_peek_gmail() and 0xFFFF) != 23684) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_pushpeek_peek_gmail() and 0xFFFF) != 3973) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_pushpeek_peek_graph() and 0xFFFF) != 283) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_pushpeek_peek_graph() and 0xFFFF) != 48125) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_pushpictures_picture() and 0xFFFF) != 42741) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_pushpictures_picture() and 0xFFFF) != 63400) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_secretstore_get() and 0xFFFF) != 9776) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_secretstore_get() and 0xFFFF) != 63143) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_secretstore_set() and 0xFFFF) != 40543) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_secretstore_set() and 0xFFFF) != 17283) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_secretstore_delete() and 0xFFFF) != 31798) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_secretstore_delete() and 0xFFFF) != 32025) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_account_id() and 0xFFFF) != 23719) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_account_id() and 0xFFFF) != 40115) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_deliver() and 0xFFFF) != 5310) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_deliver() and 0xFFFF) != 23054) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_deliver_at_ms() and 0xFFFF) != 41948) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_deliver_at_ms() and 0xFFFF) != 24486) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_discard() and 0xFFFF) != 39897) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_discard() and 0xFFFF) != 58498) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_is_kept() and 0xFFFF) != 15055) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_is_kept() and 0xFFFF) != 64418) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_message() and 0xFFFF) != 46139) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_message() and 0xFFFF) != 36195) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_save_to_drafts() and 0xFFFF) != 8694) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_save_to_drafts() and 0xFFFF) != 8446) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_sent_copy() and 0xFFFF) != 2827) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_sent_copy() and 0xFFFF) != 19447) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_stage() and 0xFFFF) != 57493) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_stage() and 0xFFFF) != 20041) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_subject() and 0xFFFF) != 39023) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_subject() and 0xFFFF) != 22213) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_undo() and 0xFFFF) != 51039) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_outgoingsend_undo() and 0xFFFF) != 24949) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_changewatch_cancel() and 0xFFFF) != 12391) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_changewatch_cancel() and 0xFFFF) != 47419) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_method_changewatch_wait() and 0xFFFF) != 26448) {
+    if ((lib.uniffi_mirador_ffi_checksum_method_changewatch_wait() and 0xFFFF) != 4234) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_constructor_engine_new() and 0xFFFF) != 64115) {
+    if ((lib.uniffi_mirador_ffi_checksum_constructor_engine_new() and 0xFFFF) != 9883) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_constructor_phonesetup_new() and 0xFFFF) != 23229) {
+    if ((lib.uniffi_mirador_ffi_checksum_constructor_phonesetup_new() and 0xFFFF) != 36254) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_constructor_pushpeek_new() and 0xFFFF) != 35778) {
+    if ((lib.uniffi_mirador_ffi_checksum_constructor_pushpeek_new() and 0xFFFF) != 7119) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mirador_ffi_checksum_constructor_pushpictures_new() and 0xFFFF) != 6798) {
+    if ((lib.uniffi_mirador_ffi_checksum_constructor_pushpictures_new() and 0xFFFF) != 40229) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }

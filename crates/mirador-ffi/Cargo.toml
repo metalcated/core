@@ -25,7 +25,7 @@ bindgen = ["uniffi/cli"]
 mirador-core = { path = "../mirador-core" }
 # The calendar engine the desktop app runs, a crate of its repository without any UI, network
 # or disk. Raise `rev` to take a newer one; the tests below name the same.
-mirador-calendar = { git = "https://github.com/metalcated/mirador-desktop", rev = "7dc38739c9e15e3463c986061a1874a497b076e8" }
+mirador-calendar = { git = "https://github.com/metalcated/mirador-desktop", rev = "ef9bf654d03387483ecbbf34d796bb2180d2a100" }
 # The time zones the calendar reads: the system's, and these where it gives an app none.
 jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
 anyhow = "1.0.105"
@@ -35,6 +35,6 @@ serde_json = "1.0.154"
 uniffi = "0.33"
 
 [dev-dependencies]
-mirador-calendar = { git = "https://github.com/metalcated/mirador-desktop", rev = "7dc38739c9e15e3463c986061a1874a497b076e8", features = ["testing"] }
+mirador-calendar = { git = "https://github.com/metalcated/mirador-desktop", rev = "ef9bf654d03387483ecbbf34d796bb2180d2a100", features = ["testing"] }
 mirador-core = { path = "../mirador-core", features = ["test-support"] }
 url = "2.5.9"

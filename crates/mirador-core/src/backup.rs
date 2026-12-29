@@ -936,7 +936,10 @@ impl Backup {
             return Err(BackupError::TooLarge);
         }
         let header: Header = serde_json::from_slice(bytes).map_err(|_| BackupError::NotABackup)?;
-        if header.kind.as_deref() != Some(KIND) {
+        if !matches!(
+            header.kind.as_deref(),
+            Some(KIND | crate::legacy::BACKUP_KIND)
+        ) {
             return Err(BackupError::NotABackup);
         }
         match header.format {
@@ -944,7 +947,8 @@ impl Backup {
             Some(_) => {}
             None => return Err(BackupError::Damaged),
         }
-        let mut backup: Backup = serde_json::from_slice(bytes).map_err(|_| BackupError::Damaged)?;
+        let mut backup: Backup = serde_json::from_slice(&crate::legacy::settings(bytes))
+            .map_err(|_| BackupError::Damaged)?;
         // Each address once: a file edited by hand could list one twice.
         let mut seen = std::collections::HashSet::new();
         backup.accounts.retain(|a| {

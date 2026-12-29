@@ -30931,1153 +30931,1153 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_color_palette() != 25380) {
+    if (uniffi_mirador_ffi_checksum_func_color_palette() != 16189) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_contact_scan_pause_seconds() != 37713) {
+    if (uniffi_mirador_ffi_checksum_func_contact_scan_pause_seconds() != 58652) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_core_version() != 19305) {
+    if (uniffi_mirador_ffi_checksum_func_core_version() != 7895) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_day_time() != 16230) {
+    if (uniffi_mirador_ffi_checksum_func_day_time() != 1329) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_images_entry() != 1562) {
+    if (uniffi_mirador_ffi_checksum_func_images_entry() != 39932) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_images_listed() != 26062) {
+    if (uniffi_mirador_ffi_checksum_func_images_listed() != 41438) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_images_load() != 33845) {
+    if (uniffi_mirador_ffi_checksum_func_images_load() != 20852) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_is_email_address() != 2153) {
+    if (uniffi_mirador_ffi_checksum_func_is_email_address() != 63783) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_jmap_foreign_host() != 62486) {
+    if (uniffi_mirador_ffi_checksum_func_jmap_foreign_host() != 16314) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_known_servers() != 39027) {
+    if (uniffi_mirador_ffi_checksum_func_known_servers() != 14563) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_look_alike_slash() != 11090) {
+    if (uniffi_mirador_ffi_checksum_func_look_alike_slash() != 30059) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_parse_message() != 21103) {
+    if (uniffi_mirador_ffi_checksum_func_parse_message() != 21264) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_parse_time() != 53058) {
+    if (uniffi_mirador_ffi_checksum_func_parse_time() != 6724) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_people_search_query() != 24356) {
+    if (uniffi_mirador_ffi_checksum_func_people_search_query() != 45068) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_snooze_times() != 49777) {
+    if (uniffi_mirador_ffi_checksum_func_snooze_times() != 40228) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_typed_jmap_server() != 22454) {
+    if (uniffi_mirador_ffi_checksum_func_typed_jmap_server() != 24568) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_undo_action() != 19290) {
+    if (uniffi_mirador_ffi_checksum_func_undo_action() != 48088) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_settings_backup_file_name() != 42142) {
+    if (uniffi_mirador_ffi_checksum_func_settings_backup_file_name() != 25504) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_event_draft_starting() != 62993) {
+    if (uniffi_mirador_ffi_checksum_func_event_draft_starting() != 11652) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_event_ends_before_start() != 23820) {
+    if (uniffi_mirador_ffi_checksum_func_event_ends_before_start() != 52254) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_event_rule_choices() != 48628) {
+    if (uniffi_mirador_ffi_checksum_func_event_rule_choices() != 10606) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_event_rule_toggling() != 48985) {
+    if (uniffi_mirador_ffi_checksum_func_event_rule_toggling() != 6079) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_draft_parts() != 55410) {
+    if (uniffi_mirador_ffi_checksum_func_draft_parts() != 20588) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_message_html() != 47596) {
+    if (uniffi_mirador_ffi_checksum_func_message_html() != 29515) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_message_html_quoting() != 553) {
+    if (uniffi_mirador_ffi_checksum_func_message_html_quoting() != 59753) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_split_draft_html() != 17313) {
+    if (uniffi_mirador_ffi_checksum_func_split_draft_html() != 23501) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_text_to_html() != 625) {
+    if (uniffi_mirador_ffi_checksum_func_text_to_html() != 10645) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_check_dns_server() != 35995) {
+    if (uniffi_mirador_ffi_checksum_func_check_dns_server() != 35162) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_dns_server_address() != 56380) {
+    if (uniffi_mirador_ffi_checksum_func_dns_server_address() != 17336) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_dns_servers() != 5450) {
+    if (uniffi_mirador_ffi_checksum_func_dns_servers() != 44455) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_use_dns_resolver() != 43950) {
+    if (uniffi_mirador_ffi_checksum_func_use_dns_resolver() != 61153) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_filter_rule() != 41609) {
+    if (uniffi_mirador_ffi_checksum_func_filter_rule() != 19041) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_rule_hows() != 18741) {
+    if (uniffi_mirador_ffi_checksum_func_rule_hows() != 8241) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_fetch_remote_image() != 62596) {
+    if (uniffi_mirador_ffi_checksum_func_fetch_remote_image() != 32192) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_is_mirador_link() != 62243) {
+    if (uniffi_mirador_ffi_checksum_func_is_mirador_link() != 19929) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_leave_mailing_list() != 54632) {
+    if (uniffi_mirador_ffi_checksum_func_leave_mailing_list() != 33444) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_message_link() != 60545) {
+    if (uniffi_mirador_ffi_checksum_func_message_link() != 27753) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_parse_mailto() != 14637) {
+    if (uniffi_mirador_ffi_checksum_func_parse_mailto() != 13926) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_parse_message_link() != 51954) {
+    if (uniffi_mirador_ffi_checksum_func_parse_message_link() != 49365) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_unsubscribe_action() != 44116) {
+    if (uniffi_mirador_ffi_checksum_func_unsubscribe_action() != 2930) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_next_time_of_day() != 39838) {
+    if (uniffi_mirador_ffi_checksum_func_next_time_of_day() != 35325) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_parse_snooze_text() != 5188) {
+    if (uniffi_mirador_ffi_checksum_func_parse_snooze_text() != 58505) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_parse_time_of_day() != 51309) {
+    if (uniffi_mirador_ffi_checksum_func_parse_time_of_day() != 21985) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_snooze_text_examples() != 32921) {
+    if (uniffi_mirador_ffi_checksum_func_snooze_text_examples() != 38019) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_note_default_color() != 38388) {
+    if (uniffi_mirador_ffi_checksum_func_note_default_color() != 49517) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_note_line() != 12783) {
+    if (uniffi_mirador_ffi_checksum_func_note_line() != 17299) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_note_links() != 51342) {
+    if (uniffi_mirador_ffi_checksum_func_note_links() != 63380) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_note_max_chars() != 41958) {
+    if (uniffi_mirador_ffi_checksum_func_note_max_chars() != 64218) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_is_openpgp_key_file() != 37096) {
+    if (uniffi_mirador_ffi_checksum_func_is_openpgp_key_file() != 4410) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_is_phone_setup_code() != 23890) {
+    if (uniffi_mirador_ffi_checksum_func_is_phone_setup_code() != 17528) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_use_shared_folder() != 1751) {
+    if (uniffi_mirador_ffi_checksum_func_use_shared_folder() != 26783) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_mentions_attachment() != 59349) {
+    if (uniffi_mirador_ffi_checksum_func_mentions_attachment() != 25318) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_sign_in_code() != 36421) {
+    if (uniffi_mirador_ffi_checksum_func_sign_in_code() != 47090) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_split_quoted_html() != 20268) {
+    if (uniffi_mirador_ffi_checksum_func_split_quoted_html() != 23142) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_send_later_times() != 41834) {
+    if (uniffi_mirador_ffi_checksum_func_send_later_times() != 32144) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_add_signature_picture() != 47127) {
+    if (uniffi_mirador_ffi_checksum_func_add_signature_picture() != 17935) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_signature_html_shown() != 43864) {
+    if (uniffi_mirador_ffi_checksum_func_signature_html_shown() != 61723) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_signature_picture_data_uri() != 43346) {
+    if (uniffi_mirador_ffi_checksum_func_signature_picture_data_uri() != 61600) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_signature_picture_html() != 18219) {
+    if (uniffi_mirador_ffi_checksum_func_signature_picture_html() != 19232) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_func_space_name_chars() != 9970) {
+    if (uniffi_mirador_ffi_checksum_func_space_name_chars() != 55465) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_dnsresolver_mx() != 15024) {
+    if (uniffi_mirador_ffi_checksum_method_dnsresolver_mx() != 43242) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_dnsresolver_txt() != 24438) {
+    if (uniffi_mirador_ffi_checksum_method_dnsresolver_txt() != 1933) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_sent_with_signature() != 58502) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_sent_with_signature() != 2001) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_shared_mailbox() != 48882) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_shared_mailbox() != 8198) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_avatar_color() != 15334) {
+    if (uniffi_mirador_ffi_checksum_method_engine_avatar_color() != 58847) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_hide_space_from_badge() != 5850) {
+    if (uniffi_mirador_ffi_checksum_method_engine_hide_space_from_badge() != 27437) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_mute_account() != 59154) {
+    if (uniffi_mirador_ffi_checksum_method_engine_mute_account() != 42204) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_notifies_account() != 23392) {
+    if (uniffi_mirador_ffi_checksum_method_engine_notifies_account() != 59440) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_shared_mailbox() != 54726) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_shared_mailbox() != 4406) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_role_folders() != 51350) {
+    if (uniffi_mirador_ffi_checksum_method_engine_role_folders() != 55631) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_account_name() != 36999) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_account_name() != 26880) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_always_bcc() != 13976) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_always_bcc() != 37803) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_avatar_color() != 45859) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_avatar_color() != 55317) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_default_from() != 14684) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_default_from() != 33687) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_role_folder() != 56920) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_role_folder() != 22231) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_signature_shared() != 16621) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_signature_shared() != 8130) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_turn_account_off() != 15681) {
+    if (uniffi_mirador_ffi_checksum_method_engine_turn_account_off() != 26572) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_turn_account_on() != 18276) {
+    if (uniffi_mirador_ffi_checksum_method_engine_turn_account_on() != 48960) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_export_settings() != 44545) {
+    if (uniffi_mirador_ffi_checksum_method_engine_export_settings() != 25946) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_import_computer_settings() != 24390) {
+    if (uniffi_mirador_ffi_checksum_method_engine_import_computer_settings() != 16445) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_import_settings_backup() != 59809) {
+    if (uniffi_mirador_ffi_checksum_method_engine_import_settings_backup() != 23765) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_review_computer_settings() != 29465) {
+    if (uniffi_mirador_ffi_checksum_method_engine_review_computer_settings() != 42993) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_review_settings_backup() != 53960) {
+    if (uniffi_mirador_ffi_checksum_method_engine_review_settings_backup() != 27154) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_calendar_account() != 59428) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_calendar_account() != 61200) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_calendar_link() != 50100) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_calendar_link() != 18047) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_device_calendar() != 5635) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_device_calendar() != 86) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_event() != 7777) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_event() != 54659) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_from_invitation() != 8836) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_from_invitation() != 10468) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_mail_account_calendars() != 1405) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_mail_account_calendars() != 18240) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_answer_event() != 3745) {
+    if (uniffi_mirador_ffi_checksum_method_engine_answer_event() != 61103) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_answer_invitation() != 41914) {
+    if (uniffi_mirador_ffi_checksum_method_engine_answer_invitation() != 36733) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_begin_calendar_sign_in() != 18904) {
+    if (uniffi_mirador_ffi_checksum_method_engine_begin_calendar_sign_in() != 45173) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_bring_mail_calendars() != 48567) {
+    if (uniffi_mirador_ffi_checksum_method_engine_bring_mail_calendars() != 44994) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_calendar_for_new_event() != 31067) {
+    if (uniffi_mirador_ffi_checksum_method_engine_calendar_for_new_event() != 63332) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_calendar_mail_logins() != 54306) {
+    if (uniffi_mirador_ffi_checksum_method_engine_calendar_mail_logins() != 25148) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_calendar_provider_of() != 15261) {
+    if (uniffi_mirador_ffi_checksum_method_engine_calendar_provider_of() != 39015) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_calendar_providers() != 5247) {
+    if (uniffi_mirador_ffi_checksum_method_engine_calendar_providers() != 7647) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_calendars() != 48092) {
+    if (uniffi_mirador_ffi_checksum_method_engine_calendars() != 42336) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_change_calendar_account() != 61010) {
+    if (uniffi_mirador_ffi_checksum_method_engine_change_calendar_account() != 14761) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_change_event() != 17673) {
+    if (uniffi_mirador_ffi_checksum_method_engine_change_event() != 53608) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_decline_mail_calendars() != 14622) {
+    if (uniffi_mirador_ffi_checksum_method_engine_decline_mail_calendars() != 27630) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_device_calendar() != 31364) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_device_calendar() != 6966) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_event() != 30627) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_event() != 58340) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_event() != 42283) {
+    if (uniffi_mirador_ffi_checksum_method_engine_event() != 37102) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_event_changes_wait() != 47742) {
+    if (uniffi_mirador_ffi_checksum_method_engine_event_changes_wait() != 51285) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_event_draft() != 62162) {
+    if (uniffi_mirador_ffi_checksum_method_engine_event_draft() != 22164) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_event_invitations() != 48937) {
+    if (uniffi_mirador_ffi_checksum_method_engine_event_invitations() != 65353) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_event_reminders() != 8225) {
+    if (uniffi_mirador_ffi_checksum_method_engine_event_reminders() != 40723) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_events() != 189) {
+    if (uniffi_mirador_ffi_checksum_method_engine_events() != 51152) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_finish_calendar_sign_in() != 45836) {
+    if (uniffi_mirador_ffi_checksum_method_engine_finish_calendar_sign_in() != 3052) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_move_event() != 7302) {
+    if (uniffi_mirador_ffi_checksum_method_engine_move_event() != 41195) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_new_event_draft() != 31504) {
+    if (uniffi_mirador_ffi_checksum_method_engine_new_event_draft() != 57404) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_calendar_source() != 60453) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_calendar_source() != 52580) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_called_off() != 20594) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_called_off() != 19790) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_search_events() != 14890) {
+    if (uniffi_mirador_ffi_checksum_method_engine_search_events() != 34195) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_seen_refused_event_changes() != 62499) {
+    if (uniffi_mirador_ffi_checksum_method_engine_seen_refused_event_changes() != 9423) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_color() != 41902) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_color() != 59740) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_name() != 49836) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_name() != 45233) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_password() != 15554) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_password() != 19736) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_time_zone() != 37302) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_calendar_time_zone() != 52040) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_show_calendar() != 45838) {
+    if (uniffi_mirador_ffi_checksum_method_engine_show_calendar() != 54541) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_show_whole_calendar_account() != 57000) {
+    if (uniffi_mirador_ffi_checksum_method_engine_show_whole_calendar_account() != 20046) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_sync_calendars() != 55528) {
+    if (uniffi_mirador_ffi_checksum_method_engine_sync_calendars() != 41503) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_update_from_invitation() != 61642) {
+    if (uniffi_mirador_ffi_checksum_method_engine_update_from_invitation() != 36614) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_choose_sender_category() != 49689) {
+    if (uniffi_mirador_ffi_checksum_method_engine_choose_sender_category() != 64871) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_chosen_senders() != 36519) {
+    if (uniffi_mirador_ffi_checksum_method_engine_chosen_senders() != 15316) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_focused_inbox() != 62513) {
+    if (uniffi_mirador_ffi_checksum_method_engine_focused_inbox() != 2861) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_inbox_categories() != 45373) {
+    if (uniffi_mirador_ffi_checksum_method_engine_inbox_categories() != 41984) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_inbox_sorting() != 49298) {
+    if (uniffi_mirador_ffi_checksum_method_engine_inbox_sorting() != 16016) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_sender_category() != 6996) {
+    if (uniffi_mirador_ffi_checksum_method_engine_sender_category() != 22204) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_account_focused() != 10413) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_account_focused() != 4408) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_category_style() != 6293) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_category_style() != 57625) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_focused_inbox() != 53317) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_focused_inbox() != 52452) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_goes_to_other() != 27390) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_goes_to_other() != 58347) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_important_only() != 27750) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_important_only() != 17859) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_sort_on_gmail() != 23112) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_sort_on_gmail() != 62260) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_sorting_strength() != 6847) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_sorting_strength() != 53759) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_sort_inbox_again() != 30613) {
+    if (uniffi_mirador_ffi_checksum_method_engine_sort_inbox_again() != 45790) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_start_answer() != 20709) {
+    if (uniffi_mirador_ffi_checksum_method_engine_start_answer() != 48113) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_start_answer_to() != 63448) {
+    if (uniffi_mirador_ffi_checksum_method_engine_start_answer_to() != 10847) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_apply_to_copies() != 30988) {
+    if (uniffi_mirador_ffi_checksum_method_engine_apply_to_copies() != 61591) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_combine_rows() != 15313) {
+    if (uniffi_mirador_ffi_checksum_method_engine_combine_rows() != 62144) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_copy_to_answer() != 15563) {
+    if (uniffi_mirador_ffi_checksum_method_engine_copy_to_answer() != 1564) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_duplicate_unread() != 25176) {
+    if (uniffi_mirador_ffi_checksum_method_engine_duplicate_unread() != 18104) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_undo_on_copies() != 62552) {
+    if (uniffi_mirador_ffi_checksum_method_engine_undo_on_copies() != 1784) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_account_photo() != 65432) {
+    if (uniffi_mirador_ffi_checksum_method_engine_account_photo() != 9024) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_accounts() != 52599) {
+    if (uniffi_mirador_ffi_checksum_method_engine_accounts() != 51889) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_alias() != 10835) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_alias() != 10806) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_imap_account() != 59495) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_imap_account() != 23972) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_imap_account_with_smtp_password() != 20507) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_imap_account_with_smtp_password() != 22874) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_jmap_account() != 18779) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_jmap_account() != 27639) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_jmap_password_account() != 16298) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_jmap_password_account() != 16964) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_signature() != 16943) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_signature() != 65481) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_alias_signature() != 57237) {
+    if (uniffi_mirador_ffi_checksum_method_engine_alias_signature() != 16251) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_app_password_provider() != 912) {
+    if (uniffi_mirador_ffi_checksum_method_engine_app_password_provider() != 494) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_apply() != 29992) {
+    if (uniffi_mirador_ffi_checksum_method_engine_apply() != 38497) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_apply_many() != 28805) {
+    if (uniffi_mirador_ffi_checksum_method_engine_apply_many() != 22437) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_avatar_sources() != 27559) {
+    if (uniffi_mirador_ffi_checksum_method_engine_avatar_sources() != 10558) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_badge_count() != 20246) {
+    if (uniffi_mirador_ffi_checksum_method_engine_badge_count() != 32678) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_begin_google_sign_in() != 22136) {
+    if (uniffi_mirador_ffi_checksum_method_engine_begin_google_sign_in() != 7514) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in() != 55953) {
+    if (uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in() != 18106) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in_with_calendars() != 27058) {
+    if (uniffi_mirador_ffi_checksum_method_engine_begin_microsoft_sign_in_with_calendars() != 50177) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_block_sender() != 55650) {
+    if (uniffi_mirador_ffi_checksum_method_engine_block_sender() != 25626) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_blocked_senders() != 59366) {
+    if (uniffi_mirador_ffi_checksum_method_engine_blocked_senders() != 55276) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_brand_logo() != 52537) {
+    if (uniffi_mirador_ffi_checksum_method_engine_brand_logo() != 58389) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cached_sender_pictures() != 14032) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cached_sender_pictures() != 1878) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cancel_sign_in() != 46164) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cancel_sign_in() != 9508) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_check_for_changes() != 49560) {
+    if (uniffi_mirador_ffi_checksum_method_engine_check_for_changes() != 58355) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_chosen_account_picture() != 17557) {
+    if (uniffi_mirador_ffi_checksum_method_engine_chosen_account_picture() != 16882) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_clear_account_mail() != 61814) {
+    if (uniffi_mirador_ffi_checksum_method_engine_clear_account_mail() != 8126) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_clear_account_picture() != 11674) {
+    if (uniffi_mirador_ffi_checksum_method_engine_clear_account_picture() != 15027) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_clear_avatar_cache() != 2087) {
+    if (uniffi_mirador_ffi_checksum_method_engine_clear_avatar_cache() != 19229) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_clear_kept_mail() != 16697) {
+    if (uniffi_mirador_ffi_checksum_method_engine_clear_kept_mail() != 30511) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_count_unread_elsewhere() != 43971) {
+    if (uniffi_mirador_ffi_checksum_method_engine_count_unread_elsewhere() != 3524) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_counts() != 38578) {
+    if (uniffi_mirador_ffi_checksum_method_engine_counts() != 17490) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_create_label() != 37073) {
+    if (uniffi_mirador_ffi_checksum_method_engine_create_label() != 958) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_create_tag() != 12145) {
+    if (uniffi_mirador_ffi_checksum_method_engine_create_tag() != 20340) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_draft() != 331) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_draft() != 8190) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_label() != 31199) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_label() != 18357) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_signature() != 58118) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_signature() != 14930) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_thread() != 16871) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_thread() != 709) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_discover_jmap() != 15548) {
+    if (uniffi_mirador_ffi_checksum_method_engine_discover_jmap() != 64866) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_discover_servers() != 32236) {
+    if (uniffi_mirador_ffi_checksum_method_engine_discover_servers() != 37244) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_download_attachment() != 15596) {
+    if (uniffi_mirador_ffi_checksum_method_engine_download_attachment() != 30666) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_draft() != 61053) {
+    if (uniffi_mirador_ffi_checksum_method_engine_draft() != 17691) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_draft_for_thread() != 61266) {
+    if (uniffi_mirador_ffi_checksum_method_engine_draft_for_thread() != 4343) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_draft_state() != 52957) {
+    if (uniffi_mirador_ffi_checksum_method_engine_draft_state() != 52680) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_empty_bin() != 46418) {
+    if (uniffi_mirador_ffi_checksum_method_engine_empty_bin() != 31670) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_finish_google_sign_in() != 64005) {
+    if (uniffi_mirador_ffi_checksum_method_engine_finish_google_sign_in() != 23667) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_finish_microsoft_sign_in() != 54643) {
+    if (uniffi_mirador_ffi_checksum_method_engine_finish_microsoft_sign_in() != 4045) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_flush() != 63158) {
+    if (uniffi_mirador_ffi_checksum_method_engine_flush() != 39763) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_folders_only() != 29709) {
+    if (uniffi_mirador_ffi_checksum_method_engine_folders_only() != 17984) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_import_gmail_signature() != 22459) {
+    if (uniffi_mirador_ffi_checksum_method_engine_import_gmail_signature() != 17094) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_inbox_folder() != 14360) {
+    if (uniffi_mirador_ffi_checksum_method_engine_inbox_folder() != 38065) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_keeps_tags() != 29413) {
+    if (uniffi_mirador_ffi_checksum_method_engine_keeps_tags() != 52790) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_kept_account_photo() != 12275) {
+    if (uniffi_mirador_ffi_checksum_method_engine_kept_account_photo() != 52041) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_labels() != 28961) {
+    if (uniffi_mirador_ffi_checksum_method_engine_labels() != 11991) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_learn_contacts() != 29216) {
+    if (uniffi_mirador_ffi_checksum_method_engine_learn_contacts() != 7740) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_mark_read_after_ms() != 11725) {
+    if (uniffi_mirador_ffi_checksum_method_engine_mark_read_after_ms() != 23174) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_move_account() != 28008) {
+    if (uniffi_mirador_ffi_checksum_method_engine_move_account() != 39998) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_move_to_inbox() != 13387) {
+    if (uniffi_mirador_ffi_checksum_method_engine_move_to_inbox() != 43494) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_move_to_label() != 36179) {
+    if (uniffi_mirador_ffi_checksum_method_engine_move_to_label() != 6040) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_own_picture() != 12983) {
+    if (uniffi_mirador_ffi_checksum_method_engine_own_picture() != 45435) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_preferences() != 26919) {
+    if (uniffi_mirador_ffi_checksum_method_engine_preferences() != 62892) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_refresh_aliases() != 40651) {
+    if (uniffi_mirador_ffi_checksum_method_engine_refresh_aliases() != 14553) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_relabel() != 26244) {
+    if (uniffi_mirador_ffi_checksum_method_engine_relabel() != 12260) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_relabel_many() != 63193) {
+    if (uniffi_mirador_ffi_checksum_method_engine_relabel_many() != 12438) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_account() != 44739) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_account() != 36700) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_alias() != 10695) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_alias() != 32786) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_rename_label() != 54657) {
+    if (uniffi_mirador_ffi_checksum_method_engine_rename_label() != 62885) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_save_draft() != 49151) {
+    if (uniffi_mirador_ffi_checksum_method_engine_save_draft() != 45151) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_search() != 6806) {
+    if (uniffi_mirador_ffi_checksum_method_engine_search() != 56687) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_sender_picture() != 63247) {
+    if (uniffi_mirador_ffi_checksum_method_engine_sender_picture() != 25801) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_account_color() != 51043) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_account_color() != 51508) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_account_nickname() != 51633) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_account_nickname() != 49214) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_account_picture() != 20116) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_account_picture() != 3397) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_alias_signature() != 27592) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_alias_signature() != 60957) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_avatar_sources() != 282) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_avatar_sources() != 17299) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_default_account() != 47931) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_default_account() != 15695) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_default_signature() != 485) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_default_signature() != 32096) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_label_color() != 29752) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_label_color() != 62971) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_preferences() != 18405) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_preferences() != 32432) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_signature_for() != 4245) {
+    if (uniffi_mirador_ffi_checksum_method_engine_signature_for() != 54776) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_signatures() != 3737) {
+    if (uniffi_mirador_ffi_checksum_method_engine_signatures() != 11568) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_snooze() != 13074) {
+    if (uniffi_mirador_ffi_checksum_method_engine_snooze() != 11116) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_snoozed() != 44478) {
+    if (uniffi_mirador_ffi_checksum_method_engine_snoozed() != 26688) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_storage() != 37687) {
+    if (uniffi_mirador_ffi_checksum_method_engine_storage() != 48279) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_suggest_contacts() != 23572) {
+    if (uniffi_mirador_ffi_checksum_method_engine_suggest_contacts() != 21438) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_thread_summaries() != 8440) {
+    if (uniffi_mirador_ffi_checksum_method_engine_thread_summaries() != 13889) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_thread_summary() != 54559) {
+    if (uniffi_mirador_ffi_checksum_method_engine_thread_summary() != 27475) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_unblock_sender() != 29576) {
+    if (uniffi_mirador_ffi_checksum_method_engine_unblock_sender() != 16232) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_unsnooze() != 38640) {
+    if (uniffi_mirador_ffi_checksum_method_engine_unsnooze() != 20486) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_update_imap_password() != 63732) {
+    if (uniffi_mirador_ffi_checksum_method_engine_update_imap_password() != 11251) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_update_imap_passwords() != 10499) {
+    if (uniffi_mirador_ffi_checksum_method_engine_update_imap_passwords() != 39238) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_update_jmap_token() != 17388) {
+    if (uniffi_mirador_ffi_checksum_method_engine_update_jmap_token() != 31688) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_update_signature() != 53585) {
+    if (uniffi_mirador_ffi_checksum_method_engine_update_signature() != 44334) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_wake_due() != 52554) {
+    if (uniffi_mirador_ffi_checksum_method_engine_wake_due() != 37865) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_apply_filter() != 55113) {
+    if (uniffi_mirador_ffi_checksum_method_engine_apply_filter() != 7103) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_count_filter_matches() != 9653) {
+    if (uniffi_mirador_ffi_checksum_method_engine_count_filter_matches() != 28595) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_filter() != 25742) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_filter() != 31706) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_filter_matches() != 33749) {
+    if (uniffi_mirador_ffi_checksum_method_engine_filter_matches() != 24678) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_filter_matches_message() != 47586) {
+    if (uniffi_mirador_ffi_checksum_method_engine_filter_matches_message() != 42565) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_filter_problem() != 21216) {
+    if (uniffi_mirador_ffi_checksum_method_engine_filter_problem() != 56614) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_filters() != 53772) {
+    if (uniffi_mirador_ffi_checksum_method_engine_filters() != 60242) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_move_filter() != 48903) {
+    if (uniffi_mirador_ffi_checksum_method_engine_move_filter() != 3470) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_save_filter() != 43449) {
+    if (uniffi_mirador_ffi_checksum_method_engine_save_filter() != 27551) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_suggest_conditions() != 20377) {
+    if (uniffi_mirador_ffi_checksum_method_engine_suggest_conditions() != 31738) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_sweep_filters() != 14360) {
+    if (uniffi_mirador_ffi_checksum_method_engine_sweep_filters() != 3212) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_all_inboxes() != 45754) {
+    if (uniffi_mirador_ffi_checksum_method_engine_all_inboxes() != 12824) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_attachment_facts() != 45312) {
+    if (uniffi_mirador_ffi_checksum_method_engine_attachment_facts() != 44790) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_attachment_flags() != 24893) {
+    if (uniffi_mirador_ffi_checksum_method_engine_attachment_flags() != 41642) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cached_all_inboxes() != 43383) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cached_all_inboxes() != 32493) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cached_counts() != 424) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cached_counts() != 47310) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cached_every_mailbox() != 59578) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cached_every_mailbox() != 61631) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cached_thread() != 43404) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cached_thread() != 64203) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cached_threads() != 60306) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cached_threads() != 44147) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_every_mailbox() != 23915) {
+    if (uniffi_mirador_ffi_checksum_method_engine_every_mailbox() != 34364) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_load_more() != 48061) {
+    if (uniffi_mirador_ffi_checksum_method_engine_load_more() != 5174) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_mailbox_was_listed() != 5055) {
+    if (uniffi_mirador_ffi_checksum_method_engine_mailbox_was_listed() != 34081) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_mailboxes() != 61535) {
+    if (uniffi_mirador_ffi_checksum_method_engine_mailboxes() != 42310) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_read_thread() != 31198) {
+    if (uniffi_mirador_ffi_checksum_method_engine_read_thread() != 35227) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_refresh_mailbox() != 8412) {
+    if (uniffi_mirador_ffi_checksum_method_engine_refresh_mailbox() != 396) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_search_attachment_facts() != 8277) {
+    if (uniffi_mirador_ffi_checksum_method_engine_search_attachment_facts() != 25635) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_find_linked_message() != 31941) {
+    if (uniffi_mirador_ffi_checksum_method_engine_find_linked_message() != 58719) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_messages_page() != 31224) {
+    if (uniffi_mirador_ffi_checksum_method_engine_messages_page() != 14163) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_read_message() != 37646) {
+    if (uniffi_mirador_ffi_checksum_method_engine_read_message() != 44593) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_search_messages() != 59208) {
+    if (uniffi_mirador_ffi_checksum_method_engine_search_messages() != 44417) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_note() != 2192) {
+    if (uniffi_mirador_ffi_checksum_method_engine_note() != 27048) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_notes() != 29700) {
+    if (uniffi_mirador_ffi_checksum_method_engine_notes() != 42975) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_search_notes() != 64004) {
+    if (uniffi_mirador_ffi_checksum_method_engine_search_notes() != 57046) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_note() != 14297) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_note() != 29110) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_attached_openpgp_key() != 41589) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_attached_openpgp_key() != 18942) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_discover_openpgp_key() != 1460) {
+    if (uniffi_mirador_ffi_checksum_method_engine_discover_openpgp_key() != 61807) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_export_openpgp_backup() != 15873) {
+    if (uniffi_mirador_ffi_checksum_method_engine_export_openpgp_backup() != 22702) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_export_openpgp_public_key() != 37179) {
+    if (uniffi_mirador_ffi_checksum_method_engine_export_openpgp_public_key() != 21587) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_generate_openpgp_key() != 35662) {
+    if (uniffi_mirador_ffi_checksum_method_engine_generate_openpgp_key() != 63388) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_import_openpgp_key() != 5969) {
+    if (uniffi_mirador_ffi_checksum_method_engine_import_openpgp_key() != 29737) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_import_openpgp_public_keys() != 12708) {
+    if (uniffi_mirador_ffi_checksum_method_engine_import_openpgp_public_keys() != 65) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_missing_openpgp_keys() != 61794) {
+    if (uniffi_mirador_ffi_checksum_method_engine_missing_openpgp_keys() != 51115) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_book() != 11458) {
+    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_book() != 9408) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_book_key() != 12732) {
+    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_book_key() != 61661) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_key() != 33496) {
+    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_key() != 39313) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_key_before() != 50562) {
+    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_key_before() != 7638) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_known_key() != 13580) {
+    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_known_key() != 2482) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_public_key_file() != 57792) {
+    if (uniffi_mirador_ffi_checksum_method_engine_openpgp_public_key_file() != 52455) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_refresh_openpgp_key() != 43413) {
+    if (uniffi_mirador_ffi_checksum_method_engine_refresh_openpgp_key() != 14537) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_book_key() != 61975) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_book_key() != 46447) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_key() != 38346) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_openpgp_key() != 14612) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_search_openpgp_keyserver() != 33411) {
+    if (uniffi_mirador_ffi_checksum_method_engine_search_openpgp_keyserver() != 36884) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_verify_openpgp_key() != 16952) {
+    if (uniffi_mirador_ffi_checksum_method_engine_verify_openpgp_key() != 33107) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_forget_computer() != 59447) {
+    if (uniffi_mirador_ffi_checksum_method_engine_forget_computer() != 34691) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_keep_phone_sign_ins() != 24808) {
+    if (uniffi_mirador_ffi_checksum_method_engine_keep_phone_sign_ins() != 64986) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_new_from_computers() != 49965) {
+    if (uniffi_mirador_ffi_checksum_method_engine_new_from_computers() != 34426) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_paired_computers() != 5877) {
+    if (uniffi_mirador_ffi_checksum_method_engine_paired_computers() != 32175) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_tell_phone_setup() != 29872) {
+    if (uniffi_mirador_ffi_checksum_method_engine_tell_phone_setup() != 6097) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_disable_push() != 43053) {
+    if (uniffi_mirador_ffi_checksum_method_engine_disable_push() != 36956) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_enable_push() != 9951) {
+    if (uniffi_mirador_ffi_checksum_method_engine_enable_push() != 31669) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_forget_push_device() != 59654) {
+    if (uniffi_mirador_ffi_checksum_method_engine_forget_push_device() != 11126) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_register_push_device() != 27910) {
+    if (uniffi_mirador_ffi_checksum_method_engine_register_push_device() != 10183) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_register_push_device_fcm() != 64148) {
+    if (uniffi_mirador_ffi_checksum_method_engine_register_push_device_fcm() != 24047) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_renew_push() != 41384) {
+    if (uniffi_mirador_ffi_checksum_method_engine_renew_push() != 51232) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_block_waiting_sender() != 7649) {
+    if (uniffi_mirador_ffi_checksum_method_engine_block_waiting_sender() != 42965) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_check_screener() != 49223) {
+    if (uniffi_mirador_ffi_checksum_method_engine_check_screener() != 6839) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_let_sender_in() != 51567) {
+    if (uniffi_mirador_ffi_checksum_method_engine_let_sender_in() != 30692) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_screener_on() != 49111) {
+    if (uniffi_mirador_ffi_checksum_method_engine_screener_on() != 25620) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_screener_waiting() != 5140) {
+    if (uniffi_mirador_ffi_checksum_method_engine_screener_waiting() != 14689) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_screener() != 5208) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_screener() != 18235) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_undo_sender_answer() != 8724) {
+    if (uniffi_mirador_ffi_checksum_method_engine_undo_sender_answer() != 41466) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_account_security() != 33911) {
+    if (uniffi_mirador_ffi_checksum_method_engine_account_security() != 30440) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_choose_security_scheme() != 22080) {
+    if (uniffi_mirador_ffi_checksum_method_engine_choose_security_scheme() != 19672) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_parse_message_for_account() != 29757) {
+    if (uniffi_mirador_ffi_checksum_method_engine_parse_message_for_account() != 38588) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_protection_problem() != 64346) {
+    if (uniffi_mirador_ffi_checksum_method_engine_protection_problem() != 29621) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_default_protection() != 8790) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_default_protection() != 32668) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cancel_scheduled() != 16787) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cancel_scheduled() != 49482) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_cancel_send() != 14691) {
+    if (uniffi_mirador_ffi_checksum_method_engine_cancel_send() != 64743) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_catch_up() != 29231) {
+    if (uniffi_mirador_ffi_checksum_method_engine_catch_up() != 55207) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_file_sent_copies() != 37490) {
+    if (uniffi_mirador_ffi_checksum_method_engine_file_sent_copies() != 54096) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_pending_work() != 54464) {
+    if (uniffi_mirador_ffi_checksum_method_engine_pending_work() != 51413) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_queue_send() != 31712) {
+    if (uniffi_mirador_ffi_checksum_method_engine_queue_send() != 60296) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_reschedule() != 37469) {
+    if (uniffi_mirador_ffi_checksum_method_engine_reschedule() != 8029) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_schedule_send() != 2460) {
+    if (uniffi_mirador_ffi_checksum_method_engine_schedule_send() != 1258) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_scheduled_sends() != 31601) {
+    if (uniffi_mirador_ffi_checksum_method_engine_scheduled_sends() != 1239) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_send_due() != 54126) {
+    if (uniffi_mirador_ffi_checksum_method_engine_send_due() != 53357) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_send_due_with_report() != 50095) {
+    if (uniffi_mirador_ffi_checksum_method_engine_send_due_with_report() != 26012) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_send_scheduled_now() != 13862) {
+    if (uniffi_mirador_ffi_checksum_method_engine_send_scheduled_now() != 37661) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_unsent() != 56495) {
+    if (uniffi_mirador_ffi_checksum_method_engine_unsent() != 44806) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_wait_for_connection() != 47733) {
+    if (uniffi_mirador_ffi_checksum_method_engine_wait_for_connection() != 16472) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_import_smime_certificate() != 9148) {
+    if (uniffi_mirador_ffi_checksum_method_engine_import_smime_certificate() != 23304) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_missing_smime_certificates() != 34070) {
+    if (uniffi_mirador_ffi_checksum_method_engine_missing_smime_certificates() != 22766) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_smime_certificate() != 59080) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_smime_certificate() != 22040) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_smime_certificate() != 445) {
+    if (uniffi_mirador_ffi_checksum_method_engine_smime_certificate() != 62787) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_active_space() != 15915) {
+    if (uniffi_mirador_ffi_checksum_method_engine_active_space() != 17128) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_add_space() != 7382) {
+    if (uniffi_mirador_ffi_checksum_method_engine_add_space() != 57198) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_move_space() != 64742) {
+    if (uniffi_mirador_ffi_checksum_method_engine_move_space() != 28714) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_mute_space() != 62980) {
+    if (uniffi_mirador_ffi_checksum_method_engine_mute_space() != 51973) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_remove_space() != 42496) {
+    if (uniffi_mirador_ffi_checksum_method_engine_remove_space() != 46030) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_account_space() != 45364) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_account_space() != 40510) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_space_accounts() != 44560) {
+    if (uniffi_mirador_ffi_checksum_method_engine_space_accounts() != 28349) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_space_default_account() != 19507) {
+    if (uniffi_mirador_ffi_checksum_method_engine_space_default_account() != 37726) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_spaces() != 55571) {
+    if (uniffi_mirador_ffi_checksum_method_engine_spaces() != 22171) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_switch_space() != 58112) {
+    if (uniffi_mirador_ffi_checksum_method_engine_switch_space() != 65480) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_update_space() != 11412) {
+    if (uniffi_mirador_ffi_checksum_method_engine_update_space() != 54525) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_clear_system_contacts() != 61968) {
+    if (uniffi_mirador_ffi_checksum_method_engine_clear_system_contacts() != 19678) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_search_people() != 4276) {
+    if (uniffi_mirador_ffi_checksum_method_engine_search_people() != 22820) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_set_system_contacts() != 63896) {
+    if (uniffi_mirador_ffi_checksum_method_engine_set_system_contacts() != 34936) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_system_contacts_count() != 32832) {
+    if (uniffi_mirador_ffi_checksum_method_engine_system_contacts_count() != 14928) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_delete_template() != 12350) {
+    if (uniffi_mirador_ffi_checksum_method_engine_delete_template() != 29457) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_rename_template() != 52270) {
+    if (uniffi_mirador_ffi_checksum_method_engine_rename_template() != 22174) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_restore_template() != 59409) {
+    if (uniffi_mirador_ffi_checksum_method_engine_restore_template() != 591) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_save_template() != 261) {
+    if (uniffi_mirador_ffi_checksum_method_engine_save_template() != 61260) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_template_named() != 50770) {
+    if (uniffi_mirador_ffi_checksum_method_engine_template_named() != 43914) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_templates() != 32775) {
+    if (uniffi_mirador_ffi_checksum_method_engine_templates() != 18808) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_check_interval_seconds() != 15347) {
+    if (uniffi_mirador_ffi_checksum_method_engine_check_interval_seconds() != 12521) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_engine_watch() != 41545) {
+    if (uniffi_mirador_ffi_checksum_method_engine_watch() != 46992) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_phonesetup_calendars() != 61836) {
+    if (uniffi_mirador_ffi_checksum_method_phonesetup_calendars() != 14471) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_phonesetup_cancel() != 11312) {
+    if (uniffi_mirador_ffi_checksum_method_phonesetup_cancel() != 22944) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_phonesetup_computer() != 16856) {
+    if (uniffi_mirador_ffi_checksum_method_phonesetup_computer() != 29389) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_phonesetup_number() != 52144) {
+    if (uniffi_mirador_ffi_checksum_method_phonesetup_number() != 10268) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_phonesetup_receive() != 25453) {
+    if (uniffi_mirador_ffi_checksum_method_phonesetup_receive() != 61917) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_phonesetup_signed_in() != 7374) {
+    if (uniffi_mirador_ffi_checksum_method_phonesetup_signed_in() != 20850) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_pushpeek_peek_gmail() != 23684) {
+    if (uniffi_mirador_ffi_checksum_method_pushpeek_peek_gmail() != 3973) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_pushpeek_peek_graph() != 283) {
+    if (uniffi_mirador_ffi_checksum_method_pushpeek_peek_graph() != 48125) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_pushpictures_picture() != 42741) {
+    if (uniffi_mirador_ffi_checksum_method_pushpictures_picture() != 63400) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_secretstore_get() != 9776) {
+    if (uniffi_mirador_ffi_checksum_method_secretstore_get() != 63143) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_secretstore_set() != 40543) {
+    if (uniffi_mirador_ffi_checksum_method_secretstore_set() != 17283) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_secretstore_delete() != 31798) {
+    if (uniffi_mirador_ffi_checksum_method_secretstore_delete() != 32025) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_account_id() != 23719) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_account_id() != 40115) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_deliver() != 5310) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_deliver() != 23054) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_deliver_at_ms() != 41948) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_deliver_at_ms() != 24486) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_discard() != 39897) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_discard() != 58498) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_is_kept() != 15055) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_is_kept() != 64418) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_message() != 46139) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_message() != 36195) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_save_to_drafts() != 8694) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_save_to_drafts() != 8446) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_sent_copy() != 2827) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_sent_copy() != 19447) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_stage() != 57493) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_stage() != 20041) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_subject() != 39023) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_subject() != 22213) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_outgoingsend_undo() != 51039) {
+    if (uniffi_mirador_ffi_checksum_method_outgoingsend_undo() != 24949) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_changewatch_cancel() != 12391) {
+    if (uniffi_mirador_ffi_checksum_method_changewatch_cancel() != 47419) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_method_changewatch_wait() != 26448) {
+    if (uniffi_mirador_ffi_checksum_method_changewatch_wait() != 4234) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_constructor_engine_new() != 64115) {
+    if (uniffi_mirador_ffi_checksum_constructor_engine_new() != 9883) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_constructor_phonesetup_new() != 23229) {
+    if (uniffi_mirador_ffi_checksum_constructor_phonesetup_new() != 36254) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_constructor_pushpeek_new() != 35778) {
+    if (uniffi_mirador_ffi_checksum_constructor_pushpeek_new() != 7119) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_mirador_ffi_checksum_constructor_pushpictures_new() != 6798) {
+    if (uniffi_mirador_ffi_checksum_constructor_pushpictures_new() != 40229) {
         return InitializationResult.apiChecksumMismatch
     }
 

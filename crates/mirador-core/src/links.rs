@@ -46,7 +46,7 @@ pub fn parse(link: &str) -> Option<Link> {
         return None;
     }
     let (scheme, rest) = link.split_once(':')?;
-    if !scheme.eq_ignore_ascii_case(SCHEME) {
+    if !is_ours(scheme) {
         return None;
     }
     let rest = rest.strip_prefix("//").unwrap_or(rest);
@@ -61,7 +61,12 @@ pub fn parse(link: &str) -> Option<Link> {
 pub fn is_link(text: &str) -> bool {
     text.trim()
         .split_once(':')
-        .is_some_and(|(scheme, _)| scheme.eq_ignore_ascii_case(SCHEME))
+        .is_some_and(|(scheme, _)| is_ours(scheme))
+}
+
+/// Whether `scheme` is the links' own, by the name they have now or the one before.
+fn is_ours(scheme: &str) -> bool {
+    scheme.eq_ignore_ascii_case(SCHEME) || scheme.eq_ignore_ascii_case(crate::legacy::LINK_SCHEME)
 }
 
 /// Percent-encodes all but letters, digits, `-._~` and `@` (which a path may hold as is,

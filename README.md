@@ -101,8 +101,12 @@ the XCFramework, so that iOS can depend on the package by URL and checksum witho
 [CONTRIBUTING.md](CONTRIBUTING.md) has how to work on it and the commit style
 ([Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)). Found a security problem? Report it
 privately: see [SECURITY.md](SECURITY.md).
-Questions or ideas? Talk to us on [Discord](https://github.com/metalcated/mirador-desktop).
+Questions or ideas? Talk to us on [GitHub](https://github.com/metalcated/mirador-desktop).
+
+## Credits
+
+mirador-core is a spin-off of [Nimbra](https://github.com/nimbra-mail/core)'s mail engine, made by Luan Gjokaj and its contributors. Most of what is here is their work: thank you. Mirador is developed on its own, and the Nimbra project has no part in it.
 
 ## License
 
-Mirador is free software, licensed under the GNU General Public License v3.0 or later ([LICENSE](LICENSE)), with an additional permission for app stores ([APP_STORE_EXCEPTION.md](APP_STORE_EXCEPTION.md)): anyone may ship Mirador or a fork through the App Store, Google Play or the Microsoft Store, as long as its source stays available under the same license. Versions released before this change were MIT ([docs/license-history/MIT-LICENSE.txt](docs/license-history/MIT-LICENSE.txt)).
+Mirador is free software, licensed under the GNU General Public License v3.0 or later ([LICENSE](LICENSE)), with an additional permission for app stores ([APP_STORE_EXCEPTION.md](APP_STORE_EXCEPTION.md)): anyone may ship Mirador or a fork through the App Store, Google Play or the Microsoft Store, as long as its source stays available under the same license. Versions of Nimbra released before this change were MIT ([docs/license-history/MIT-LICENSE.txt](docs/license-history/MIT-LICENSE.txt)).

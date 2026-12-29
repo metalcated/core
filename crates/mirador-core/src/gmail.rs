@@ -2272,7 +2272,7 @@ impl Client {
             #[serde(default)]
             raw: String,
         }
-        if attachment_id == crate::mail::ORIGINAL {
+        if crate::legacy::is_original(attachment_id) {
             if !is_id(message_id) {
                 bail!("unexpected message id");
             }
@@ -2777,7 +2777,10 @@ impl Client {
                 message_id: in_reply_to,
             }),
             protection: crate::protection::protection_of(
-                message.header(crate::protection::PROTECTION_HEADER),
+                match message.header(crate::protection::PROTECTION_HEADER) {
+                    "" => message.header(crate::legacy::PROTECTION_HEADER),
+                    asked => asked,
+                },
             ),
         })
     }
