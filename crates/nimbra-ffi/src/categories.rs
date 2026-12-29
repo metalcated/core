@@ -394,8 +394,8 @@ impl Engine {
     }
 
     /// How strict Focused is. A kind of mail the user set (`set_goes_to_other`) stays as it
-    /// is, the others follow the strength: show what this returns. Refresh the mailboxes
-    /// shown after: their conversations are sorted again. In the settings backup.
+    /// is, the others follow the strength: show what this returns. `sort_inbox_again` then
+    /// moves the mail kept here, and a refresh the rest. In the settings backup.
     /// `Unsupported` without `EngineConfig::inbox_categories`. Disk.
     pub fn set_sorting_strength(&self, strength: SortingStrength) -> Result<InboxSorting> {
         self.change_sorting(|rules| rules.set_strength(strength.into()))
@@ -405,6 +405,20 @@ impl Engine {
     /// one of them stays there (`choose_sender_category`). As `set_sorting_strength`.
     pub fn set_goes_to_other(&self, kind: SortedKind, on: bool) -> Result<InboxSorting> {
         self.change_sorting(|rules| rules.set(kind.into(), on))
+    }
+
+    /// Sorts what is kept of the account's inbox again after a change to what goes to Other
+    /// (`set_sorting_strength`, `set_goes_to_other`) or to a sender's category
+    /// (`choose_sender_category`), and says whether anything moved: `cached_threads` then has
+    /// each part of the inbox as it is now, with no answer from the server. Nothing to do,
+    /// and `false`, where the server says what a conversation is (Gmail, JMAP): refresh those.
+    /// The next `refresh_mailbox` of an inbox does the same when this was not called. Disk.
+    pub fn sort_inbox_again(&self, account_id: String) -> Result<bool> {
+        let open = self.connect(&account_id)?;
+        Ok(nimbra_core::listing::sort_again(
+            &*open.client,
+            &open.store,
+        )?)
     }
 
     /// The senders the user put in Focused or in Other for good, in every account divided so
@@ -496,8 +510,8 @@ impl Engine {
     }
 
     /// Always shows a sender's mail in `category` ("Always show in…"), or with `None` back
-    /// in the one it says it is (Automatic). Refresh the mailboxes shown after: their
-    /// conversations are sorted again. Kept on this device with the people the account
+    /// in the one it says it is (Automatic). `sort_inbox_again` then moves their mail kept
+    /// here, and a refresh of the mailboxes shown the rest. Kept on this device with the people the account
     /// learnt. On Gmail their inbox conversations (up to a page) are moved there too; one
     /// Gmail does not take keeps the choice for their next mail, and Automatic leaves them
     /// where they are. Refused (`invalid`) while Nimbra does not sort the account's inbox
@@ -816,6 +830,53 @@ mod tests {
             .unwrap();
         assert!(engine.has_split(&id).unwrap());
         engine.remove_account(id).unwrap();
+    }
+
+    /// The two parts change with what goes to Other, from what is kept and without the server.
+    #[test]
+    fn the_kept_inbox_is_sorted_again_without_the_server() {
+        let _held = locked(&PREFERENCES);
+        let engine = engine();
+        let id = fake_imap_account(&engine, "sorted@example.com");
+        let fake = Fake::new("sorted@example.com");
+        fake.sort_here();
+        let open = Open {
+            client: fake.clone(),
+            store: std::sync::Arc::new(nimbra_core::store::Store::temp()),
+            shown_again: Default::default(),
+        };
+        locked(&engine.open).insert(id.clone(), std::sync::Arc::new(open));
+        engine.set_focused_inbox(true).unwrap();
+        fake.add(Fake::thread("ana", &["INBOX", "CATEGORY_PERSONAL"], 3));
+        fake.add(Fake::thread("alert", &["INBOX", "CATEGORY_UPDATES"], 2));
+        fake.add(Fake::thread("list", &["INBOX", "CATEGORY_FORUMS"], 1));
+        for part in [Mailbox::Inbox, Mailbox::Priority, Mailbox::Other] {
+            engine.refresh_mailbox(id.clone(), part).unwrap();
+        }
+        let kept = |part| -> Vec<String> {
+            let rows = engine.cached_threads(id.clone(), part).unwrap();
+            rows.into_iter().map(|row| row.id).collect()
+        };
+        assert_eq!(kept(Mailbox::Priority), ["ana", "alert"]);
+        assert_eq!(kept(Mailbox::Other), ["list"]);
+        // One never opened has what the kept inbox has of it, and is still to be listed.
+        let updates = category(SplitCategory::Updates);
+        assert_eq!(kept(updates.clone()), ["alert", "list"]);
+        let was_listed = |mailbox| engine.mailbox_was_listed(id.clone(), mailbox).unwrap();
+        assert!(was_listed(Mailbox::Other) && !was_listed(updates));
+
+        fake.offline.store(true, Ordering::SeqCst);
+        engine.set_goes_to_other(SortedKind::Lists, false).unwrap();
+        assert!(engine.sort_inbox_again(id.clone()).unwrap());
+        assert_eq!(kept(Mailbox::Priority), ["ana", "alert", "list"]);
+        assert_eq!(kept(Mailbox::Other), [] as [&str; 0]);
+        assert!(!engine.sort_inbox_again(id.clone()).unwrap(), "once");
+
+        engine.set_goes_to_other(SortedKind::Lists, true).unwrap();
+        assert!(engine.sort_inbox_again(id.clone()).unwrap());
+        assert_eq!(kept(Mailbox::Other), ["list"]);
+        engine.remove_account(id).unwrap();
+        assert!(engine.sort_inbox_again("gone".into()).is_err());
     }
 
     #[test]

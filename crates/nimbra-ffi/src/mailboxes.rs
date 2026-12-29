@@ -128,8 +128,9 @@ impl Engine {
         Ok(counts)
     }
 
-    /// A mailbox as kept on the device: at once, also offline. Empty when it was never
-    /// listed. Disk.
+    /// A mailbox as kept on the device: at once, also offline. One never listed is empty
+    /// (`mailbox_was_listed`), but a part of the inbox has what the kept inbox has of it.
+    /// Disk.
     pub fn cached_threads(&self, account_id: String, mailbox: Mailbox) -> Result<Vec<ThreadRow>> {
         let open = self.connect(&account_id)?;
         let (view, label) = mailbox.view();
@@ -138,6 +139,15 @@ impl Engine {
             view,
             &listing::stored(&open.store, view, label),
         ))
+    }
+
+    /// Whether the mailbox was listed on this device before. When it was, `cached_threads`
+    /// with no rows is an empty mailbox; else it is one still to be listed, such as Focused
+    /// just after the inbox was divided: say that it is loading, not that it is empty. Disk.
+    pub fn mailbox_was_listed(&self, account_id: String, mailbox: Mailbox) -> Result<bool> {
+        let open = self.connect(&account_id)?;
+        let (view, label) = mailbox.view();
+        Ok(listing::was_listed(&open.store, view, label))
     }
 
     /// Brings a mailbox up to date and keeps it: from the change feed when the device

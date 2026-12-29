@@ -15,7 +15,7 @@ use super::{
     place, put_thread, set_edge, set_value, shown_down_to, stored_name, stored_name_of,
     stored_thread,
 };
-use crate::listing::Row;
+use crate::listing::{Row, category_of};
 use crate::mail::{self, HistoryExpired, Summary, View};
 use crate::sorting::Rules;
 
@@ -1001,11 +1001,6 @@ pub fn sort_again(client: &mail::Client, db: &MailStore) -> Result<Vec<String>> 
         }
     }
     Ok(threads)
-}
-
-/// The inbox category among a row's labels, as `sorting::sort` put it there.
-fn category_of(labels: &[String]) -> Option<String> {
-    labels.iter().find(|l| l.starts_with("CATEGORY_")).cloned()
 }
 
 /// Moves a kept row to an inbox category from the one it has (`sorting::sort`), in every

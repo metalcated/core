@@ -1375,12 +1375,21 @@ pub struct Refreshed {
 
 /// A mailbox as the store keeps it, and the account's kept state. Search results are never
 /// kept. An inbox comes without blocked threads (`blocking::Screen`), also those kept
-/// before they were blocked. Blocking (disk).
+/// before they were blocked. A part of the inbox never listed here (it was just divided) has
+/// what the kept inbox has of it, so it opens on mail rather than on nothing. Blocking (disk).
 pub fn stored(store: &crate::store::Store, view: View, label_id: Option<&str>) -> Vec<Row> {
     if matches!(view, View::Search | View::Every(_)) {
         return Vec::new();
     }
-    let mut rows: Vec<Row> = store.load(&record(view, label_id)).unwrap_or_default();
+    let rows: Option<Vec<Row>> = store.load(&record(view, label_id));
+    let mut rows = rows.unwrap_or_else(|| {
+        let of_inbox = INBOX_PARTS
+            .contains(&view)
+            .then(|| record(View::Inbox, None));
+        let mut rows: Vec<Row> = of_inbox.and_then(|n| store.load(&n)).unwrap_or_default();
+        rows.retain(|row| view.holds(&row.labels, None) == Some(true));
+        rows
+    });
     crate::blocking::Screen::load(store).drop_rows(view, &mut rows);
     // Rows kept before they said where they are listed.
     for row in &mut rows {
@@ -1389,14 +1398,43 @@ pub fn stored(store: &crate::store::Store, view: View, label_id: Option<&str>) -
     rows
 }
 
+/// Whether the mailbox was listed on this device before: when it was, one `stored` has
+/// nothing of is an empty mailbox, and else one still to be listed. Blocking (disk).
+pub fn was_listed(store: &crate::store::Store, view: View, label_id: Option<&str>) -> bool {
+    store.has_record(&record(view, label_id)).unwrap_or(false)
+}
+
 /// Brings a kept mailbox up to date, as the macOS app does for the one it shows: from the
 /// change feed when the store knows where it was last read and the mailbox can follow it,
 /// else by listing its first page afresh, keeping the messages already downloaded. The
 /// store is written (`kept`) and its sync point and counts with it, only once all of it
 /// was read (a failure keeps nothing). An inbox keeps no blocked thread
 /// (`blocking::Screen`): its first page may be shorter than a page, and `next_page` is
-/// still where the server's next one starts. Blocking (network).
+/// still where the server's next one starts. It is sorted by the rules the user has now
+/// (`sort_again`), those changed while it was read included. Blocking (network).
 pub fn refresh(
+    client: &mail::Client,
+    store: &crate::store::Store,
+    view: View,
+    label_id: Option<&str>,
+) -> Result<Refreshed> {
+    let Some(contacts) = sorts_again(client).filter(|_| inbox_like(view)) else {
+        return brought_up(client, store, view, label_id);
+    };
+    // Never in the way of the mail: tried again with the next one.
+    if let Err(error) = sort_again(client, store) {
+        eprintln!("nimbra: the kept inbox was not sorted again: {error:#}");
+    }
+    let generation = contacts.generation();
+    let mut refreshed = brought_up(client, store, view, label_id)?;
+    if contacts.generation() != generation {
+        sort_kept(client, store, contacts)?;
+        refreshed.rows = stored(store, view, label_id);
+    }
+    Ok(refreshed)
+}
+
+fn brought_up(
     client: &mail::Client,
     store: &crate::store::Store,
     view: View,
@@ -1519,6 +1557,137 @@ pub fn refresh(
         next_page: page.next_page,
         relisted: true,
     })
+}
+
+/// The parts an inbox is divided in, each kept as a list of its own.
+const INBOX_PARTS: [View; 6] = [
+    View::Primary,
+    View::Updates,
+    View::Promotions,
+    View::Social,
+    View::Priority,
+    View::Other,
+];
+
+/// The rules the kept inbox was last sorted by (`sort_again`): the default ones until it
+/// was by others.
+const SORTED_BY: &str = "sorted-by";
+
+/// The account's contacts, where its rows are sorted on this device from what is on it
+/// (`Provider::sorts_again`).
+fn sorts_again(client: &mail::Client) -> Option<&Arc<crate::contacts::Contacts>> {
+    client.contacts().filter(|_| client.sorts_again())
+}
+
+/// Puts the kept inbox's conversations in the categories they have by the rules the user has
+/// now, as `mailstore::sort_again` does for the lists of the desktop's store, and when it
+/// does: a part of the inbox then has what the kept lists have of it, and is listed afresh
+/// next time for the rest. Nothing is asked of the server once its folders are known. Whether
+/// anything moved. Blocking (disk).
+pub fn sort_again(client: &mail::Client, store: &crate::store::Store) -> Result<bool> {
+    let Some(contacts) = sorts_again(client) else {
+        return Ok(false);
+    };
+    let rules = contacts.rules();
+    let by: crate::sorting::Rules = store.load(SORTED_BY).unwrap_or_default();
+    if by == rules && !contacts.chose() && (rules.is_default() || contacts.sorted()) {
+        return Ok(false);
+    }
+    sort_kept(client, store, contacts)
+}
+
+fn sort_kept(
+    client: &mail::Client,
+    store: &crate::store::Store,
+    contacts: &crate::contacts::Contacts,
+) -> Result<bool> {
+    // Before the rows are read: a change meanwhile is then seen the next time.
+    let (rules, generation) = (contacts.rules(), contacts.generation());
+    let mut lists: Vec<(View, Vec<Row>)> = std::iter::once(View::Inbox)
+        .chain(INBOX_PARTS)
+        .filter_map(|view| Some((view, store.load(&record(view, None))?)))
+        .collect();
+    let rows = lists.iter().flat_map(|(_, rows)| rows);
+    let ids: HashSet<String> = rows.filter_map(|row| row.id.clone()).collect();
+    let ids: Vec<String> = ids.into_iter().collect();
+    let now: HashMap<String, String> = client
+        .summaries(&ids, false)?
+        .into_iter()
+        .flatten()
+        .filter_map(|row| Some((row.id, category_of(&row.labels)?)))
+        .collect();
+    let sort = |rows: &mut [Row]| {
+        let mut moved = false;
+        for row in rows {
+            let category = row.id.as_ref().and_then(|id| now.get(id));
+            moved |= category.is_some_and(|category| put_in_category(row, category));
+        }
+        moved
+    };
+    // In any of them: one may have been listed by other rules than the rest.
+    let mut moved = false;
+    for (_, rows) in &mut lists {
+        moved |= sort(rows);
+    }
+    if moved {
+        let views: Vec<View> = lists.iter().map(|(view, _)| *view).collect();
+        let mut known: HashSet<Option<String>> = HashSet::new();
+        let kept: Vec<Row> = lists
+            .into_iter()
+            .flat_map(|(_, rows)| rows)
+            .filter(|row| known.insert(row.id.clone()))
+            .collect();
+        for view in views {
+            let holds = |row: &Row| view.holds(&row.labels, None) == Some(true);
+            store.update(&record(view, None), |rows: &mut Vec<Row>| {
+                // The whole inbox has the same conversations as before.
+                if view == View::Inbox {
+                    sort(rows);
+                    return;
+                }
+                let listed: HashSet<Option<String>> =
+                    rows.iter().map(|row| row.id.clone()).collect();
+                sort(rows);
+                rows.extend(kept.iter().filter(|row| !listed.contains(&row.id)).cloned());
+                rows.retain(holds);
+                for row in rows.iter_mut() {
+                    row.place(view);
+                }
+                sort_newest_first(rows);
+                *rows = self::kept(&*rows);
+            })?;
+        }
+        if store.load::<Meta>(META).is_some() {
+            store.update(META, |meta: &mut Meta| {
+                for view in INBOX_PARTS {
+                    meta.synced_to.remove(&record(view, None));
+                }
+            })?;
+        }
+    }
+    store.save(SORTED_BY, &rules)?;
+    contacts.sorted_at(generation);
+    Ok(moved)
+}
+
+/// The inbox category among a row's labels, as `sorting::sort` put it there.
+pub(crate) fn category_of(labels: &[String]) -> Option<String> {
+    labels.iter().find(|l| l.starts_with("CATEGORY_")).cloned()
+}
+
+/// Moves a row of the inbox to a category from the one it has, and says whether it did.
+fn put_in_category(row: &mut Row, category: &str) -> bool {
+    let in_inbox = |labels: &[String]| labels.iter().any(|l| l == "INBOX");
+    if !in_inbox(&row.labels) || category_of(&row.labels).as_deref() == Some(category) {
+        return false;
+    }
+    for labels in std::iter::once(&mut row.labels).chain(&mut row.message_labels) {
+        labels.retain(|l| !l.starts_with("CATEGORY_"));
+        if in_inbox(labels) {
+            labels.push(category.to_string());
+        }
+    }
+    true
 }
 
 /// Conversations the kept inbox lists left out are to be in them again (let in, or the
@@ -2853,6 +3022,99 @@ mod tests {
         ] {
             assert!(takes_part(View::every(view), true, false));
         }
+    }
+
+    /// An inbox sorted on the device, with its three lists kept, and its account's store.
+    fn sorted_inbox() -> (Arc<crate::testing::Fake>, crate::store::Store) {
+        use crate::{mail::Provider, testing::Fake};
+        let fake = Fake::new("me@example.com");
+        fake.sort_here();
+        fake.sort_inbox(true, Default::default());
+        fake.add(Fake::thread("ana", &["INBOX", "CATEGORY_PERSONAL"], 4));
+        fake.add(Fake::thread("alert", &["INBOX", "CATEGORY_UPDATES"], 3));
+        fake.add(Fake::thread("list", &["INBOX", "CATEGORY_FORUMS"], 2));
+        fake.add(Fake::thread("news", &["INBOX", "CATEGORY_PROMOTIONS"], 1));
+        let store = crate::store::Store::temp();
+        for view in [View::Inbox, View::Priority, View::Other] {
+            refresh(&*fake, &store, view, None).unwrap();
+        }
+        assert_eq!(halves(&store), ["ana alert", "list news"]);
+        (fake, store)
+    }
+
+    /// What is kept of Focused and of Other.
+    fn halves(store: &crate::store::Store) -> [String; 2] {
+        [View::Priority, View::Other].map(|view| ids(&stored(store, view, None)).join(" "))
+    }
+
+    #[test]
+    fn the_kept_inbox_is_sorted_again_by_new_rules_and_for_a_sender() {
+        use crate::sorting::{Category, Kind, Rules};
+        let (fake, store) = sorted_inbox();
+        let client: &mail::Client = &*fake;
+        let mut lists_stay = Rules::default();
+        lists_stay.set(Kind::Lists, false);
+        assert!(!sort_again(client, &store).unwrap(), "nothing changed");
+        fake.offline
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+        client.sort_inbox(true, lists_stay);
+        assert!(sort_again(client, &store).unwrap());
+        assert_eq!(halves(&store), ["ana alert list", "news"]);
+        assert_eq!(ids(&stored(&store, View::Inbox, None)).len(), 4);
+        assert!(!sort_again(client, &store).unwrap(), "once");
+        // A sender put in the other half, and back.
+        client.choose_category("ana@example.com", Some(Category::Forums));
+        assert!(sort_again(client, &store).unwrap());
+        assert_eq!(halves(&store), ["alert list", "ana news"]);
+        client.choose_category("ana@example.com", None);
+        client.sort_inbox(true, Rules::default());
+        assert!(sort_again(client, &store).unwrap());
+        assert_eq!(halves(&store), ["ana alert", "list news"]);
+        // Listed afresh once the server answers: what is past the kept rows is known then.
+        fake.offline
+            .store(false, std::sync::atomic::Ordering::SeqCst);
+        assert!(refresh(client, &store, View::Other, None).unwrap().relisted);
+        assert!(!refresh(client, &store, View::Other, None).unwrap().relisted);
+    }
+
+    /// A listing the rules changed under ends with the new ones, not with those it began by.
+    #[test]
+    fn a_listing_ends_sorted_by_the_rules_that_came_meanwhile() {
+        use crate::mail::Provider;
+        use crate::sorting::{Kind, Rules};
+        use std::sync::atomic::Ordering;
+        let (fake, store) = sorted_inbox();
+        // Listed afresh, and held at its last request: the labels.
+        store
+            .update(META, |meta: &mut Meta| *meta = Meta::default())
+            .unwrap();
+        let held = fake.labels.lock().unwrap();
+        let before = fake.requests.load(Ordering::SeqCst);
+        std::thread::scope(|scope| {
+            let listing = scope.spawn(|| refresh(&*fake, &store, View::Other, None).unwrap());
+            let began = std::time::Instant::now();
+            while fake.requests.load(Ordering::SeqCst) < before + 3 {
+                assert!(began.elapsed().as_secs() < 20, "it lists");
+                std::thread::yield_now();
+            }
+            let mut lists_stay = Rules::default();
+            lists_stay.set(Kind::Lists, false);
+            fake.sort_inbox(true, lists_stay);
+            assert!(sort_again(&*fake, &store).unwrap());
+            drop(held);
+            assert_eq!(ids(&listing.join().unwrap().rows), ["news"]);
+        });
+        assert_eq!(halves(&store), ["ana alert list", "news"]);
+    }
+
+    #[test]
+    fn a_part_of_the_inbox_never_listed_has_what_the_kept_inbox_has_of_it() {
+        let (fake, store) = sorted_inbox();
+        assert_eq!(ids(&stored(&store, View::Updates, None)), ["alert", "list"]);
+        assert!(!was_listed(&store, View::Updates, None));
+        refresh(&*fake, &store, View::Updates, None).unwrap();
+        assert!(was_listed(&store, View::Updates, None));
+        assert!(stored(&store, View::Sent, None).is_empty());
     }
 
     #[test]
