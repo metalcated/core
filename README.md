@@ -1,7 +1,7 @@
 # mirador-core
 
 <p align="center">
-  <img src=".github/assets/showcase.png" alt="One mail engine, every app: Mirador's mail engine in Rust, one core for Mac, iPhone and Android. The mirador-core card lists what is inside (providers, the encrypted store, sending, snooze, blocked senders, address suggestions, brand logos, signatures and preferences), between the Mac app using the Rust crate and the Swift and Kotlin bindings for the phones." />
+  <img src=".github/assets/showcase.png" alt="Mirador: one mail engine for the Mac, iPhone and Android, beside a letter in an open envelope." />
 </p>
 
 The mail engine behind the Mirador email client, without any UI: Gmail, Microsoft and IMAP/SMTP accounts, MIME, server discovery, the
