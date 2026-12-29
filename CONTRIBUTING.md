@@ -1,6 +1,6 @@
-# Contributing to nimbra-core
+# Contributing to mirador-core
 
-nimbra-core is the mail engine both Nimbra apps run. A change here reaches the macOS and the iOS app at once, so it
+mirador-core is the mail engine both Mirador apps run. A change here reaches the macOS and the iOS app at once, so it
 is held to the bar of both. Bug fixes are welcome; for anything bigger, open a discussion first and wait for a yes.
 
 ## Getting it running
@@ -12,8 +12,8 @@ cargo test --workspace                 # every unit test, no network
 ./scripts/build-ios-core.sh            # the iOS XCFramework and the Swift API
 ```
 
-To see a change in an app, check out [desktop](https://github.com/nimbra-mail/desktop) or
-[ios](https://github.com/nimbra-mail/ios) next to this repo (`../desktop`, `../ios`): both build from `../core`.
+To see a change in an app, check out [desktop](https://github.com/metalcated/mirador-desktop) or
+[ios](https://github.com/metalcated/mirador-ios) next to this repo (`../desktop`, `../ios`): both build from `../core`.
 
 ## What a good change looks like
 
@@ -25,8 +25,8 @@ To see a change in an app, check out [desktop](https://github.com/nimbra-mail/de
   tests against local servers: run them when you change `imap_mail.rs`, `smtp.rs` or `mime.rs` (setup in
   [docs/testing.md](docs/testing.md)).
 - **The Swift API stays coherent.** A new `Engine` method says in its doc whether it goes to the network. After a
-  change to `crates/nimbra-ffi`, run `./scripts/build-ios-core.sh` and commit the regenerated
-  `Sources/NimbraCore/NimbraCore.swift` (CI checks it is current).
+  change to `crates/mirador-ffi`, run `./scripts/build-ios-core.sh` and commit the regenerated
+  `Sources/MiradorCore/MiradorCore.swift` (CI checks it is current).
 - **Security first.** Secrets never in code, logs, errors or the repo. Untrusted mail is parsed with limits. TLS
   certificates are always checked.
 - **A line in the changelog.** Add one under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) with each change

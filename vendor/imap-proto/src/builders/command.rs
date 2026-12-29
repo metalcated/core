@@ -338,7 +338,7 @@ fn quoted_string(s: &str) -> Result<Cow<'_, str>, &'static str> {
 
 #[cfg(test)]
 mod tests {
-    use super::{quoted_string, Attribute, Command, CommandBuilder};
+    use super::{Attribute, Command, CommandBuilder, quoted_string};
 
     #[test]
     fn login() {

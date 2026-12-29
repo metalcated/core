@@ -1,8 +1,14 @@
-# nimbra-core changelog
+# mirador-core changelog
 
-Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `NimbraCore` package). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org): while on 0.x, a minor version may break the crate or the Swift API, and every such change is marked **Breaking**.
+Changes to the mail engine (the `mirador-core` crate) and its Swift API (the `MiradorCore` package). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org): while on 0.x, a minor version may break the crate or the Swift API, and every such change is marked **Breaking**.
+
+Mirador is a spin-off of [Nimbra](https://github.com/nimbra-mail/core). What was made before it took its own name is told here under Nimbra's.
 
 ## [Unreleased]
+
+### Changed
+
+- **Breaking: the engine is now Mirador's.** The crates are `mirador-core` and `mirador-ffi`, the Swift package `MiradorCore` (its binary `MiradorFFI`), and the Kotlin package `dev.metalcated.mirador.core`. The data folder, the keychain service and the links have the new name too. A folder and sign-ins from Nimbra aren't looked for: copy them to the new names first, and they are read as they are. Drafts, settings backups and links made by Nimbra still open (`legacy.rs`).
 
 ## [0.1.132009] - 2026-12-29
 

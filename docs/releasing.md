@@ -1,4 +1,4 @@
-# Releasing nimbra-core
+# Releasing mirador-core
 
 A release is one command on the maintainer's Mac:
 
@@ -6,13 +6,13 @@ A release is one command on the maintainer's Mac:
 ./scripts/release 0.2.0
 ```
 
-It checks the engine, builds `NimbraFFI.xcframework.zip`, points `Package.swift` at it, tags `v0.2.0` and publishes
+It checks the engine, builds `MiradorFFI.xcframework.zip`, points `Package.swift` at it, tags `v0.2.0` and publishes
 the GitHub Release with the zip and the changelog as its notes. Nothing is released by pushing to `main`.
 
 You need Xcode 26, rustup's stable toolchain with the iOS targets (`rustup target add aarch64-apple-ios
 aarch64-apple-ios-sim`) and the Android ones (`rustup target add aarch64-linux-android x86_64-linux-android`),
 cargo-ndk (`cargo install cargo-ndk`), the Android NDK, and the GitHub CLI, signed in (`gh auth login`). A release also
-carries `NimbraCoreAndroid.zip`, the Android app's engine, and prints its checksum for the app's `gradle.properties`.
+carries `MiradorCoreAndroid.zip`, the Android app's engine, and prints its checksum for the app's `gradle.properties`.
 
 ## The changelog
 
@@ -41,15 +41,15 @@ it (a stop puts the versions and `Package.swift` back).
    `X.Y.Z` and newer than the last tag, the tag is free, `gh` is signed in, and rustup's stable toolchain has the iOS
    targets, `rustfmt` and `clippy`.
 2. **Changelog**, as above.
-3. **Version:** sets `version` in `crates/nimbra-core/Cargo.toml` and `crates/nimbra-ffi/Cargo.toml` and refreshes
+3. **Version:** sets `version` in `crates/mirador-core/Cargo.toml` and `crates/mirador-ffi/Cargo.toml` and refreshes
    `Cargo.lock`, before anything is built, so `core_version()` in the released engine says the tag's version.
 4. **Format, lint and test:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
    `cargo test --workspace`.
 5. **XCFramework:** `./scripts/build-ios-core.sh --release-zip`, and its checksum. It stops if the regenerated
-   `Sources/NimbraCore/NimbraCore.swift` differs from the committed one: bindings are committed with the change that
+   `Sources/MiradorCore/MiradorCore.swift` differs from the committed one: bindings are committed with the change that
    needed them.
 6. **Package.swift:** sets `releaseURL` to
-   `https://github.com/metalcated/core/releases/download/v<version>/NimbraFFI.xcframework.zip` and
+   `https://github.com/metalcated/mirador-core/releases/download/v<version>/MiradorFFI.xcframework.zip` and
    `releaseChecksum` to the checksum.
 7. **Commit and tag:** commits `chore(release): v<version>` (`CHANGELOG.md`, `Package.swift`, both crates'
    `Cargo.toml` and `Cargo.lock`), tags `v<version>`, and pushes both.
@@ -75,7 +75,7 @@ It needs, once:
   **Required reviewers** so every run waits for your approval, and set **Deployment branches and tags** to **Selected
   branches and tags** with `main`.
 - **A `RELEASE_TOKEN` secret in that environment:** a fine-grained personal access token of the owner's account
-  (Settings > Developer settings > Fine-grained tokens), resource owner `metalcated`, only the `metalcated/core`
+  (Settings > Developer settings > Fine-grained tokens), resource owner `metalcated`, only the `metalcated/mirador-core`
   repository, permission **Contents: Read and write** (Metadata: Read comes with it), with an expiry. The workflow
   checks out, pushes the release commit and tag, and publishes the GitHub Release with it, so both are pushed as
   the owner rather than by `GITHUB_TOKEN`.
@@ -87,7 +87,7 @@ The release commit and tag are made as the owner's GitHub noreply address. The c
 **macOS** (`desktop/Cargo.toml`, both the dependency and the dev-dependency with `test-support`):
 
 ```toml
-nimbra-core = { git = "https://github.com/metalcated/core", tag = "v0.2.0" }
+mirador-core = { git = "https://github.com/metalcated/mirador-core", tag = "v0.2.0" }
 ```
 
 **iOS** (`ios/project.yml`, then `xcodegen`): SwiftPM takes the XCFramework from the release by URL and checksum,
@@ -95,8 +95,8 @@ with no Rust build.
 
 ```yaml
 packages:
-  NimbraCore:
-    url: https://github.com/metalcated/core
+  MiradorCore:
+    url: https://github.com/metalcated/mirador-core
     exactVersion: 0.2.0
 ```
 
@@ -111,6 +111,6 @@ While on 0.x: a patch (0.2.0 to 0.2.1) for fixes only, a minor (0.2.1 to 0.3.0) 
 ## When something goes wrong
 
 - **It stopped after the tag was pushed** (the GitHub Release failed). Publish it by hand:
-  `gh release create v<version> NimbraFFI.xcframework.zip --repo metalcated/core --title v<version> --notes-file <the section>`.
+  `gh release create v<version> MiradorFFI.xcframework.zip --repo metalcated/mirador-core --title v<version> --notes-file <the section>`.
 - **A release went out broken.** Don't delete or move its tag: SwiftPM and Cargo cache what a tag pointed at. Fix it
   and release the next patch version.

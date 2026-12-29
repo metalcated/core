@@ -8,13 +8,13 @@ use std::borrow::Cow;
 use std::str::from_utf8;
 
 use nom::{
+    IResult,
     branch::alt,
     bytes::streaming::{tag, tag_no_case, take_while, take_while1},
     character::streaming::char,
     combinator::{map, map_res, opt, recognize, value},
     multi::{many0, many1},
     sequence::{delimited, pair, preceded, terminated, tuple},
-    IResult,
 };
 
 use crate::{
@@ -287,7 +287,7 @@ fn name_attribute(i: &[u8]) -> IResult<&[u8], NameAttribute<'_>> {
 }
 
 /// A quoted string's contents with its escapes undone: `\"` is `"` and `\\` is `\`.
-/// (Nimbra: `quoted` keeps them as sent, so a folder named `Say "hi"` was listed as
+/// (Mirador: `quoted` keeps them as sent, so a folder named `Say "hi"` was listed as
 /// `Say \"hi\"`, and SELECT, which escapes the name again, asked for a folder that
 /// does not exist.)
 pub(crate) fn unescaped(text: &str) -> Cow<'_, str> {
@@ -297,7 +297,11 @@ pub(crate) fn unescaped(text: &str) -> Cow<'_, str> {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars();
     while let Some(c) = chars.next() {
-        out.push(if c == '\\' { chars.next().unwrap_or(c) } else { c });
+        out.push(if c == '\\' {
+            chars.next().unwrap_or(c)
+        } else {
+            c
+        });
     }
     Cow::Owned(out)
 }
@@ -542,7 +546,7 @@ fn msg_att_envelope(i: &[u8]) -> IResult<&[u8], AttributeValue<'_>> {
 fn msg_att_internal_date(i: &[u8]) -> IResult<&[u8], AttributeValue<'_>> {
     map(
         preceded(tag_no_case("INTERNALDATE "), nstring),
-        // Nimbra: NIL (or a date not in UTF-8) is no date, read as one that does not
+        // Mirador: NIL (or a date not in UTF-8) is no date, read as one that does not
         // parse, rather than a panic.
         |date| AttributeValue::InternalDate(String::from_utf8_lossy(date.unwrap_or_default())),
     )(i)
@@ -769,7 +773,12 @@ mod tests {
     fn list_names_are_unescaped() {
         let line = b"* LIST (\\HasNoChildren) \"/\" \"Labels/Say \\\"hi\\\" \\\\ there\"\r\n";
         match crate::parser::parse_response(line) {
-            Ok((_, Response::MailboxData(MailboxDatum::List { name, delimiter, .. }))) => {
+            Ok((
+                _,
+                Response::MailboxData(MailboxDatum::List {
+                    name, delimiter, ..
+                }),
+            )) => {
                 assert_eq!(name, "Labels/Say \"hi\" \\ there");
                 assert_eq!(delimiter.as_deref(), Some("/"));
             }
@@ -777,7 +786,12 @@ mod tests {
         }
         let line = b"* LIST () \"\\\\\" \"inbox\"\r\n";
         match crate::parser::parse_response(line) {
-            Ok((_, Response::MailboxData(MailboxDatum::List { name, delimiter, .. }))) => {
+            Ok((
+                _,
+                Response::MailboxData(MailboxDatum::List {
+                    name, delimiter, ..
+                }),
+            )) => {
                 assert_eq!(name, "INBOX");
                 assert_eq!(delimiter.as_deref(), Some("\\"));
             }

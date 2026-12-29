@@ -1,4 +1,4 @@
-# Testing nimbra-core
+# Testing mirador-core
 
 ```sh
 cargo test --workspace
@@ -10,7 +10,7 @@ mailbox or the Keychain (the FFI tests use an in-memory one and a temporary fold
 ## Live tests
 
 To check SMTP acceptance and IMAP filing separately with the local servers below, run
-`cargo test -p nimbra-core --lib live_missing_sent -- --ignored` with `NIMBRA_TEST_CA` set.
+`cargo test -p mirador-core --lib live_missing_sent -- --ignored` with `MIRADOR_TEST_CA` set.
 For the scheduled and interrupted cases, also run the filters `live_scheduled_draft_recovers`
 and `live_interrupted_after_smtp_acceptance`. Each should add one message to Mailpit.
 
@@ -22,13 +22,13 @@ The IMAP and SMTP code (`imap_mail.rs`, `smtp.rs`, `mime.rs`) also has live test
 Mac: Dovecot for IMAP and Mailpit for SMTP, in containers (OrbStack or Docker). They're marked `#[ignore]`, so
 `cargo test` skips them. Run them when you change that code.
 
-Set them up once, in a folder of your own outside the repository (for example `~/nimbra-mailtest`).
+Set them up once, in a folder of your own outside the repository (for example `~/mirador-mailtest`).
 
 **1. Certificates.** A test CA, and a `localhost` certificate signed by it:
 
 ```sh
 mkdir -p certs && cd certs
-openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.pem -days 3650 -subj "/CN=Nimbra test CA"
+openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.pem -days 3650 -subj "/CN=Mirador test CA"
 openssl req -newkey rsa:2048 -nodes -keyout server.key -out server.csr -subj "/CN=localhost"
 printf 'subjectAltName=DNS:localhost,IP:127.0.0.1\n' > ext.cnf
 openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key -CAcreateserial -out server.pem -days 3650 -extfile ext.cnf
@@ -97,37 +97,37 @@ service imap-login {
 
 Any user name works, with the password `pass`, and every mailbox has Drafts, Sent, Trash, Junk and Archive.
 `imap_zlib` offers COMPRESS=DEFLATE, so the live tests run compressed. To run them plain, set
-`NIMBRA_IMAP_COMPRESS=off`: the app then never asks for compression.
+`MIRADOR_IMAP_COMPRESS=off`: the app then never asks for compression.
 
 **3. The servers**, from that folder:
 
 ```sh
-docker run -d --name nimbra-dovecot -p 127.0.0.1:10993:993 -p 127.0.0.1:10143:143 \
+docker run -d --name mirador-dovecot -p 127.0.0.1:10993:993 -p 127.0.0.1:10143:143 \
   -v "$PWD/dovecot.conf:/etc/dovecot/dovecot.conf:ro" -v "$PWD/certs:/certs:ro" alpine:3.20 \
   sh -c 'apk add --no-cache dovecot && adduser -D -u 1000 vmail && mkdir -p /srv/mail && chown 1000:1000 /srv/mail && exec dovecot -F'
 
-docker run -d --name nimbra-mailpit -p 127.0.0.1:10587:1025 -v "$PWD/certs:/certs:ro" axllent/mailpit \
+docker run -d --name mirador-mailpit -p 127.0.0.1:10587:1025 -v "$PWD/certs:/certs:ro" axllent/mailpit \
   --smtp-tls-cert /certs/server.pem --smtp-tls-key /certs/server.key --smtp-auth-accept-any --smtp-require-starttls
 ```
 
-**4. Run them**, from this repository, pointing at your test CA (only debug builds read `NIMBRA_TEST_CA`):
+**4. Run them**, from this repository, pointing at your test CA (only debug builds read `MIRADOR_TEST_CA`):
 
 ```sh
-NIMBRA_TEST_CA=~/nimbra-mailtest/certs/ca.pem cargo test live -- --ignored --test-threads=1
+MIRADOR_TEST_CA=~/mirador-mailtest/certs/ca.pem cargo test live -- --ignored --test-threads=1
 ```
 
 Each test makes its own mail user, so they can run again without cleaning up. With Dovecot on another port than
-10993 (another one already there), set `NIMBRA_TEST_IMAP_PORT` to it (`NIMBRA_TEST_IMAP_PLAIN_PORT` for 10143).
+10993 (another one already there), set `MIRADOR_TEST_IMAP_PORT` to it (`MIRADOR_TEST_IMAP_PLAIN_PORT` for 10143).
 
 `imap_mail/mail_safety.rs` reaches Dovecot's port without TLS through a relay that drops connections, loses answers and
 hides what the server can do. Its last test makes random changes, with a second mail app and the app killed on the way,
 and checks that no message is lost or there twice. Give it a first seed, how many, and how many steps for a longer run:
-`NIMBRA_SOAK=1,100,60`.
+`MIRADOR_SOAK=1,100,60`.
 
 When you're done:
 
 ```sh
-docker rm -f nimbra-dovecot nimbra-mailpit
+docker rm -f mirador-dovecot mirador-mailpit
 ```
 
 The IDLE test can take over 10 seconds on a server that has only just started; run it again if it times out once.

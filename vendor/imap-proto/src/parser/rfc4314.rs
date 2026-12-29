@@ -11,12 +11,12 @@
 use std::borrow::Cow;
 
 use nom::{
+    IResult,
     bytes::streaming::tag_no_case,
     character::complete::{space0, space1},
     combinator::map,
     multi::separated_list0,
     sequence::{preceded, separated_pair, tuple},
-    IResult,
 };
 
 use crate::parser::core::astring_utf8;

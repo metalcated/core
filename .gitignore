@@ -2,12 +2,12 @@
 .DS_Store
 
 # Built by scripts/build-ios-core.sh: the XCFramework (and its zip for a release).
-/NimbraFFI.xcframework/
-/NimbraFFI.xcframework.zip
+/MiradorFFI.xcframework/
+/MiradorFFI.xcframework.zip
 
 # Built by scripts/build-android-core.sh: the shared libraries (and the zip for a release).
 /android/jniLibs/
-/NimbraCoreAndroid.zip
+/MiradorCoreAndroid.zip
 
 # Swift Package Manager and Xcode
 .build/

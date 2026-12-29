@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Releases nimbra-core: ./scripts/release <version> [--dry-run]
+# Releases mirador-core: ./scripts/release <version> [--dry-run]
 #
 # In order, stopping at the first problem:
 #   1. checks: on main, in sync with origin, clean (only CHANGELOG.md may differ), the
@@ -27,12 +27,12 @@ cd "$(dirname "$0")/.."
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 fail() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
-REPO=metalcated/core
-ASSET=NimbraFFI.xcframework.zip
-SWIFT_API=Sources/NimbraCore/NimbraCore.swift
+REPO=metalcated/mirador-core
+ASSET=MiradorFFI.xcframework.zip
+SWIFT_API=Sources/MiradorCore/MiradorCore.swift
 # The Android app's engine: the shared libraries and the Kotlin API.
-ANDROID_ASSET=NimbraCoreAndroid.zip
-KOTLIN_API=android/kotlin/com/riangle/nimbra/core/nimbra_ffi.kt
+ANDROID_ASSET=MiradorCoreAndroid.zip
+KOTLIN_API=android/kotlin/dev/metalcated/mirador/core/mirador_ffi.kt
 
 VERSION=""
 DRY_RUN=0
@@ -51,7 +51,7 @@ RELEASE_URL="https://github.com/$REPO/releases/download/$TAG/$ASSET"
 
 # What the release commit carries besides CHANGELOG.md. From the version step until that
 # commit, any stop (and every dry run) puts these back as they were.
-RELEASE_FILES=(Package.swift crates/nimbra-core/Cargo.toml crates/nimbra-ffi/Cargo.toml Cargo.lock)
+RELEASE_FILES=(Package.swift crates/mirador-core/Cargo.toml crates/mirador-ffi/Cargo.toml Cargo.lock)
 # The release notes and the downloaded zip live here.
 WORK="$(mktemp -d)"
 RESTORE=0
@@ -203,7 +203,7 @@ sed 's/^/  /' "$NOTES"
 # 3. The version, before anything is built, so the engine and its zip report it.
 say "Version $VERSION"
 RESTORE=1
-python3 - "$VERSION" crates/nimbra-core/Cargo.toml crates/nimbra-ffi/Cargo.toml <<'PY' || fail "Couldn't set the crates' version."
+python3 - "$VERSION" crates/mirador-core/Cargo.toml crates/mirador-ffi/Cargo.toml <<'PY' || fail "Couldn't set the crates' version."
 import re, sys
 version, *paths = sys.argv[1:]
 for path in paths:
@@ -220,13 +220,13 @@ python3 - "$VERSION" <<'PY' || fail "The crates or Cargo.lock aren't at $VERSION
 import re, sys
 version = sys.argv[1]
 lock = open("Cargo.lock").read()
-for path, crate in (("crates/nimbra-core/Cargo.toml", "nimbra-core"), ("crates/nimbra-ffi/Cargo.toml", "nimbra-ffi")):
+for path, crate in (("crates/mirador-core/Cargo.toml", "mirador-core"), ("crates/mirador-ffi/Cargo.toml", "mirador-ffi")):
     if not re.search(rf'^version = "{re.escape(version)}"$', open(path).read(), re.M):
         sys.exit(f"{path} isn't at {version}.")
     if not re.search(rf'^name = "{crate}"\nversion = "{re.escape(version)}"$', lock, re.M):
         sys.exit(f"Cargo.lock doesn't have {crate} at {version}.")
 PY
-echo "nimbra-core and nimbra-ffi are at $VERSION (Cargo.toml and Cargo.lock)."
+echo "mirador-core and mirador-ffi are at $VERSION (Cargo.toml and Cargo.lock)."
 
 # 4. Format, lint, test (what CI runs).
 say "Format, lint and test"
@@ -281,7 +281,7 @@ say "Committing and tagging $TAG"
 git add CHANGELOG.md "${RELEASE_FILES[@]}"
 git commit --quiet -m "chore(release): $TAG"
 RESTORE=0
-git tag -a "$TAG" -m "nimbra-core $VERSION"
+git tag -a "$TAG" -m "mirador-core $VERSION"
 git push --quiet origin main
 git push --quiet origin "$TAG"
 
@@ -310,16 +310,16 @@ gh release view "$TAG" --repo "$REPO" --json url -q .url
 cat <<EOF
 
 To use it, in desktop's Cargo.toml (both lines):
-  nimbra-core = { git = "https://github.com/$REPO", tag = "$TAG" }
-  nimbra-core = { git = "https://github.com/$REPO", tag = "$TAG", features = ["test-support"] }
+  mirador-core = { git = "https://github.com/$REPO", tag = "$TAG" }
+  mirador-core = { git = "https://github.com/$REPO", tag = "$TAG", features = ["test-support"] }
 
 In ios's project.yml, then run xcodegen:
   packages:
-    NimbraCore:
+    MiradorCore:
       url: https://github.com/$REPO
       exactVersion: $VERSION
 
 In android's gradle.properties:
-  nimbra.core.version=$VERSION
-  nimbra.core.sha256=$ANDROID_CHECKSUM
+  mirador.core.version=$VERSION
+  mirador.core.sha256=$ANDROID_CHECKSUM
 EOF

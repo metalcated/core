@@ -1,14 +1,14 @@
-# nimbra-core
+# mirador-core
 
 <p align="center">
-  <img src=".github/assets/showcase.png" alt="One mail engine, every app: Nimbra's mail engine in Rust, one core for Mac, iPhone and Android. The nimbra-core card lists what is inside (providers, the encrypted store, sending, snooze, blocked senders, address suggestions, brand logos, signatures and preferences), between the Mac app using the Rust crate and the Swift and Kotlin bindings for the phones." />
+  <img src=".github/assets/showcase.png" alt="One mail engine, every app: Mirador's mail engine in Rust, one core for Mac, iPhone and Android. The mirador-core card lists what is inside (providers, the encrypted store, sending, snooze, blocked senders, address suggestions, brand logos, signatures and preferences), between the Mac app using the Rust crate and the Swift and Kotlin bindings for the phones." />
 </p>
 
-The mail engine behind the Nimbra email client, without any UI: Gmail, Microsoft and IMAP/SMTP accounts, MIME, server discovery, the
+The mail engine behind the Mirador email client, without any UI: Gmail, Microsoft and IMAP/SMTP accounts, MIME, server discovery, the
 encrypted on-device store, sending (undo send and send later), snooze and reminders, blocked senders, address
 suggestions, people search and the `with:` search word, Apple Contacts (handed over by the app), sender and
-account pictures (Apple Contacts, BIMI, Gravatar, website icons and Google's copy of them), signatures and preferences. Both Nimbra apps run it: the macOS app ([desktop](https://github.com/nimbra-mail/desktop))
-as a Rust crate, and the iOS app ([ios](https://github.com/nimbra-mail/ios)) as a Swift package.
+account pictures (Apple Contacts, BIMI, Gravatar, website icons and Google's copy of them), signatures and preferences. Both Mirador apps run it: the macOS app ([desktop](https://github.com/metalcated/mirador-desktop))
+as a Rust crate, and the iOS app ([ios](https://github.com/metalcated/mirador-ios)) as a Swift package.
 
 Private by default: mail and sign-ins stay on the device. Secrets live only in the Keychain, the store is encrypted
 with a key kept there, and nothing secret is logged or put into an error.
@@ -17,16 +17,16 @@ with a key kept there, and nothing secret is logged or put into an error.
 
 | Path | What |
 | --- | --- |
-| `crates/nimbra-core` | The engine: the mail model and the `Provider` interface (`mail.rs`), the providers (Gmail, Microsoft, IMAP and SMTP), the encrypted store and the mailboxes kept in it, sending, snooze, signatures, suggestions and Apple Contacts (handed over by the app), and the shared preferences. Its `lib.rs` lists every module with what it does. |
-| `crates/nimbra-ffi` | The engine for Swift and Kotlin, through [UniFFI](https://mozilla.github.io/uniffi-rs): one `Engine` object, a `SecretStore` the app implements, and a few free functions. |
-| `Package.swift`, `Sources/NimbraCore` | The Swift package iOS uses: the generated Swift API (kept in git, never edited by hand) over `NimbraFFI.xcframework`. |
+| `crates/mirador-core` | The engine: the mail model and the `Provider` interface (`mail.rs`), the providers (Gmail, Microsoft, IMAP and SMTP), the encrypted store and the mailboxes kept in it, sending, snooze, signatures, suggestions and Apple Contacts (handed over by the app), and the shared preferences. Its `lib.rs` lists every module with what it does. |
+| `crates/mirador-ffi` | The engine for Swift and Kotlin, through [UniFFI](https://mozilla.github.io/uniffi-rs): one `Engine` object, a `SecretStore` the app implements, and a few free functions. |
+| `Package.swift`, `Sources/MiradorCore` | The Swift package iOS uses: the generated Swift API (kept in git, never edited by hand) over `MiradorFFI.xcframework`. |
 | `scripts/build-ios-core.sh` | Builds the XCFramework (iPhone and Apple silicon simulator) and generates the Swift API. |
 | `scripts/build-android-core.sh`, `android/kotlin` | Builds the shared libraries for Android (arm64-v8a, x86_64) and generates the Kotlin API (kept in git, never edited by hand). |
 | `scripts/release` | Releases a version: checks, the XCFramework zip, `Package.swift`, the tag and the GitHub Release. |
 | `docs/testing.md` | The live IMAP and SMTP tests against local servers. |
 | `docs/swift.md` | The engine in Swift: setting it up in the app, and every call by area. |
 | `docs/push.md` | Push for new mail on iOS: the push server's client, the Gmail watch and Graph subscription, and what the notification extension reads. |
-| `docs/links.md` | Links to an email (`nimbra://message/<Message-ID>`, as Apple Mail's `message://`): the link, the store's Message-ID index, and how each provider is asked for the rest. |
+| `docs/links.md` | Links to an email (`mirador://message/<Message-ID>`, as Apple Mail's `message://`): the link, the store's Message-ID index, and how each provider is asked for the rest. |
 | `CHANGELOG.md`, `docs/releasing.md` | What changed in each version, and how a release is made. |
 
 ## Checking a change
@@ -46,20 +46,20 @@ Both apps use a published release, and both have `scripts/local-core.sh` to buil
 next to them (`../core`) while trying a change: `on` switches to it, `off` goes back to the release (run it before
 committing there), and `status` says which one is in use.
 
-**macOS** ([desktop](https://github.com/nimbra-mail/desktop)) depends on the crate by its release tag, in
+**macOS** ([desktop](https://github.com/metalcated/mirador-desktop)) depends on the crate by its release tag, in
 `Cargo.toml`:
 
 ```toml
-nimbra-core = { git = "https://github.com/nimbra-mail/core", tag = "v<version>" }
+mirador-core = { git = "https://github.com/metalcated/mirador-core", tag = "v<version>" }
 ```
 
-The app brings the modules in by name (`use nimbra_core::{mail, gmail, …}`), so its code reads `crate::mail` as
+The app brings the modules in by name (`use mirador_core::{mail, gmail, …}`), so its code reads `crate::mail` as
 before. The `test-support` feature gives the app's own tests temporary stores. The Mac app keeps its folders where
-they have always been (`~/Library/Application Support/Nimbra`).
+they have always been (`~/Library/Application Support/Mirador`).
 
-**iOS** ([ios](https://github.com/nimbra-mail/ios)) depends on the Swift package by this repo's URL and an exact version; SwiftPM takes the release's prebuilt XCFramework, so the app builds without Rust. [The engine in Swift](docs/swift.md) has the setup and every call, by area.
+**iOS** ([ios](https://github.com/metalcated/mirador-ios)) depends on the Swift package by this repo's URL and an exact version; SwiftPM takes the release's prebuilt XCFramework, so the app builds without Rust. [The engine in Swift](docs/swift.md) has the setup and every call, by area.
 
-**Android** ([android](https://github.com/nimbra-mail/android)) downloads the release's `NimbraCoreAndroid.zip` (the
+**Android** ([android](https://github.com/metalcated/mirador-android)) downloads the release's `MiradorCoreAndroid.zip` (the
 shared libraries and the Kotlin API) at a pinned version and checksum, so it too builds without Rust.
 
 ## Building for iOS
@@ -71,7 +71,7 @@ rustup target add aarch64-apple-ios aarch64-apple-ios-sim   # once
 ./scripts/build-ios-core.sh
 ```
 
-This writes `NimbraFFI.xcframework` (not in git) and `Sources/NimbraCore/NimbraCore.swift` (in git, so a change to
+This writes `MiradorFFI.xcframework` (not in git) and `Sources/MiradorCore/MiradorCore.swift` (in git, so a change to
 the API shows in review: commit it with the Rust change). `Package.swift` uses the local XCFramework when it is
 there.
 
@@ -86,7 +86,7 @@ cargo install cargo-ndk                                        # once
 ./scripts/build-android-core.sh
 ```
 
-This writes `android/jniLibs` (not in git) and `android/kotlin/com/riangle/nimbra/core/nimbra_ffi.kt` (in git: commit
+This writes `android/jniLibs` (not in git) and `android/kotlin/dev/metalcated/mirador/core/mirador_ffi.kt` (in git: commit
 it with the Rust change, as the Swift API). The Android app's `scripts/local-core.sh on` builds against it.
 
 ## Releasing
@@ -101,8 +101,12 @@ the XCFramework, so that iOS can depend on the package by URL and checksum witho
 [CONTRIBUTING.md](CONTRIBUTING.md) has how to work on it and the commit style
 ([Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)). Found a security problem? Report it
 privately: see [SECURITY.md](SECURITY.md).
-Questions or ideas? Talk to us on [Discord](https://nimbra.me/discord).
+Questions or ideas? Talk to us on [GitHub](https://github.com/metalcated/mirador-desktop).
+
+## Credits
+
+mirador-core is a spin-off of [Nimbra](https://github.com/nimbra-mail/core)'s mail engine, made by Luan Gjokaj and its contributors. Most of what is here is their work: thank you. Mirador is developed on its own, and the Nimbra project has no part in it.
 
 ## License
 
-Nimbra is free software, licensed under the GNU General Public License v3.0 or later ([LICENSE](LICENSE)), with an additional permission for app stores ([APP_STORE_EXCEPTION.md](APP_STORE_EXCEPTION.md)): anyone may ship Nimbra or a fork through the App Store, Google Play or the Microsoft Store, as long as its source stays available under the same license. Versions released before this change were MIT ([docs/license-history/MIT-LICENSE.txt](docs/license-history/MIT-LICENSE.txt)).
+Mirador is free software, licensed under the GNU General Public License v3.0 or later ([LICENSE](LICENSE)), with an additional permission for app stores ([APP_STORE_EXCEPTION.md](APP_STORE_EXCEPTION.md)): anyone may ship Mirador or a fork through the App Store, Google Play or the Microsoft Store, as long as its source stays available under the same license. Versions of Nimbra released before this change were MIT ([docs/license-history/MIT-LICENSE.txt](docs/license-history/MIT-LICENSE.txt)).

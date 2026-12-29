@@ -90,9 +90,9 @@ jobs:
       - name: Build the XCFramework and the Swift bindings
         run: ./scripts/build-ios-core.sh
       - name: The committed Swift bindings are current
-        run: git diff --exit-code -- Sources/NimbraCore
+        run: git diff --exit-code -- Sources/MiradorCore
       - name: The Swift package builds for iOS
         run: |
           set -o pipefail
-          xcodebuild -scheme NimbraCore -destination 'generic/platform=iOS Simulator' \
+          xcodebuild -scheme MiradorCore -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build

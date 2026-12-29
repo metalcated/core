@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Builds the mail engine for Android: crates/nimbra-ffi as a shared library per ABI plus
+# Builds the mail engine for Android: crates/mirador-ffi as a shared library per ABI plus
 # its Kotlin bindings, into android/ at this repo's root.
 #
 #   ./scripts/build-android-core.sh                 # release build, for the Android app
 #   ./scripts/build-android-core.sh --release-zip   # the same, plus the zip and checksum a
 #                                                   # GitHub release carries
-#   NIMBRA_ANDROID_PROFILE=debug ./scripts/build-android-core.sh
+#   MIRADOR_ANDROID_PROFILE=debug ./scripts/build-android-core.sh
 #
 # Writes, at the repo root:
-#   android/jniLibs/<abi>/libnimbra_ffi.so               the engine (ignored by git)
-#   android/kotlin/com/riangle/nimbra/core/nimbra_ffi.kt  the generated Kotlin API (kept in
+#   android/jniLibs/<abi>/libmirador_ffi.so               the engine (ignored by git)
+#   android/kotlin/dev/metalcated/mirador/core/mirador_ffi.kt  the generated Kotlin API (kept in
 #                                                         git, to review)
-#   NimbraCoreAndroid.zip                                 with --release-zip only (ignored)
+#   MiradorCoreAndroid.zip                                 with --release-zip only (ignored)
 #
 # Needs the Android NDK (Android Studio's SDK Manager, or ANDROID_NDK_HOME), cargo-ndk
 # (`cargo install cargo-ndk`) and rustup with the Android targets
@@ -28,17 +28,17 @@ for arg in "$@"; do
     *) echo "error: unknown option $arg" >&2; exit 1 ;;
   esac
 done
-PROFILE="${NIMBRA_ANDROID_PROFILE:-release}"
+PROFILE="${MIRADOR_ANDROID_PROFILE:-release}"
 # Phones (arm64-v8a) and the emulator on Intel machines and CI (x86_64). The emulator on
 # Apple silicon is arm64-v8a.
 ABIS=(arm64-v8a x86_64)
 TARGETS=(aarch64-linux-android x86_64-linux-android)
 # The Android app's minSdk (android/app/build.gradle.kts).
-API_LEVEL="${NIMBRA_ANDROID_API:-29}"
+API_LEVEL="${MIRADOR_ANDROID_API:-29}"
 OUT=android
 
 # The Android engine is given its sign-in clients by the app at run time: nothing is built in.
-unset NIMBRA_BUILTIN_GOOGLE_CLIENT_ID NIMBRA_BUILTIN_GOOGLE_CLIENT_SECRET NIMBRA_BUILTIN_MICROSOFT_CLIENT_ID
+unset MIRADOR_BUILTIN_GOOGLE_CLIENT_ID MIRADOR_BUILTIN_GOOGLE_CLIENT_SECRET MIRADOR_BUILTIN_MICROSOFT_CLIENT_ID
 
 command -v rustup >/dev/null || { echo "error: rustup is needed (https://rustup.rs)" >&2; exit 1; }
 # rustup's own cargo and rustc, named outright, as in build-ios-core.sh.
@@ -73,28 +73,28 @@ export CARGO_PROFILE_RELEASE_STRIP=false
 rm -rf "$OUT/jniLibs"
 abi_flags=()
 for abi in "${ABIS[@]}"; do abi_flags+=(-t "$abi"); done
-echo "Building nimbra-ffi for ${ABIS[*]} ($PROFILE)"
-cargo ndk "${abi_flags[@]}" -P "$API_LEVEL" -o "$OUT/jniLibs" build -p nimbra-ffi --lib ${flags[@]+"${flags[@]}"}
+echo "Building mirador-ffi for ${ABIS[*]} ($PROFILE)"
+cargo ndk "${abi_flags[@]}" -P "$API_LEVEL" -o "$OUT/jniLibs" build -p mirador-ffi --lib ${flags[@]+"${flags[@]}"}
 
 # The bindings come from the library's own metadata, read from a host build of it.
 echo "Generating the Kotlin bindings"
 HOST_TARGET_DIR="target/ios"
-CARGO_TARGET_DIR="$HOST_TARGET_DIR" cargo build -p nimbra-ffi --lib ${flags[@]+"${flags[@]}"}
-HOST_LIB="$HOST_TARGET_DIR/$PROFILE/libnimbra_ffi.dylib"
-[ -f "$HOST_LIB" ] || HOST_LIB="$HOST_TARGET_DIR/$PROFILE/libnimbra_ffi.so"
+CARGO_TARGET_DIR="$HOST_TARGET_DIR" cargo build -p mirador-ffi --lib ${flags[@]+"${flags[@]}"}
+HOST_LIB="$HOST_TARGET_DIR/$PROFILE/libmirador_ffi.dylib"
+[ -f "$HOST_LIB" ] || HOST_LIB="$HOST_TARGET_DIR/$PROFILE/libmirador_ffi.so"
 GENERATED="$CARGO_TARGET_DIR/kotlin"
 rm -rf "$GENERATED"
-CARGO_TARGET_DIR="$HOST_TARGET_DIR" cargo run -q -p nimbra-ffi --features bindgen --bin uniffi-bindgen -- \
+CARGO_TARGET_DIR="$HOST_TARGET_DIR" cargo run -q -p mirador-ffi --features bindgen --bin uniffi-bindgen -- \
   generate --library "$HOST_LIB" --language kotlin --no-format --out-dir "$GENERATED"
 rm -rf "$OUT/kotlin"
 mkdir -p "$OUT"
 cp -R "$GENERATED" "$OUT/kotlin"
 
 if [ "$ZIP" = "1" ]; then
-  rm -f NimbraCoreAndroid.zip
+  rm -f MiradorCoreAndroid.zip
   # Stored paths start at jniLibs/ and kotlin/, as the app's Gradle build expects.
-  (cd "$OUT" && zip -qrX ../NimbraCoreAndroid.zip jniLibs kotlin)
-  echo "Release zip: $PWD/NimbraCoreAndroid.zip"
-  echo "Checksum: $(shasum -a 256 NimbraCoreAndroid.zip | cut -d' ' -f1)"
+  (cd "$OUT" && zip -qrX ../MiradorCoreAndroid.zip jniLibs kotlin)
+  echo "Release zip: $PWD/MiradorCoreAndroid.zip"
+  echo "Checksum: $(shasum -a 256 MiradorCoreAndroid.zip | cut -d' ' -f1)"
 fi
 echo "Done: $PWD/$OUT"

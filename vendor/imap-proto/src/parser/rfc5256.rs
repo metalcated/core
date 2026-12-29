@@ -5,11 +5,11 @@
 //!
 
 use nom::{
+    IResult,
     bytes::streaming::{tag, tag_no_case},
     combinator::{map, opt},
     multi::many0,
     sequence::{preceded, terminated},
-    IResult,
 };
 
 use crate::{parser::core::number, types::MailboxDatum};

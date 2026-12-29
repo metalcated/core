@@ -2399,31 +2399,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "moxcms"
-version = "0.8.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191"
-dependencies = [
- "num-traits",
- "pxfm",
-]
-
-[[package]]
-name = "multiversion_no_op"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
-
-[[package]]
-name = "new_debug_unreachable"
-version = "1.0.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
-
-[[package]]
-name = "nimbra-calendar"
+name = "mirador-calendar"
 version = "0.1.0"
-source = "git+https://github.com/metalcated/desktop?rev=7dc38739c9e15e3463c986061a1874a497b076e8#7dc38739c9e15e3463c986061a1874a497b076e8"
+source = "git+https://github.com/metalcated/mirador-desktop?rev=ef9bf654d03387483ecbbf34d796bb2180d2a100#ef9bf654d03387483ecbbf34d796bb2180d2a100"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -2436,7 +2414,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nimbra-core"
+name = "mirador-core"
 version = "0.1.132009"
 dependencies = [
  "anyhow",
@@ -2486,19 +2464,41 @@ dependencies = [
 ]
 
 [[package]]
-name = "nimbra-ffi"
+name = "mirador-ffi"
 version = "0.1.132009"
 dependencies = [
  "anyhow",
  "chrono",
  "jiff",
  "keyring-core",
- "nimbra-calendar",
- "nimbra-core",
+ "mirador-calendar",
+ "mirador-core",
  "serde_json",
  "uniffi",
  "url",
 ]
+
+[[package]]
+name = "moxcms"
+version = "0.8.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191"
+dependencies = [
+ "num-traits",
+ "pxfm",
+]
+
+[[package]]
+name = "multiversion_no_op"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
+
+[[package]]
+name = "new_debug_unreachable"
+version = "1.0.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nom"

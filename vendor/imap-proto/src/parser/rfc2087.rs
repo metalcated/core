@@ -7,6 +7,7 @@
 use std::borrow::Cow;
 
 use nom::{
+    IResult,
     branch::alt,
     bytes::streaming::{tag, tag_no_case},
     character::streaming::space1,
@@ -14,7 +15,6 @@ use nom::{
     multi::many0,
     multi::separated_list0,
     sequence::{delimited, preceded, tuple},
-    IResult,
 };
 
 use crate::parser::core::astring_utf8;

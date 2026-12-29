@@ -5,12 +5,12 @@
 //!
 
 use nom::{
+    IResult,
     bytes::streaming::tag_no_case,
     character::streaming::char,
     combinator::map,
     multi::many0,
     sequence::{preceded, tuple},
-    IResult,
 };
 use std::borrow::Cow;
 

@@ -1,0 +1,22 @@
+# How the Swift bindings are generated (scripts/build-ios-core.sh).
+[bindings.swift]
+# The Swift module the app imports, and the C module the XCFramework carries under it.
+module_name = "MiradorCore"
+ffi_module_name = "MiradorFFI"
+ffi_module_filename = "MiradorFFI"
+
+# How the Kotlin bindings are generated (scripts/build-android-core.sh).
+[bindings.kotlin]
+# The package the Android app imports, and the library JNA loads (libmirador_ffi.so).
+package_name = "dev.metalcated.mirador.core"
+cdylib_name = "mirador_ffi"
+
+# Kotlin only: an exception's field can't be named `message` (it would clash with
+# Throwable.message), so those fields are `reason` there. Swift keeps `message`.
+[bindings.kotlin.rename]
+"MiradorError.Keychain.message" = "reason"
+"MiradorError.Invalid.message" = "reason"
+"MiradorError.Failed.message" = "reason"
+"SecretError.Unavailable.message" = "reason"
+"DnsError.Failed.message" = "reason"
+"TemplateError.Failed.message" = "reason"
