@@ -6,6 +6,8 @@ Mirador is a spin-off of [Nimbra](https://github.com/nimbra-mail/core). What was
 
 ## [Unreleased]
 
+## [0.1.132010] - 2026-12-29
+
 ### Changed
 
 - **Breaking: the engine is now Mirador's.** The crates are `mirador-core` and `mirador-ffi`, the Swift package `MiradorCore` (its binary `MiradorFFI`), and the Kotlin package `dev.metalcated.mirador.core`. The data folder, the keychain service and the links have the new name too. A folder and sign-ins from Nimbra aren't looked for: copy them to the new names first, and they are read as they are. Drafts, settings backups and links made by Nimbra still open (`legacy.rs`).
