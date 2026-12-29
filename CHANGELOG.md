@@ -4,6 +4,8 @@ Changes to the mail engine (the `nimbra-core` crate) and its Swift API (the `Nim
 
 ## [Unreleased]
 
+## [0.1.132009] - 2026-12-29
+
 ### Added
 
 - **What goes to Other can be chosen.** `Settings::inbox_sorting` (`Engine::inbox_sorting`, `set_sorting_strength` and `set_goes_to_other` in Swift and Kotlin) says how strict Focused is, for every account divided into Focused and Other. *Relaxed*: only mail that plainly is an offer or a newsletter goes to Other, and nothing from anyone the account wrote to. *Balanced*: as before, and the default. *Strict*: Focused has people the account wrote to or works with (its own domain), sign-in codes and alerts. Newsletters, promotions, mailing lists and receipts can each be kept in Focused or sent to Other at any strength. In the settings backup and the phone setup. Gmail accounts keep Gmail's own categories, and nothing is moved there by these.
