@@ -46,7 +46,8 @@ pub use backfill::{
 };
 pub use files::{FileFilter, FileFrom, FileSender, KeptFile};
 pub use network::{
-    Page, Synced, attachment_flags, initial_page, messages_page, page, recheck, relist_kept, sync,
+    Page, Synced, attachment_flags, initial_page, messages_page, page, recheck, relist_kept,
+    sort_again, sync,
 };
 
 /// The schema's version, in `PRAGMA user_version`: 2 added `threads.authenticity`
@@ -326,6 +327,29 @@ impl MailStore {
         let dir =
             std::env::temp_dir().join(format!("nimbra-db-test-{}", mail::random_hex(8).unwrap()));
         Arc::new(Self::open_at(&dir.join(FILE), DbKey::from_bytes([3; 32])).unwrap())
+    }
+
+    /// Keeps these rows, and each of `views` whole with those of them it takes, as
+    /// conversations and as messages (tests).
+    #[cfg(test)]
+    pub(crate) fn keep_whole(&self, views: &[View], rows: Vec<Summary>) {
+        let views = views.to_vec();
+        self.write(move |tx| {
+            for view in views {
+                for messages in [false, true] {
+                    let name = stored_name_of(view, None, messages).expect("a kept mailbox");
+                    add_mailbox(tx, &name, view, None)?;
+                }
+            }
+            tx.execute("UPDATE mailboxes SET complete = 1", [])?;
+            let all = mailboxes(tx)?;
+            for row in &rows {
+                let rowid = put_thread(tx, row, None)?;
+                place(tx, rowid, row, &all)?;
+            }
+            Ok(())
+        })
+        .expect("rows are kept");
     }
 
     /// Where the database is (tests).

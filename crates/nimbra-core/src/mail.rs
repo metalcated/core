@@ -3097,8 +3097,18 @@ pub trait Provider: Send + Sync {
     /// Whether the account's Split Inbox is on (`Settings::has_split`): off until told, and
     /// only then does a provider do what costs requests or changes mail for it. JMAP reads
     /// and sorts inbox pages, IMAP reads the headers of an inbox indexed before again, and
-    /// Gmail moves automated mail out of its Primary. The default does nothing.
-    fn sort_inbox(&self, _on: bool) {}
+    /// Gmail moves automated mail out of its Primary. `rules` say what goes to Other
+    /// (`Settings::sorting_rules`), on or off: kept with the contacts (`contacts::Learning`),
+    /// so told before anything is listed, and never followed on Gmail. The default does
+    /// nothing.
+    fn sort_inbox(&self, _on: bool, _rules: crate::sorting::Rules) {}
+    /// Whether its rows are made from an index on this device, asking nothing of the server
+    /// (IMAP): the kept lists are then sorted again as soon as the rules change
+    /// (`mailstore::sort_again`). Another server's are listed anew by the change feed
+    /// (JMAP), or sorted by the server (Gmail).
+    fn sorts_again(&self) -> bool {
+        false
+    }
     /// The Split Inbox category the user put a sender in (bare address), if any.
     fn chosen_category(&self, _address: &str) -> Option<crate::sorting::Category> {
         None

@@ -443,6 +443,8 @@ struct State {
     store: Option<Arc<Store>>,
     /// The account's own addresses, lowercase.
     me: Vec<String>,
+    /// How the inbox is sorted (`sort_by`): the settings', never kept with the book.
+    rules: crate::sorting::Rules,
     /// When the book was last saved, and whether it has learnt something since.
     saved: Option<Instant>,
     unsaved: bool,
@@ -455,6 +457,19 @@ pub struct Contacts {
     /// Moved on whenever what sorting asks of the contacts (`sorting::Knows`) may have
     /// changed, so a category kept from before is worked out again (`generation`).
     generation: std::sync::atomic::AtomicU64,
+    /// The generation the kept lists were last sorted at (`mailstore::sort_again`):
+    /// `u64::MAX` until they were.
+    sorted: std::sync::atomic::AtomicU64,
+}
+
+/// A sender whose mail the user always wants in one part of the inbox (`Contacts::choose`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Chosen {
+    /// In lower case.
+    pub address: String,
+    /// As their mail last had it, empty when not known.
+    pub name: String,
+    pub category: crate::sorting::Category,
 }
 
 impl Contacts {
@@ -469,7 +484,60 @@ impl Contacts {
                 ..State::default()
             }),
             generation: Default::default(),
+            sorted: std::sync::atomic::AtomicU64::new(u64::MAX),
         }
+    }
+
+    /// What the user wants in Focused and in Other (`sorting::Rules`), from the settings: set
+    /// before anything is listed (`Provider::sort_inbox`).
+    pub(crate) fn sort_by(&self, rules: crate::sorting::Rules) {
+        let mut state = self.state.lock().unwrap();
+        if state.rules != rules {
+            state.rules = rules;
+            drop(state);
+            self.moved();
+        }
+    }
+
+    pub(crate) fn rules(&self) -> crate::sorting::Rules {
+        self.state.lock().unwrap().rules
+    }
+
+    /// Whether the kept lists were sorted since the contacts last moved (`sorted_at`).
+    pub(crate) fn sorted(&self) -> bool {
+        self.sorted.load(std::sync::atomic::Ordering::Acquire) == self.generation()
+    }
+
+    pub(crate) fn sorted_at(&self, generation: u64) {
+        self.sorted
+            .store(generation, std::sync::atomic::Ordering::Release);
+    }
+
+    /// The senders the user put in a category (`choose`), by name or else address.
+    pub fn chosen_senders(&self) -> Vec<Chosen> {
+        let state = self.state.lock().unwrap();
+        let book = &state.book;
+        let mut chosen: Vec<Chosen> = book
+            .chosen
+            .iter()
+            .map(|(address, category)| Chosen {
+                address: address.clone(),
+                name: book
+                    .people
+                    .get(address)
+                    .map(|known| known.name.clone())
+                    .unwrap_or_default(),
+                category: *category,
+            })
+            .collect();
+        chosen.sort_by_cached_key(|one| {
+            let label = match one.name.is_empty() {
+                true => &one.address,
+                false => &one.name,
+            };
+            (label.to_lowercase(), one.address.clone())
+        });
+        chosen
     }
 
     /// Where the contacts stand for sorting (`Contacts::generation`).
@@ -716,6 +784,26 @@ impl crate::sorting::Knows for Contacts {
         let state = self.state.lock().unwrap();
         state.book.chosen.get(&address.to_lowercase()).copied()
     }
+
+    fn works_with(&self, address: &str) -> bool {
+        let domain = |address: &str| {
+            let domain = address.trim().rsplit_once('@')?.1.to_lowercase();
+            (!domain.is_empty()).then_some(domain)
+        };
+        let Some(theirs) = domain(address) else {
+            return false;
+        };
+        let state = self.state.lock().unwrap();
+        state
+            .me
+            .iter()
+            .any(|me| domain(me).as_ref() == Some(&theirs))
+            && !crate::avatars::is_personal(&theirs)
+    }
+
+    fn rules(&self) -> crate::sorting::Rules {
+        Contacts::rules(self)
+    }
 }
 
 /// The people of a message just sent from the account.
@@ -820,8 +908,13 @@ impl<P: Provider> Provider for Learning<P> {
     fn sort_with(&self, contacts: &Arc<Contacts>) {
         self.inner.sort_with(contacts);
     }
-    fn sort_inbox(&self, on: bool) {
-        self.inner.sort_inbox(on);
+    fn sort_inbox(&self, on: bool, rules: crate::sorting::Rules) {
+        // First: what is listed from here on is sorted by them.
+        self.contacts.sort_by(rules);
+        self.inner.sort_inbox(on, rules);
+    }
+    fn sorts_again(&self) -> bool {
+        self.inner.sorts_again()
     }
     fn chosen_category(&self, address: &str) -> Option<crate::sorting::Category> {
         crate::sorting::Knows::chosen(&*self.contacts, address)
@@ -1809,6 +1902,39 @@ mod tests {
             addresses(&contacts.suggest("help")),
             ["noreply@help.example"]
         );
+    }
+
+    #[test]
+    fn the_chosen_senders_are_listed_by_name_and_colleagues_are_known() {
+        use crate::sorting::{Category, Knows};
+        let contacts = Contacts::new("me@firm.example");
+        contacts.learn(&[met(
+            person("Zoe's Paper", "news@a.example"),
+            &[person("Me", "me@firm.example")],
+            1_000,
+            false,
+        )]);
+        contacts.choose("News@A.example", Some(Category::Forums));
+        contacts.choose("bank@b.example", Some(Category::Updates));
+        contacts.choose("gone@c.example", Some(Category::Forums));
+        contacts.choose("gone@c.example", None);
+        let chosen = contacts.chosen_senders();
+        let said: Vec<_> = chosen
+            .iter()
+            .map(|one| (one.name.as_str(), one.address.as_str(), one.category))
+            .collect();
+        assert_eq!(
+            said,
+            [
+                ("", "bank@b.example", Category::Updates),
+                ("Zoe's Paper", "news@a.example", Category::Forums),
+            ]
+        );
+        assert!(contacts.works_with("Bo@Firm.example"));
+        assert!(!contacts.works_with("bo@other.example") && !contacts.works_with("bo"));
+        // Everyone at a mail provider is no colleague.
+        let own = Contacts::new("me@gmail.com");
+        assert!(!own.works_with("stranger@gmail.com"));
     }
 
     #[test]

@@ -7926,9 +7926,13 @@ impl Provider for Client {
         self.resort();
     }
 
-    fn sort_inbox(&self, on: bool) {
+    fn sort_inbox(&self, on: bool, _rules: crate::sorting::Rules) {
         self.split.store(on, Ordering::Relaxed);
         self.resort();
+    }
+
+    fn sorts_again(&self) -> bool {
+        true
     }
 
     /// The sender's inbox threads are told of as changed, so the lists sort them again
@@ -8155,7 +8159,7 @@ impl Provider for Client {
                 copies.get(id.as_str()).map(|copies| {
                     message_summaries(id, copies, recipient)
                         .into_iter()
-                        .map(|row| tagged(row, tags))
+                        .map(|row| self.shown(row, tags))
                         .collect()
                 })
             })
@@ -17716,7 +17720,7 @@ mod tests {
         client.state.lock().unwrap().sorted = 0;
         client.resort();
         assert_eq!(client.state.lock().unwrap().seq, told + 1, "categories off");
-        client.sort_inbox(true);
+        client.sort_inbox(true, Default::default());
         assert_eq!(client.state.lock().unwrap().seq, told + 4);
         assert!(listed(View::Updates).is_empty());
         client.resort();
@@ -17800,6 +17804,122 @@ mod tests {
         set(1, &|e| e.seen = true);
         assert_eq!(counts(), [1, 0, 0, 1]);
         assert_eq!(client.categorised.lock().unwrap().1.len(), 2);
+    }
+
+    /// Other rules sort the kept inbox again at once, from the index alone (`offline_client`
+    /// has no server): each part of it kept has what belongs there now, rows of messages
+    /// too, and nothing else of a row changes.
+    #[test]
+    fn the_kept_inbox_is_sorted_again_by_other_rules_without_the_server() {
+        use crate::mailstore::{MailStore, sort_again};
+        use crate::sorting::{Rules, Strength};
+        let client = offline_client();
+        let inbox = vec![Folder::own("INBOX", Role::Inbox)];
+        *client.folders.lock().unwrap() = Some(inbox.clone());
+        let message = |id: &str, from: &str, shape| Entry {
+            from: Person {
+                name: String::new(),
+                address: from.into(),
+            },
+            shape,
+            ..entry(id, &thread_id(id), 1_000, false)
+        };
+        client.state.lock().unwrap().folders.insert(
+            "INBOX".into(),
+            Indexed {
+                messages: BTreeMap::from(
+                    [
+                        (
+                            1,
+                            message("<news@x>", "news@paper.example", Some(Shape::Bulk)),
+                        ),
+                        (2, message("<ana@x>", "ana@example.net", Some(Shape::Plain))),
+                        (3, message("<bo@x>", "bo@example.net", Some(Shape::Plain))),
+                        // Its headers are not read: left as it is.
+                        (4, message("<old@x>", "old@example.net", None)),
+                    ]
+                    .map(shared),
+                ),
+                ..Default::default()
+            },
+        );
+        let contacts = Arc::new(crate::contacts::Contacts::new("me@example.com"));
+        let client = crate::contacts::wrap_sharing(client, contacts.clone());
+        client.sort_inbox(true, Rules::default());
+        let ids: Vec<String> = ["<news@x>", "<ana@x>", "<bo@x>", "<old@x>"]
+            .iter()
+            .map(|id| thread_id(id))
+            .collect();
+        let rows = client.summaries(&ids, false).unwrap();
+        let rows: Vec<Summary> = rows.into_iter().flatten().collect();
+        let messages = client.message_rows(&ids, false).unwrap();
+        let messages: Vec<Summary> = messages.into_iter().flatten().flatten().collect();
+        assert_eq!((rows.len(), messages.len()), (4, 4));
+        let db = MailStore::temp();
+        db.set_window(crate::mailstore::Window::Everything).unwrap();
+        let parts = [View::Inbox, View::Priority, View::Other];
+        db.keep_whole(&parts, [rows, messages].concat());
+        let listed = |view: View| {
+            [false, true].map(|messages| {
+                let page = db.page_of(view, None, None, 50, messages).unwrap();
+                let mut senders: Vec<String> = page
+                    .rows
+                    .into_iter()
+                    .map(|row| row.sender_address)
+                    .collect();
+                senders.sort();
+                senders
+            })
+        };
+        let both = |senders: &[&str]| {
+            let senders: Vec<String> = senders.iter().map(|s| s.to_string()).collect();
+            [senders.clone(), senders]
+        };
+        let balanced = ["ana@example.net", "bo@example.net", "old@example.net"];
+        assert_eq!(listed(View::Priority), both(&balanced));
+        assert_eq!(listed(View::Other), both(&["news@paper.example"]));
+        assert!(
+            sort_again(&*client, &db).unwrap().is_empty(),
+            "as they were"
+        );
+
+        // Starred here meanwhile, which the index does not have yet.
+        db.relabel(&ids[1], &["STARRED"], &[]).unwrap();
+        client.sort_inbox(true, Rules::of(Strength::Strict));
+        let mut moved = sort_again(&*client, &db).unwrap();
+        moved.sort();
+        let mut strangers = vec![ids[1].clone(), ids[2].clone()];
+        strangers.sort();
+        assert_eq!(moved, strangers);
+        assert_eq!(listed(View::Priority), both(&["old@example.net"]));
+        let other = ["ana@example.net", "bo@example.net", "news@paper.example"];
+        assert_eq!(listed(View::Other), both(&other));
+        assert!(db.thread(&ids[1]).unwrap().unwrap().starred);
+        assert!(sort_again(&*client, &db).unwrap().is_empty(), "once");
+
+        // Written to since: in Focused with the next look, by any but the default rules.
+        contacts.learn(&[crate::mail::Met {
+            from: Person::default(),
+            to: vec![Person {
+                name: String::new(),
+                address: "ana@example.net".into(),
+            }],
+            cc: Vec::new(),
+            timestamp_ms: 2_000,
+            sent: true,
+        }]);
+        assert_eq!(sort_again(&*client, &db).unwrap(), [ids[1].clone()]);
+        assert_eq!(
+            listed(View::Priority),
+            both(&["ana@example.net", "old@example.net"])
+        );
+
+        // And back: as it was before there was a choice, also after a launch.
+        contacts.sorted_at(u64::MAX);
+        client.sort_inbox(true, Rules::default());
+        assert_eq!(sort_again(&*client, &db).unwrap(), [ids[2].clone()]);
+        assert_eq!(listed(View::Priority), both(&balanced));
+        assert_eq!(listed(View::Other), both(&["news@paper.example"]));
     }
 
     /// Every row of these folders' index (All Mail's).
@@ -22958,7 +23078,7 @@ mod live {
         let contacts = Arc::new(crate::contacts::Contacts::new("me@example.org"));
         c.sort_with(&contacts);
         assert_eq!(shapes(&c), fresh, "categories off");
-        c.sort_inbox(true);
+        c.sort_inbox(true, Default::default());
         assert_eq!(shapes(&c), [None, None]);
         c.sync_watched(true).unwrap();
         assert_eq!(shapes(&c), fresh);

@@ -430,8 +430,12 @@ impl Provider for Delegated {
         self.own.sort_with(contacts);
     }
 
-    fn sort_inbox(&self, on: bool) {
-        self.own.sort_inbox(on);
+    fn sort_inbox(&self, on: bool, rules: crate::sorting::Rules) {
+        self.own.sort_inbox(on, rules);
+    }
+
+    fn sorts_again(&self) -> bool {
+        self.own.sorts_again()
     }
 
     fn choose_category(&self, address: &str, category: Option<crate::sorting::Category>) {

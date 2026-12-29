@@ -1098,6 +1098,9 @@ pub struct Client {
     /// The inbox threads each sender's mail was listed in, by address (`sorted`), so a
     /// sender put in a category (`Provider::choose_category`) has their threads told.
     senders: Mutex<HashMap<String, HashSet<String>>>,
+    /// Those of `senders` the account had written to when their mail was sorted
+    /// (`tell_known`).
+    known: Mutex<HashSet<String>>,
     /// Threads sorted anew since the last look at what changed, told with it (`history`).
     told: Mutex<Vec<String>>,
 }
@@ -1143,6 +1146,7 @@ impl Client {
             contacts: std::sync::OnceLock::new(),
             split: std::sync::atomic::AtomicBool::new(false),
             senders: Mutex::default(),
+            known: Mutex::default(),
             told: Mutex::default(),
         }
     }
@@ -1392,6 +1396,7 @@ impl Provider for Client {
         if self.sorted_anew() {
             return Err(crate::mail::HistoryExpired.into());
         }
+        self.tell_known();
         let mut changes = self.history_since(start)?;
         for thread in std::mem::take(&mut *self.told.lock().unwrap()) {
             if !changes.threads.contains(&thread) {
@@ -1511,7 +1516,7 @@ impl Provider for Client {
         let _ = self.contacts.set(contacts.clone());
     }
 
-    fn sort_inbox(&self, on: bool) {
+    fn sort_inbox(&self, on: bool, _rules: crate::sorting::Rules) {
         self.split.store(on, Ordering::Relaxed);
     }
 

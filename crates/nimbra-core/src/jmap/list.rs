@@ -553,11 +553,42 @@ impl Client {
         rows
     }
 
+    /// What the user wants in Focused and in Other, as the account's contacts have it.
+    pub(super) fn rules(&self) -> crate::sorting::Rules {
+        self.contacts
+            .get()
+            .map(|contacts| contacts.rules())
+            .unwrap_or_default()
+    }
+
+    /// By rules under which it counts whom the account wrote to (any but the default ones,
+    /// which have mail from people in Focused either way), the inbox threads of senders it
+    /// has written to since they were sorted are told as changed (`told`).
+    pub(super) fn tell_known(&self) {
+        let Some(contacts) = self.contacts.get() else {
+            return;
+        };
+        if contacts.rules().is_default() || contacts.sorted() {
+            return;
+        }
+        contacts.sorted_at(contacts.generation());
+        let senders = self.senders.lock().unwrap();
+        let mut known = self.known.lock().unwrap();
+        for (sender, threads) in senders.iter() {
+            if !known.contains(sender) && Knows::wrote_to(contacts.as_ref(), sender) {
+                known.insert(sender.clone());
+                self.told.lock().unwrap().extend(threads.iter().cloned());
+            }
+        }
+    }
+
     /// Remembers whose mail each inbox row holds (`Client::senders`), up to `SENDERS_KEPT`.
     pub(super) fn note_senders(&self, rows: &[Summary]) {
         let mut senders = self.senders.lock().unwrap();
+        let mut known = self.known.lock().unwrap();
         if senders.len() > SENDERS_KEPT {
             senders.clear();
+            known.clear();
         }
         for row in rows
             .iter()
@@ -565,26 +596,38 @@ impl Client {
         {
             for sender in &row.senders {
                 let sender = sender.trim().to_lowercase();
+                if let Some(contacts) = self.contacts.get()
+                    && !senders.contains_key(&sender)
+                    && Knows::wrote_to(contacts.as_ref(), &sender)
+                {
+                    known.insert(sender.clone());
+                }
                 senders.entry(sender).or_default().insert(row.id.clone());
             }
         }
     }
 
-    /// Whether a kept index was sorted by another `sorting::VERSION`: it is marked as sorted
-    /// now, and where the inbox is sorted the app lists every mailbox afresh once, so the
-    /// rows it keeps take this version's categories.
+    /// Whether a kept index was sorted by another `sorting::VERSION`, or by other rules than
+    /// the user has now (`sorting::Rules`): it is marked as sorted now, and where the inbox
+    /// is sorted the app lists every mailbox afresh once, so the rows it keeps take this
+    /// version's categories. Other rules wait until the inbox is sorted.
     pub(super) fn sorted_anew(&self) -> bool {
         if self.contacts.get().is_none() {
             return false;
         }
         let anew = {
+            let on = self.split.load(std::sync::atomic::Ordering::Relaxed);
+            let rules = self.rules();
             let mut index = self.index.lock().unwrap();
-            if index.sorted == crate::sorting::VERSION {
+            if index.sorted == crate::sorting::VERSION && (index.by == rules || !on) {
                 return false;
             }
             index.sorted = crate::sorting::VERSION;
+            if on {
+                index.by = rules;
+            }
             index.saved = None;
-            self.split.load(std::sync::atomic::Ordering::Relaxed)
+            on
         };
         self.save_index();
         anew

@@ -2551,19 +2551,20 @@ impl Client {
         let Some(contacts) = self.contacts.get() else {
             return;
         };
+        let knows = crate::sorting::ByDefault(&**contacts);
         // The rows to move, by the labels they gain and lose: one batch for each.
         let mut moves: HashMap<(&'static str, Vec<String>), Vec<usize>> = HashMap::new();
         let mut checked = Vec::new();
         for (index, row) in rows.iter().enumerate() {
             let Some(row) = row else { continue };
-            if !to_recheck(row, &**contacts) {
+            if !to_recheck(row, &knows) {
                 continue;
             }
             let key = checked_key(row);
             if self.was_rechecked(&key) {
                 continue;
             }
-            match recheck_move(row, &**contacts) {
+            match recheck_move(row, &knows) {
                 Some(change) => moves.entry(change).or_default().push(index),
                 None => checked.push(key),
             }
@@ -3354,7 +3355,7 @@ impl Provider for Client {
     fn sort_with(&self, contacts: &Arc<crate::contacts::Contacts>) {
         let _ = self.contacts.set(contacts.clone());
     }
-    fn sort_inbox(&self, on: bool) {
+    fn sort_inbox(&self, on: bool, _rules: crate::sorting::Rules) {
         self.recheck_on.store(on, Ordering::Relaxed);
     }
     /// The sender's inbox threads go to the category the user put them in, on Gmail too,

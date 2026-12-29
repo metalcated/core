@@ -506,7 +506,7 @@ impl Provider for Fake {
         self.downloaded.load(Ordering::SeqCst)
     }
     fn forget_rows(&self) {}
-    fn sort_inbox(&self, on: bool) {
+    fn sort_inbox(&self, on: bool, _rules: crate::sorting::Rules) {
         self.sorts.store(on, Ordering::SeqCst);
     }
     fn chosen_category(&self, address: &str) -> Option<crate::sorting::Category> {
