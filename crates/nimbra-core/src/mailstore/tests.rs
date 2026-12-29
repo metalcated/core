@@ -1285,6 +1285,106 @@ fn a_mailbox_never_listed_opens_from_the_store_once_all_mail_is_filled() {
     remove_db(&db);
 }
 
+/// `count` inbox threads, newest first, every third a newsletter (`Other`), the rest
+/// someone's (`Focused`).
+fn divided_inbox(count: i64) -> Arc<Fake> {
+    let fake = Fake::new("me@example.com");
+    let now = now_ms();
+    for n in 0..count {
+        let of = match n % 3 {
+            0 => "CATEGORY_PROMOTIONS",
+            _ => "CATEGORY_PERSONAL",
+        };
+        fake.add(Fake::thread(
+            &format!("t{n}"),
+            &["INBOX", of],
+            now - n * 60_000,
+        ));
+    }
+    fake
+}
+
+/// Every row of a mailbox, a page at a time.
+fn all_of(fake: &Fake, db: &MailStore, view: View) -> Vec<String> {
+    let (mut rows, mut cursor) = (Vec::new(), None);
+    for _ in 0..50 {
+        let next = page(fake, db, view, None, cursor.as_deref(), 20).unwrap();
+        rows.extend(ids(&next.rows));
+        if !next.more {
+            return rows;
+        }
+        cursor = next.cursor;
+    }
+    panic!("{view:?} never ends");
+}
+
+#[test]
+fn focused_and_other_open_from_the_kept_inbox_before_all_mail_is_filled() {
+    let db = MailStore::temp();
+    let fake = divided_inbox(150);
+    let part = |view: View, down_to: i64| -> Vec<String> {
+        (0..down_to)
+            .filter(|n| (n % 3 == 0) == (view == View::Other))
+            .map(|n| format!("t{n}"))
+            .collect()
+    };
+    // With no inbox kept they are the server's to list.
+    assert!(
+        db.page(View::Priority, None, None, 100)
+            .unwrap()
+            .rows
+            .is_empty()
+    );
+    page(&*fake, &db, View::Inbox, None, None, 40).unwrap();
+    // The server answers nothing: each opens with what the inbox has of it.
+    fake.offline.store(true, Ordering::SeqCst);
+    for view in [View::Priority, View::Other] {
+        let kept = db.page(view, None, None, 100).unwrap();
+        assert_eq!(ids(&kept.rows), part(view, 50), "{view:?}");
+        assert!(kept.at_edge && !kept.end, "{view:?} goes on past it");
+    }
+    // And goes on from the server once it does, with none twice and none left out, though
+    // some moved to the other tab meanwhile.
+    fake.offline.store(false, Ordering::SeqCst);
+    fake.relabel("t1", &["CATEGORY_PROMOTIONS"], &["CATEGORY_PERSONAL"])
+        .unwrap();
+    fake.relabel("t4", &["CATEGORY_PROMOTIONS"], &["CATEGORY_PERSONAL"])
+        .unwrap();
+    changed(&fake, &["t1", "t4"]);
+    let focused = all_of(&fake, &db, View::Priority);
+    let mut wanted = part(View::Priority, 150);
+    assert_eq!(focused, wanted, "not told of the two yet");
+    sync(&*fake, &db, &[]).unwrap();
+    wanted.retain(|id| id != "t1" && id != "t4");
+    assert_eq!(all_of(&fake, &db, View::Priority), wanted);
+    assert_eq!(all_of(&fake, &db, View::Other).len(), 52);
+    remove_db(&db);
+}
+
+/// The feed had expired: the inbox past its first page is checked again as it is paged,
+/// and so is a tab started from it.
+#[test]
+fn a_tab_started_from_an_inbox_being_checked_again_is_checked_too() {
+    let db = MailStore::temp();
+    let fake = divided_inbox(150);
+    all_of(&fake, &db, View::Inbox);
+    fake.change("t1", Change::Archive).unwrap();
+    fake.change("t100", Change::Archive).unwrap();
+    db.write(|tx| set_value(tx, HISTORY, &EXPIRED)).unwrap();
+    // Not listed again yet: it may be long out of date, so nothing starts from it.
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(true));
+    assert!(crate::quota::unless(&stop, || sync(&*fake, &db, &[])).is_err());
+    let open = || ids(&db.page(View::Priority, None, None, 500).unwrap().rows);
+    assert!(open().is_empty());
+    assert!(sync(&*fake, &db, &[]).unwrap().relisted);
+    let kept = open();
+    assert!(!kept.is_empty() && !kept.contains(&"t1".to_string()));
+    let listed = all_of(&fake, &db, View::Priority);
+    assert_eq!(listed.len(), 98);
+    assert!(!listed.contains(&"t100".to_string()));
+    remove_db(&db);
+}
+
 #[test]
 fn a_mailbox_adopted_while_mail_changes_lists_it_as_it_is_now() {
     let db = MailStore::temp();
