@@ -893,6 +893,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mirador_ffi_checksum_func_is_openpgp_key_file(
     ): Int
+    external fun uniffi_mirador_ffi_checksum_func_is_computer_request_code(
+    ): Int
     external fun uniffi_mirador_ffi_checksum_func_is_phone_setup_code(
     ): Int
     external fun uniffi_mirador_ffi_checksum_func_use_shared_folder(
@@ -1375,6 +1377,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mirador_ffi_checksum_method_engine_verify_openpgp_key(
     ): Int
+    external fun uniffi_mirador_ffi_checksum_method_engine_give_to_computer(
+    ): Int
+    external fun uniffi_mirador_ffi_checksum_method_engine_offered_to_computer(
+    ): Int
     external fun uniffi_mirador_ffi_checksum_method_engine_forget_computer(
     ): Int
     external fun uniffi_mirador_ffi_checksum_method_engine_keep_phone_sign_ins(
@@ -1503,6 +1509,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mirador_ffi_checksum_method_engine_watch(
     ): Int
+    external fun uniffi_mirador_ffi_checksum_method_computersetup_cancel(
+    ): Int
+    external fun uniffi_mirador_ffi_checksum_method_computersetup_connect(
+    ): Int
+    external fun uniffi_mirador_ffi_checksum_method_computersetup_is_open(
+    ): Int
     external fun uniffi_mirador_ffi_checksum_method_phonesetup_calendars(
     ): Int
     external fun uniffi_mirador_ffi_checksum_method_phonesetup_cancel(
@@ -1554,6 +1566,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_mirador_ffi_checksum_method_changewatch_wait(
     ): Int
     external fun uniffi_mirador_ffi_checksum_constructor_engine_new(
+    ): Int
+    external fun uniffi_mirador_ffi_checksum_constructor_computersetup_new(
     ): Int
     external fun uniffi_mirador_ffi_checksum_constructor_phonesetup_new(
     ): Int
@@ -2056,6 +2070,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_mirador_ffi_fn_method_engine_verify_openpgp_key(`ptr`: Long,`fingerprint`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mirador_ffi_fn_method_engine_give_to_computer(`ptr`: Long,`setup`: Long,`ids`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
+    external fun uniffi_mirador_ffi_fn_method_engine_offered_to_computer(`ptr`: Long,`setup`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_mirador_ffi_fn_method_engine_forget_computer(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mirador_ffi_fn_method_engine_keep_phone_sign_ins(`ptr`: Long,`setup`: Long,uniffi_out_err: Pointer, 
@@ -2184,6 +2202,18 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_mirador_ffi_fn_method_engine_watch(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
+    external fun uniffi_mirador_ffi_fn_clone_computersetup(`handle`: Long,uniffi_out_err: Pointer, 
+    ): Long
+    external fun uniffi_mirador_ffi_fn_free_computersetup(`handle`: Long,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mirador_ffi_fn_constructor_computersetup_new(uniffi_out_err: Pointer, 
+    ): Long
+    external fun uniffi_mirador_ffi_fn_method_computersetup_cancel(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mirador_ffi_fn_method_computersetup_connect(`ptr`: Long,`code`: RustBuffer.ByValue,`deviceName`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mirador_ffi_fn_method_computersetup_is_open(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Byte
     external fun uniffi_mirador_ffi_fn_clone_phonesetup(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun uniffi_mirador_ffi_fn_free_phonesetup(`handle`: Long,uniffi_out_err: Pointer, 
@@ -2363,6 +2393,8 @@ internal object UniffiLib {
     external fun uniffi_mirador_ffi_fn_func_note_max_chars(uniffi_out_err: Pointer, 
     ): Int
     external fun uniffi_mirador_ffi_fn_func_is_openpgp_key_file(`mime`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
+    external fun uniffi_mirador_ffi_fn_func_is_computer_request_code(`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
     external fun uniffi_mirador_ffi_fn_func_is_phone_setup_code(`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
@@ -2650,6 +2682,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mirador_ffi_checksum_func_is_openpgp_key_file() and 0xFFFF) != 4410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mirador_ffi_checksum_func_is_computer_request_code() and 0xFFFF) != 46228) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mirador_ffi_checksum_func_is_phone_setup_code() and 0xFFFF) != 17528) {
@@ -3375,6 +3410,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mirador_ffi_checksum_method_engine_verify_openpgp_key() and 0xFFFF) != 33107) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_give_to_computer() and 0xFFFF) != 33613) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mirador_ffi_checksum_method_engine_offered_to_computer() and 0xFFFF) != 39605) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mirador_ffi_checksum_method_engine_forget_computer() and 0xFFFF) != 34691) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3567,6 +3608,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mirador_ffi_checksum_method_engine_watch() and 0xFFFF) != 46992) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mirador_ffi_checksum_method_computersetup_cancel() and 0xFFFF) != 20070) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mirador_ffi_checksum_method_computersetup_connect() and 0xFFFF) != 4919) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mirador_ffi_checksum_method_computersetup_is_open() and 0xFFFF) != 13001) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mirador_ffi_checksum_method_phonesetup_calendars() and 0xFFFF) != 14471) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3643,6 +3693,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mirador_ffi_checksum_constructor_engine_new() and 0xFFFF) != 9883) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mirador_ffi_checksum_constructor_computersetup_new() and 0xFFFF) != 58650) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mirador_ffi_checksum_constructor_phonesetup_new() and 0xFFFF) != 36254) {
@@ -4392,6 +4445,344 @@ public object FfiConverterTypeChangeWatch: FfiConverter<ChangeWatch, Long> {
     override fun allocationSize(value: ChangeWatch) = 8UL
 
     override fun write(value: ChangeWatch, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
+ * One scan. Make another for the next.
+ */
+public interface ComputerSetupInterface {
+    
+    /**
+     * The user said no, or left: ends the connection, and `connect` or `give_to_computer` on
+     * another thread, within two seconds. The computer's code can be scanned again.
+     */
+    fun `cancel`()
+    
+    /**
+     * Connects to the computer that shows `code`, and says who asks: show its `number` and ask
+     * whether the computer shows the same. `device_name` is what the computer shows this phone
+     * as. Nothing of the accounts goes before `Engine::give_to_computer`. Local network: it
+     * blocks for over half a minute while the computer does not answer (the first time, iOS
+     * asks whether the app may use the local network meanwhile): never on the main thread.
+     */
+    fun `connect`(`code`: kotlin.String, `deviceName`: kotlin.String): AskingComputer
+    
+    /**
+     * Whether the computer still waits for the user here: not once its code was closed, it is
+     * out of reach, or a minute and a half went by since `connect`. Look again about once a
+     * second while asking. Memory only.
+     */
+    fun `isOpen`(): kotlin.Boolean
+    
+    companion object
+}
+
+/**
+ * One scan. Make another for the next.
+ */
+open class ComputerSetup: Disposable, AutoCloseable, ComputerSetupInterface
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+    constructor() :
+        this(UniffiWithHandle, 
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mirador_ffi_fn_constructor_computersetup_new(
+    
+        _status)
+}
+    )
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_mirador_ffi_fn_free_computersetup(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_mirador_ffi_fn_clone_computersetup(handle, status).also {
+                // Use a reachability fence to ensure this object isn't finalized while `handle` is
+                // "in-flight" to the Rust side of things.  Otherwise, it's possible that the GC could
+                // finalize this object and free the handle before Rust can clone it.
+                java.lang.ref.Reference.reachabilityFence(this)
+            }
+        }
+    }
+
+    
+    /**
+     * The user said no, or left: ends the connection, and `connect` or `give_to_computer` on
+     * another thread, within two seconds. The computer's code can be scanned again.
+     */override fun `cancel`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mirador_ffi_fn_method_computersetup_cancel(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Connects to the computer that shows `code`, and says who asks: show its `number` and ask
+     * whether the computer shows the same. `device_name` is what the computer shows this phone
+     * as. Nothing of the accounts goes before `Engine::give_to_computer`. Local network: it
+     * blocks for over half a minute while the computer does not answer (the first time, iOS
+     * asks whether the app may use the local network meanwhile): never on the main thread.
+     */
+    @Throws(PhoneSetupException::class)override fun `connect`(`code`: kotlin.String, `deviceName`: kotlin.String): AskingComputer {
+            return FfiConverterTypeAskingComputer.lift(
+    callWithHandle {
+    uniffiRustCallWithError(PhoneSetupException) { _status ->
+    UniffiLib.uniffi_mirador_ffi_fn_method_computersetup_connect(
+        it,
+        
+        FfiConverterString.lower(`code`),
+        FfiConverterString.lower(`deviceName`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether the computer still waits for the user here: not once its code was closed, it is
+     * out of reach, or a minute and a half went by since `connect`. Look again about once a
+     * second while asking. Memory only.
+     */override fun `isOpen`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mirador_ffi_fn_method_computersetup_is_open(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeComputerSetup: FfiConverter<ComputerSetup, Long> {
+    override fun lower(value: ComputerSetup): Long {
+        return value.uniffiCloneHandle()
+    }
+
+    override fun lift(value: Long): ComputerSetup {
+        return ComputerSetup(UniffiWithHandle, value)
+    }
+
+    override fun read(buf: ByteBuffer): ComputerSetup {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: ComputerSetup) = 8UL
+
+    override fun write(value: ComputerSetup, buf: ByteBuffer) {
         buf.putLong(lower(value))
     }
 }
@@ -6702,6 +7093,24 @@ public interface EngineInterface {
      * mail to its addresses is encrypted to it from now on. Disk.
      */
     fun `verifyOpenpgpKey`(`fingerprint`: kotlin.String)
+    
+    /**
+     * The user said that the computer shows the same number: gives it the accounts and calendars
+     * of `ids` (`ForComputer::id`) with their sign-ins, and this app's preferences, which a
+     * computer in use leaves out. Whether the computer said that it has them: when `false`,
+     * the connection was lost after they went, so it may have them all the same: say to look
+     * there. After an error it has nothing, and its code can be scanned again. Changes nothing
+     * here. Local network, Keychain and disk: it blocks for up to half a minute.
+     */
+    fun `giveToComputer`(`setup`: ComputerSetup, `ids`: List<kotlin.String>): kotlin.Boolean
+    
+    /**
+     * What this phone can give to the computer `setup` connected to, the mail accounts first:
+     * for the user to pick from, with those that are not `there` picked already. Calendars kept
+     * on this phone alone, and those that come with a Microsoft account's mail, are not among
+     * them. Disk and Keychain the first time.
+     */
+    fun `offeredToComputer`(`setup`: ComputerSetup): List<ForComputer>
     
     /**
      * Ends the pairing with a computer: it is not asked again, and the accounts that came
@@ -12221,6 +12630,50 @@ open class Engine: Disposable, AutoCloseable, EngineInterface
 
     
     /**
+     * The user said that the computer shows the same number: gives it the accounts and calendars
+     * of `ids` (`ForComputer::id`) with their sign-ins, and this app's preferences, which a
+     * computer in use leaves out. Whether the computer said that it has them: when `false`,
+     * the connection was lost after they went, so it may have them all the same: say to look
+     * there. After an error it has nothing, and its code can be scanned again. Changes nothing
+     * here. Local network, Keychain and disk: it blocks for up to half a minute.
+     */
+    @Throws(PhoneSetupException::class)override fun `giveToComputer`(`setup`: ComputerSetup, `ids`: List<kotlin.String>): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(PhoneSetupException) { _status ->
+    UniffiLib.uniffi_mirador_ffi_fn_method_engine_give_to_computer(
+        it,
+        
+        FfiConverterTypeComputerSetup.lower(`setup`),
+        FfiConverterSequenceString.lower(`ids`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What this phone can give to the computer `setup` connected to, the mail accounts first:
+     * for the user to pick from, with those that are not `there` picked already. Calendars kept
+     * on this phone alone, and those that come with a Microsoft account's mail, are not among
+     * them. Disk and Keychain the first time.
+     */override fun `offeredToComputer`(`setup`: ComputerSetup): List<ForComputer> {
+            return FfiConverterSequenceTypeForComputer.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mirador_ffi_fn_method_engine_offered_to_computer(
+        it,
+        
+        FfiConverterTypeComputerSetup.lower(`setup`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Ends the pairing with a computer: it is not asked again, and the accounts that came
      * from it stay. Keychain and disk.
      */
@@ -16098,6 +16551,53 @@ public object FfiConverterTypeAllInboxesPage: FfiConverterRustBuffer<AllInboxesP
 
 
 /**
+ * The computer that asks, for the user to say whether it is theirs.
+ */
+data class AskingComputer (
+    /**
+     * "Office PC"; empty when its system gave none.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * What it shows too: "482 913".
+     */
+    var `number`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAskingComputer: FfiConverterRustBuffer<AskingComputer> {
+    override fun read(buf: ByteBuffer): AskingComputer {
+        return AskingComputer(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AskingComputer) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`number`)
+    )
+
+    override fun write(value: AskingComputer, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`number`, buf)
+    }
+}
+
+
+
+/**
  * What `attachment_facts` found of one row: files other than an invitation
  * (`ThreadRow::has_attachments`) and an invitation (`ThreadRow::has_invite`), each `nil`
  * when not known.
@@ -18346,6 +18846,86 @@ public object FfiConverterTypeFilterMatches: FfiConverterRustBuffer<FilterMatche
             FfiConverterSequenceTypeThreadRow.write(value.`rows`, buf)
             FfiConverterUInt.write(value.`count`, buf)
             FfiConverterBoolean.write(value.`all`, buf)
+    }
+}
+
+
+
+/**
+ * A mail account, a calendar account or a calendar's link that can go to a computer.
+ */
+data class ForComputer (
+    /**
+     * Its id here, for `Engine::give_to_computer`.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The mail account's address, or what the calendar account or link is called.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Not a mail account.
+     */
+    var `calendar`: kotlin.Boolean
+    , 
+    /**
+     * The computer has it already: it need not go.
+     */
+    var `there`: kotlin.Boolean
+    , 
+    /**
+     * It is signed in to on Google's page, so it has to be again on the computer.
+     */
+    var `signsInAgain`: kotlin.Boolean
+    , 
+    /**
+     * The mail account whose sign-in a calendar account uses, by id: it goes with that one, and
+     * by itself only to a computer that has that one.
+     */
+    var `withAccount`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeForComputer: FfiConverterRustBuffer<ForComputer> {
+    override fun read(buf: ByteBuffer): ForComputer {
+        return ForComputer(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ForComputer) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`calendar`) +
+            FfiConverterBoolean.allocationSize(value.`there`) +
+            FfiConverterBoolean.allocationSize(value.`signsInAgain`) +
+            FfiConverterOptionalString.allocationSize(value.`withAccount`)
+    )
+
+    override fun write(value: ForComputer, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterBoolean.write(value.`calendar`, buf)
+            FfiConverterBoolean.write(value.`there`, buf)
+            FfiConverterBoolean.write(value.`signsInAgain`, buf)
+            FfiConverterOptionalString.write(value.`withAccount`, buf)
     }
 }
 
@@ -31817,6 +32397,34 @@ public object FfiConverterSequenceTypeEventRule: FfiConverterRustBuffer<List<Eve
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeForComputer: FfiConverterRustBuffer<List<ForComputer>> {
+    override fun read(buf: ByteBuffer): List<ForComputer> {
+        val len = buf.getInt()
+        return List<ForComputer>(len) {
+            FfiConverterTypeForComputer.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ForComputer>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeForComputer.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ForComputer>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeForComputer.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFoundPerson: FfiConverterRustBuffer<List<FoundPerson>> {
     override fun read(buf: ByteBuffer): List<FoundPerson> {
         val len = buf.getInt()
@@ -33858,6 +34466,21 @@ public object FfiConverterSequenceOptionalTypeThreadRow: FfiConverterRustBuffer<
     
         
         FfiConverterString.lower(`mime`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Whether a scanned text is the code of a computer that asks for this phone's accounts: for
+         * `ComputerSetup`, and not `PhoneSetup`. Memory only.
+         */ fun `isComputerRequestCode`(`text`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mirador_ffi_fn_func_is_computer_request_code(
+    
+        
+        FfiConverterString.lower(`text`),_status)
 }
     )
     }
