@@ -1,9 +1,17 @@
 # Push
 
-New mail on iOS the moment it arrives, through Mirador's push server (`https://push.nimbra.me`, the
-[push](https://github.com/nimbra-mail/push) repo). The server's API (its endpoints, limits and the
-APNs payloads it sends) is the push contract, kept with the server; this page is the engine's side
-of it. Only the iOS app uses push: the Mac app's sign-ins ask for what they always have.
+**Mirador has no push server.** Nimbra, the app Mirador is based on, gets new mail to the phones at
+once through a server its developer runs. metalcated removed that from Mirador: the phone apps name
+no push server, and the engine refuses every address (`ALLOWED_HOSTS` in
+`crates/mirador-core/src/push.rs` is empty). Phones check for new mail themselves, in the background.
+
+The client's code stays for a server of Mirador's own one day, and this page describes it. The
+server's API (its endpoints, limits and the APNs payloads it sends) is the push contract, kept with
+Nimbra's [push](https://github.com/nimbra-mail/push) repo; this page is the engine's side of it. Only
+the phone apps have it: the desktop app's sign-ins ask for what they always have.
+
+Before Mirador gets a server: change `docs/privacy.md` in mirador-desktop first, which says that there
+is none, then add its host to `ALLOWED_HOSTS`.
 
 ## What the engine does
 
@@ -93,7 +101,7 @@ entitlement is granted. Microsoft pushes only new messages, so Graph is `alert` 
 
 ## Security
 
-- The push server is reached at an allowlisted host (`push.nimbra.me`) over https only, and no
+- A push server is reached at an allowlisted host over https only (none is allowed now), and no
   redirect is followed, so the device secret and the access tokens never go anywhere else. Graph
   calls follow no redirect either. Tests route the hosts to local servers in the crate's own test
   build; nothing at run time can change where requests go.

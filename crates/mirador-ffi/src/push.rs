@@ -23,7 +23,7 @@ use crate::types::{AccountKind, Authenticity, AvatarSourceId, EngineConfig, Send
 /// This device at the push server, as the app keeps it.
 #[derive(Clone, Debug, uniffi::Record)]
 pub struct PushServer {
-    /// The server's base address: `https://push.nimbra.me` (no other is taken).
+    /// The server's base address, over https. The engine takes none: Mirador has no push server.
     pub url: String,
     /// A UUID v4, made once by the app.
     pub device_id: String,
@@ -537,7 +537,7 @@ mod tests {
 
     fn server() -> PushServer {
         PushServer {
-            url: "https://push.nimbra.me".into(),
+            url: "https://push.example.com".into(),
             device_id: "6f1c2b8e-3d4a-4b5c-9d6e-7f8091a2b3c4".into(),
             device_secret: "A".repeat(43),
         }
@@ -555,16 +555,18 @@ mod tests {
     fn an_account_with_its_own_servers_has_no_push() {
         let engine = engine();
         let id = crate::engine::tests::fake_imap_account(&engine, "push-imap@example.com");
+        // The server is refused first, as for every account. With one allowed, it is Unsupported.
         assert!(matches!(
             engine.enable_push(id, target(), None),
-            Err(MiradorError::Unsupported)
+            Err(MiradorError::Invalid { .. })
         ));
     }
 
     #[test]
-    fn a_push_server_that_is_not_miradors_is_refused_before_anything_is_sent() {
+    fn every_push_server_is_refused_before_anything_is_sent() {
         let engine = engine();
-        for url in ["http://push.nimbra.me", "https://example.com"] {
+        // Mirador has none, and Nimbra's was taken out.
+        for url in ["https://push.example.com", "https://push.nimbra.me"] {
             let server = PushServer {
                 url: url.into(),
                 ..server()

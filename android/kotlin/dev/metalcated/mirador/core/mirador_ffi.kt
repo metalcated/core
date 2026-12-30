@@ -21098,7 +21098,7 @@ public object FfiConverterTypePushRegistration: FfiConverterRustBuffer<PushRegis
  */
 data class PushServer (
     /**
-     * The server's base address: `https://push.nimbra.me` (no other is taken).
+     * The server's base address, over https. The engine takes none: Mirador has no push server.
      */
     var `url`: kotlin.String
     , 
