@@ -189,8 +189,6 @@ pub struct Settings {
     pub badge_count: BadgeCount,
     /// The size of mail text in the reader (the Mac app sizes its list and HTML view by it too).
     pub reader_text: TextSize,
-    /// Count launches anonymously (`usage.rs`).
-    pub usage_counts: bool,
     /// Look for new versions of Mirador and get them ready (`update.rs`).
     pub auto_update: bool,
     /// The version of Mirador that ran last, so the first run of a new one can open its
@@ -1635,7 +1633,6 @@ impl Default for Settings {
             badge_count: BadgeCount::Inbox,
             notify_about: NotifyAbout::Inbox,
             reader_text: TextSize::Default,
-            usage_counts: true,
             auto_update: true,
             last_version: String::new(),
             interface_zoom: full_size(),
@@ -5064,6 +5061,19 @@ mod tests {
         assert_eq!(order(&back), ["a", "j1", "b", "c", "j2"]);
         assert_eq!(back.accounts[1].kind(), crate::accounts::Kind::Jmap);
         assert_eq!(back.accounts[0].kind(), crate::accounts::Kind::Gmail);
+    }
+
+    /// Settings from before the usage counts were removed have a switch for them.
+    #[test]
+    fn settings_with_the_removed_usage_counts_read_and_lose_the_switch() {
+        for on in [true, false] {
+            let kept = format!(r#"{{"usage_counts":{on},"undo_send":20,"auto_update":false}}"#);
+            let read: Settings = serde_json::from_str(&kept).unwrap();
+            assert_eq!(read.undo_send, 20);
+            assert!(!read.auto_update);
+            let written = serde_json::to_string(&read).unwrap();
+            assert!(!written.contains("usage"), "{written}");
+        }
     }
 
     #[test]
