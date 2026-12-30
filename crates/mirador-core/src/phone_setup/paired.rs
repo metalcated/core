@@ -99,6 +99,13 @@ pub struct Hello {
     /// It can open Google's calendars, once signed in to them there.
     #[serde(default)]
     pub google: bool,
+    /// It is a computer, not a phone or tablet.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub computer: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 impl Hello {
@@ -127,6 +134,7 @@ impl Hello {
                 .take(MAX_PAIRINGS)
                 .collect(),
             google: said.google,
+            computer: said.computer,
         })
     }
 }
@@ -231,6 +239,11 @@ fn computer_name() -> Option<String> {
     crate::servers::is_host(&name).then_some(name)
 }
 
+/// This computer's name as its user knows it: "MacBook Pro 3". Empty when its system gives none.
+pub fn this_computer() -> String {
+    computer_name().map(|n| spoken_name(&n)).unwrap_or_default()
+}
+
 /// What the computer answers to on the local network (multicast DNS).
 fn network_name(name: &str) -> String {
     format!("{}.local", name.to_ascii_lowercase())
@@ -297,6 +310,9 @@ pub struct PairedPhone {
     /// It can open Google's calendars (`Hello::google`).
     #[serde(default)]
     pub google: bool,
+    /// It is another computer (`Hello::computer`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub computer: bool,
     /// It asked again since the code was scanned, so it kept the pairing, and `has` is what it
     /// said and not what it was sent.
     #[serde(default)]
@@ -405,6 +421,7 @@ impl PairedPhone {
         }
         self.has = hello.has.clone();
         self.google = hello.google;
+        self.computer = hello.computer;
         self.seen = seconds_now();
     }
 

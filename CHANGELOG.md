@@ -6,6 +6,15 @@ Mirador is a spin-off of [Nimbra](https://github.com/nimbra-mail/core). What was
 
 ## [Unreleased]
 
+### Added
+
+- **A setup code to type (crate).** `phone_setup::Offer::open_asking` has a second code beside the QR code's text: 16 letters and digits (`Offer::typed`), for another computer, which can't scan the first one's screen. `phone_setup::receive` takes either. The short code holds 41 bits of secret, stretched with PBKDF2 and salted by both sides' halves, so the offer stops trying typed codes after 24 wrong ones, and both sides show the same number as with a phone. `typed_code`, `typed_letters` and `typed_groups` check and write a code as it is typed. Phones and the QR code are as before.
+- `Hello::computer` and `PairedPhone::computer` say that what asks is a computer, and `phone_setup::this_computer` is the name it gives.
+
+### Changed
+
+- **The address in a setup code is the one on the way out of the network first** when a computer has several that look alike, such as one for a virtual machine beside the Wi-Fi's.
+
 ### Removed
 
 - **Nimbra's push server.** `push.nimbra.me` was the one address the engine took for new-mail push. It is gone, and none takes its place: Mirador has no push server, so `registerPushDevice`, `enablePush` and the rest answer `Invalid` for every address, before anything is sent. The phone apps name no server, and check for new mail in the background.
