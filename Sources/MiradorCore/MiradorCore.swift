@@ -17032,7 +17032,7 @@ public func FfiConverterTypePushRegistration_lift(_ buf: RustBuffer) throws -> P
  */
 public struct PushServer: Equatable, Hashable {
     /**
-     * The server's base address: `https://push.nimbra.me` (no other is taken).
+     * The server's base address, over https. The engine takes none: Mirador has no push server.
      */
     public var url: String
     /**
@@ -17050,7 +17050,7 @@ public struct PushServer: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The server's base address: `https://push.nimbra.me` (no other is taken).
+         * The server's base address, over https. The engine takes none: Mirador has no push server.
          */url: String, 
         /**
          * A UUID v4, made once by the app.

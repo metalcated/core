@@ -1,7 +1,9 @@
-//! Push for new mail (the iOS app only): the client of Mirador's push server
-//! (`push.nimbra.me`), the provider side of it (a Gmail watch, a Microsoft Graph
-//! subscription), and what the notification extension reads when a push comes in. The
-//! server's API is in `docs/push.md`.
+//! Push for new mail (the phone apps only): the client of a push server, the provider side
+//! of it (a Gmail watch, a Microsoft Graph subscription), and what the notification
+//! extension reads when a push comes in. The server's API is in `docs/push.md`.
+//!
+//! Mirador has no push server. Nimbra's was taken out, and none is allowed in its place
+//! (`ALLOWED_HOSTS`), so nothing here reaches one until Mirador has its own.
 //!
 //! - `Device`: this device at the push server (its id and secret, made by the app): its
 //!   APNs token (`register`), and each account it gets pushes for.
@@ -33,8 +35,13 @@ use crate::graph::{self, Bearer, MailAccess};
 use crate::mail::{self, HistoryExpired, Offline, RateLimited};
 use crate::{gmail, microsoft};
 
-/// The only hosts a push server may be at.
-const ALLOWED_HOSTS: &[&str] = &["push.nimbra.me"];
+/// The only hosts a push server may be at. None: Mirador has no push server, and Nimbra's was
+/// taken out, so every address is refused before anything is sent. The tests have one of
+/// their own, on a local server.
+#[cfg(not(test))]
+const ALLOWED_HOSTS: &[&str] = &[];
+#[cfg(test)]
+const ALLOWED_HOSTS: &[&str] = &["push.example.com"];
 /// How long one call to the push server may take.
 const TIMEOUT: Duration = Duration::from_secs(15);
 /// New mail named in a push notification, at most (as `notifying::NAMED`).
@@ -1064,7 +1071,7 @@ mod tests {
     use crate::fetching::serve::{Asked, Reply, Server};
     use serde_json::json;
 
-    const BASE: &str = "https://push.nimbra.me";
+    const BASE: &str = "https://push.example.com";
     const DEVICE: &str = "6f1c2b8e-3d4a-4b5c-9d6e-7f8091a2b3c4";
     const SECRET: &str = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
     const GOOGLE_TOKEN: &str = "/token";
@@ -1099,7 +1106,7 @@ mod tests {
             "gmail.googleapis.com",
             "login.microsoftonline.com",
             "graph.microsoft.com",
-            "push.nimbra.me",
+            "push.example.com",
         ])
     }
 
@@ -1130,18 +1137,18 @@ mod tests {
 
     #[test]
     fn only_https_on_an_allowed_host_is_a_push_server() {
-        assert!(server_url("https://push.nimbra.me").is_ok());
-        assert!(server_url("https://push.nimbra.me/").is_ok());
+        assert!(server_url("https://push.example.com").is_ok());
+        assert!(server_url("https://push.example.com/").is_ok());
         for refused in [
-            "http://push.nimbra.me",
+            "http://push.example.com",
             "https://evil.example.com",
-            "https://push.nimbra.me.evil.com",
-            "https://push.nimbra.me:8443",
-            "https://user:pw@push.nimbra.me",
-            "https://push.nimbra.me/elsewhere",
-            "https://push.nimbra.me/?x=1",
-            "ftp://push.nimbra.me",
-            "push.nimbra.me",
+            "https://push.example.com.evil.com",
+            "https://push.example.com:8443",
+            "https://user:pw@push.example.com",
+            "https://push.example.com/elsewhere",
+            "https://push.example.com/?x=1",
+            "ftp://push.example.com",
+            "push.example.com",
         ] {
             assert!(server_url(refused).is_err(), "{refused}");
             assert!(Device::new(refused, DEVICE, SECRET).is_err(), "{refused}");
@@ -1356,7 +1363,7 @@ mod tests {
     fn a_device_signs_its_calls_and_sends_nothing_through_a_redirect() {
         let server = server();
         let elsewhere = Server::start(&["evil.example.com"]);
-        server.reply("push.nimbra.me/v1/devices", Reply::status(204));
+        server.reply("push.example.com/v1/devices", Reply::status(204));
         device()
             .register(
                 &"AB".repeat(32),
@@ -1377,7 +1384,7 @@ mod tests {
         );
         // A redirect is not followed: the secret and the body go nowhere else.
         server.reply(
-            "push.nimbra.me/v1/devices",
+            "push.example.com/v1/devices",
             Reply {
                 status: 307,
                 headers: vec![(
@@ -1412,30 +1419,30 @@ mod tests {
         };
         // 502: the server could not reach Google or Microsoft; 500: it failed itself. Both
         // are worth trying again later, and say which.
-        server.reply("push.nimbra.me/v1/devices", Reply::status(502));
+        server.reply("push.example.com/v1/devices", Reply::status(502));
         let unreachable = register().unwrap_err();
         assert!(unreachable.is::<Offline>());
         assert!(format!("{unreachable:#}").contains("could not reach the provider"));
-        server.reply("push.nimbra.me/v1/devices", Reply::status(500));
+        server.reply("push.example.com/v1/devices", Reply::status(500));
         let failed = register().unwrap_err();
         assert!(failed.is::<Offline>());
         assert!(format!("{failed:#}").contains("the push server failed (500)"));
         // 401: the device's key was refused: a new device id and secret are needed.
-        server.reply("push.nimbra.me/v1/devices", Reply::status(401));
+        server.reply("push.example.com/v1/devices", Reply::status(401));
         assert!(register().unwrap_err().is::<DeviceRejected>());
         // 403: the proof failed, which trying again does not change.
-        server.reply("push.nimbra.me/v1/devices", Reply::status(403));
+        server.reply("push.example.com/v1/devices", Reply::status(403));
         let proof = register().unwrap_err();
         assert!(proof.is::<ProofFailed>() && !proof.is::<Offline>());
         assert!(!proof.to_string().to_lowercase().contains("try again"));
-        server.reply("push.nimbra.me/v1/devices", Reply::status(429));
+        server.reply("push.example.com/v1/devices", Reply::status(429));
         assert!(register().unwrap_err().is::<RateLimited>());
-        server.reply("push.nimbra.me/v1/devices", Reply::status(404));
+        server.reply("push.example.com/v1/devices", Reply::status(404));
         assert!(register().unwrap_err().is::<UnknownDevice>());
         // Forgetting a device the server does not know is done.
         assert!(device().forget().is_ok());
         for status in [413, 400] {
-            server.reply("push.nimbra.me/v1/devices", Reply::status(status));
+            server.reply("push.example.com/v1/devices", Reply::status(status));
             let error = register().unwrap_err();
             assert!(
                 !error.is::<Offline>()
@@ -1485,7 +1492,7 @@ mod tests {
                 &json!({"historyId": "4242", "expiration": expiration.to_string()}),
             ),
         );
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         let topic = "projects/777813382709/topics/gmail-push";
         let client = gmail_client("a1");
         let registration = enable_gmail(
@@ -1519,7 +1526,7 @@ mod tests {
         assert_eq!(watch[0].header("authorization"), Some("Bearer g-access"));
         let registered = calls(&log, "POST", "/v1/accounts");
         assert_eq!(registered.len(), 1);
-        assert_eq!(registered[0].host, "push.nimbra.me");
+        assert_eq!(registered[0].host, "push.example.com");
         assert_eq!(
             registered[0].json(),
             json!({"provider": "gmail", "email": "ana@gmail.com", "accessToken": "g-email",
@@ -1546,7 +1553,7 @@ mod tests {
                 [
                     "oauth2.googleapis.com",
                     "gmail.googleapis.com",
-                    "push.nimbra.me"
+                    "push.example.com"
                 ]
                 .contains(&asked.host.as_str()),
                 "{}",
@@ -1595,7 +1602,7 @@ mod tests {
                 &json!({"historyId": "1", "expiration": expiration.to_string()}),
             ),
         );
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         let topic = "projects/p/topics/gmail-push";
         enable_gmail(
             &device(),
@@ -1627,7 +1634,7 @@ mod tests {
             (asked.path == "/v1/accounts" && asked.method == "DELETE")
                 .then(|| Reply::json(200, &json!({"remaining": 0})))
         });
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         let client = gmail_client("a6");
         let topic = "projects/p/topics/gmail-push";
         let old = enable_gmail(
@@ -1696,7 +1703,7 @@ mod tests {
         server.reply("/gmail/v1/users/me/stop", Reply::status(204));
         let client = gmail_client("a3");
         server.reply(
-            "push.nimbra.me/v1/accounts",
+            "push.example.com/v1/accounts",
             Reply::json(200, &json!({"remaining": 1})),
         );
         disable_gmail(&device(), Some(&client), "ana@gmail.com").unwrap();
@@ -1707,7 +1714,7 @@ mod tests {
             json!({"provider": "gmail", "email": "ana@gmail.com"})
         );
         server.reply(
-            "push.nimbra.me/v1/accounts",
+            "push.example.com/v1/accounts",
             Reply::json(200, &json!({"remaining": 0})),
         );
         disable_gmail(&device(), Some(&client), "ana@gmail.com").unwrap();
@@ -1765,7 +1772,7 @@ mod tests {
     fn graph_push_subscribes_to_the_inbox_with_a_kept_random_client_state() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_subscriptions(&server, SUB, 7);
         let tokens = tokens("b1");
         let registration =
@@ -1785,11 +1792,11 @@ mod tests {
         assert_eq!(subscribed["resource"], "me/mailFolders('inbox')/messages");
         assert_eq!(
             subscribed["notificationUrl"],
-            "https://push.nimbra.me/v1/graph"
+            "https://push.example.com/v1/graph"
         );
         assert_eq!(
             subscribed["lifecycleNotificationUrl"],
-            "https://push.nimbra.me/v1/graph/lifecycle"
+            "https://push.example.com/v1/graph/lifecycle"
         );
         let asked_until = graph_ms(subscribed["expirationDateTime"].as_str().unwrap()) - now;
         assert!(asked_until > 6 * 86_400_000 && asked_until <= 7 * 86_400_000);
@@ -1822,7 +1829,7 @@ mod tests {
     fn a_subscription_the_server_refuses_is_taken_back() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(403));
+        server.reply("push.example.com/v1/accounts", Reply::status(403));
         graph_subscriptions(&server, SUB, 3);
         assert!(enable_graph(&device(), &tokens("b2"), "b2", "h", Folders::Inbox, None).is_err());
         assert_eq!(
@@ -1844,7 +1851,7 @@ mod tests {
     fn graph_push_is_renewed_in_place_or_made_anew_and_disabled_everywhere() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_subscriptions(&server, SUB, 3);
         let tokens = tokens("b3");
         enable_graph(&device(), &tokens, "b3", "h3", Folders::Inbox, None).unwrap();
@@ -1866,7 +1873,7 @@ mod tests {
         assert_eq!(calls(&server.log(), "POST", "/v1.0/subscriptions").len(), 2);
         // Disabled: the server forgets it, Graph ends it, and its key is forgotten.
         server.reply(
-            "push.nimbra.me/v1/accounts",
+            "push.example.com/v1/accounts",
             Reply::json(200, &json!({"remaining": 0})),
         );
         disable_graph(&device(), Some(&tokens), "b3", SUB).unwrap();
@@ -1916,7 +1923,7 @@ mod tests {
     fn re_enabling_graph_ends_the_old_subscription_everywhere_first() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_new_subscriptions(&server, &[SUB, SUB2]);
         let tokens = tokens("b5");
         let old = enable_graph(&device(), &tokens, "b5", "h", Folders::Inbox, None).unwrap();
@@ -1956,7 +1963,7 @@ mod tests {
     fn a_renewal_uses_the_client_state_of_the_subscription_it_renews() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_new_subscriptions(&server, &[SUB, SUB2]);
         let tokens = tokens("b6");
         enable_graph(&device(), &tokens, "b6", "h", Folders::Inbox, None).unwrap();
@@ -1979,7 +1986,7 @@ mod tests {
         assert_eq!(registered["subscriptionId"], SUB);
         assert_eq!(registered["clientState"].as_str(), Some(first.as_str()));
         // A renewal the server refuses leaves the subscription's state as it was.
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(403));
+        server.reply("push.example.com/v1/accounts", Reply::status(403));
         assert!(renew_graph(&device(), &tokens, "b6", "h", Folders::Inbox, &kept(SUB2)).is_err());
         assert_eq!(
             stored_state("b6", SUB2).unwrap().as_deref(),
@@ -2151,7 +2158,7 @@ mod tests {
     fn graph_push_for_every_folder_adds_a_subscription_to_the_whole_mailbox() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_new_subscriptions(&server, &[SUB, SUB2]);
         let tokens = tokens("b7");
         let registration =
@@ -2185,7 +2192,7 @@ mod tests {
     fn graph_refusing_the_unread_filter_subscribes_to_every_new_message() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         let next = std::sync::atomic::AtomicUsize::new(0);
         server.handle(move |asked| {
             if asked.method != "POST" || asked.path != "/v1.0/subscriptions" {
@@ -2267,7 +2274,7 @@ mod tests {
     fn renewing_graph_adds_renews_or_ends_the_all_folders_subscription() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_new_subscriptions(&server, &[SUB, SUB2, SUB3]);
         let tokens = tokens("ba");
         let inbox = enable_graph(&device(), &tokens, "ba", "h", Folders::Inbox, None).unwrap();
@@ -2341,7 +2348,7 @@ mod tests {
     fn an_all_folders_subscription_graph_cannot_renew_for_now_is_kept_as_it_was() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_new_subscriptions(&server, &[SUB, SUB2]);
         let tokens = tokens("bc");
         let all = enable_graph(&device(), &tokens, "bc", "h", Folders::All, None).unwrap();
@@ -2372,7 +2379,7 @@ mod tests {
     fn re_enabling_graph_ends_both_old_subscriptions() {
         let server = server();
         server.reply(MS_TOKEN, ms_token());
-        server.reply("push.nimbra.me/v1/accounts", Reply::status(204));
+        server.reply("push.example.com/v1/accounts", Reply::status(204));
         graph_new_subscriptions(&server, &[SUB, SUB2, SUB3]);
         let tokens = tokens("bb");
         let old = enable_graph(&device(), &tokens, "bb", "h", Folders::All, None).unwrap();
