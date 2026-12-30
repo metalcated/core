@@ -691,9 +691,13 @@ impl Offer {
         listener.set_nonblocking(true)?;
         let key = random()?;
         let port = listener.local_addr()?.port();
-        // Only where its user is asked first.
-        let typed = match hosts.first() {
-            Some(host) if way == Way::Pairing => typed::Typed::new(*host, port)?,
+        // Only where its user is asked first. It has room for one address: the likeliest of
+        // those it can name.
+        let typed = match way {
+            Way::Pairing => hosts
+                .iter()
+                .find_map(|host| typed::Typed::new(*host, port).transpose())
+                .transpose()?,
             _ => None,
         };
         let shared = Arc::new(Shared {
@@ -976,8 +980,8 @@ fn local_hosts() -> Vec<Ipv4Addr> {
         IpAddr::V6(_) => None,
     });
     let mut hosts = ranked(interfaces, way_out());
-    // Tests run on machines without a network too.
-    if hosts.is_empty() && cfg!(any(test, feature = "test-support")) {
+    // Tests run on machines without a network too, or on one that no home has.
+    if cfg!(any(test, feature = "test-support")) {
         hosts.push(Ipv4Addr::LOCALHOST);
     }
     hosts
@@ -1536,6 +1540,12 @@ mod tests {
         let far = Offer::open_on(None, far, LIFETIME).unwrap();
         assert_eq!(far.typed(), None);
         assert!(is_code(far.code()));
+        // A program that sends everything through itself comes first: the next one is named.
+        let home = Ipv4Addr::new(192, 168, 1, 20);
+        let through = vec![Ipv4Addr::new(198, 18, 0, 1), home];
+        let through = Offer::open_on(None, through, LIFETIME).unwrap();
+        let typed = typed::Typed::read(through.typed().unwrap()).unwrap();
+        assert_eq!(typed.host, home);
     }
 
     #[test]
