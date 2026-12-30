@@ -105,7 +105,7 @@ Questions or ideas? Talk to us on [GitHub](https://github.com/metalcated/mirador
 
 ## Credits
 
-mirador-core is a spin-off of [Nimbra](https://github.com/nimbra-mail/core)'s mail engine, made by Luan Gjokaj and its contributors. Most of what is here is their work: thank you. Mirador is developed on its own, and the Nimbra project has no part in it.
+mirador-core is a spin-off of [Nimbra](https://github.com/nimbra-mail/core)'s mail engine, made by Luan Gjokaj and its contributors. Most of what is here is their work: thank you. Mirador is developed on its own by [metalcated.dev](https://metalcated.dev), and the Nimbra project has no part in it.
 
 ## License
 
