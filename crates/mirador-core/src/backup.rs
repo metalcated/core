@@ -598,7 +598,6 @@ preferences! {
     secure_dns: bool,
     dns_server: String,
     dns_custom: String,
-    usage_counts: bool,
     auto_update: bool,
 }
 
@@ -1967,6 +1966,24 @@ mod tests {
             .apply(&mut into);
         assert_eq!(into.sidebar_order["labels:b1"], ["Work", "Home"]);
         assert_eq!(into.sidebar_order["labels:"], ["Inbox", "Later"]);
+    }
+
+    /// Files from before the usage counts were removed have a switch for them.
+    #[test]
+    fn a_file_with_the_removed_usage_counts_reads_and_none_is_written() {
+        let file = serde_json::json!({
+            "kind": KIND,
+            "format": 1,
+            "preferences": { "usage_counts": true, "undo_send": 20 },
+            "accounts": [],
+        });
+        let mut into = Settings::default();
+        Backup::read(file.to_string().as_bytes())
+            .unwrap()
+            .apply(&mut into);
+        assert_eq!(into.undo_send, 20);
+        let written = String::from_utf8(export(&into, BTreeMap::new()).unwrap()).unwrap();
+        assert!(!written.contains("usage"), "{written}");
     }
 
     #[test]

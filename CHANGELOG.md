@@ -9,6 +9,7 @@ Mirador is a spin-off of [Nimbra](https://github.com/nimbra-mail/core). What was
 ### Removed
 
 - **Nimbra's push server.** `push.nimbra.me` was the one address the engine took for new-mail push. It is gone, and none takes its place: Mirador has no push server, so `registerPushDevice`, `enablePush` and the rest answer `Invalid` for every address, before anything is sent. The phone apps name no server, and check for new mail in the background.
+- **Nimbra's telemetry.** Nimbra's apps can count how often they are opened. Mirador's never did, and the code for it is removed from all of them. The engine only kept the switch: **Breaking (crate):** `Settings::usage_counts` is gone, and so is its place in the settings backup. Settings and backups that still have it are read as before, without it.
 
 ## [0.1.132010] - 2026-12-29
 
