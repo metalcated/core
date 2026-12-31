@@ -1031,6 +1031,8 @@ fn local_hosts() -> Vec<Ipv4Addr> {
     let mut hosts = ranked(interfaces, way_out());
     // Tests run on machines without a network too, or on one that no home has.
     if cfg!(any(test, feature = "test-support")) {
+        // A code with more addresses than this is not read.
+        hosts.truncate(MAX_HOSTS - 1);
         hosts.push(Ipv4Addr::LOCALHOST);
     }
     hosts
