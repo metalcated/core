@@ -31,8 +31,12 @@
 //! that the computer can offer what is new, and a yes pairs the two: `paired` then brings
 //! accounts added later without another code.
 //!
+//! A computer without a camera takes the same offer by a short code that its user types
+//! (`typed`). It has less to it than the QR code, so what is made of it is made slowly.
+//!
 //! The code is no link (`SCHEME` is registered to no app), and the apps must only take one
-//! from their own camera: a link in an email could otherwise bring someone else's settings.
+//! from their own camera, or typed or pasted by their user where they ask for one: a link in
+//! an email could otherwise bring someone else's settings.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -55,12 +59,15 @@ use crate::backup::{self, Backup};
 mod calendars;
 mod paired;
 mod sign_ins;
+mod typed;
 pub use calendars::{CalendarLook, CalendarPassword, CalendarSignIn};
 pub use paired::{
     Delivery, Hello, Here, OnPhone, PairedComputer, PairedPhone, Pairing, Parcel, Reply,
     calendar_mark, collect, forget_pairing, free_port, keep_pairing, mail_mark, stored_pairing,
+    this_computer,
 };
 pub use sign_ins::{Secret, SignIn, SignIns, keep_sign_ins, stored_sign_ins};
+pub use typed::{TYPED_LETTERS, TypedCode, typed_code, typed_groups, typed_letters};
 
 /// How long a code works.
 pub const LIFETIME: Duration = Duration::from_secs(120);
@@ -153,26 +160,48 @@ impl Way {
     }
 }
 
+/// What a code has that nobody else knows.
+#[derive(Clone, Copy)]
+enum Known {
+    /// The key in the QR code.
+    Scanned([u8; KEY]),
+    /// The secret in the code that is typed.
+    Typed(u64),
+}
+
 struct Code {
     way: Way,
-    key: [u8; KEY],
+    known: Known,
     port: u16,
     hosts: Vec<Ipv4Addr>,
 }
 
 impl Code {
-    fn write(&self) -> String {
-        let hosts: Vec<String> = self.hosts.iter().map(Ipv4Addr::to_string).collect();
-        let version = self.way.version();
+    /// A code of either kind.
+    fn read(text: &str) -> Result<Code, SetupError> {
+        match typed::Typed::read(text) {
+            Some(typed) => Ok(Code {
+                way: Way::Pairing,
+                known: Known::Typed(typed.secret),
+                port: typed.port,
+                hosts: vec![typed.host],
+            }),
+            None => Code::scanned(text),
+        }
+    }
+
+    /// What a QR code says.
+    fn write(way: Way, key: &[u8; KEY], port: u16, hosts: &[Ipv4Addr]) -> String {
+        let hosts: Vec<String> = hosts.iter().map(Ipv4Addr::to_string).collect();
+        let version = way.version();
         format!(
-            "{SCHEME}{version}:{}:{}:{}",
-            URL_SAFE_NO_PAD.encode(self.key),
-            self.port,
+            "{SCHEME}{version}:{}:{port}:{}",
+            URL_SAFE_NO_PAD.encode(key),
             hosts.join(",")
         )
     }
 
-    fn read(text: &str) -> Result<Code, SetupError> {
+    fn scanned(text: &str) -> Result<Code, SetupError> {
         let rest = text
             .trim()
             .strip_prefix(SCHEME)
@@ -212,7 +241,7 @@ impl Code {
         }
         Some(Code {
             way,
-            key: key.try_into().ok()?,
+            known: Known::Scanned(key.try_into().ok()?),
             port,
             hosts,
         })
@@ -242,6 +271,24 @@ fn random<const N: usize>() -> Result<[u8; N]> {
     let mut bytes = [0; N];
     getrandom::fill(&mut bytes).map_err(|e| anyhow!("no secure random source: {e}"))?;
     Ok(bytes)
+}
+
+/// What two sides have once each has the other's half: together with what the code has, all
+/// there is to agree on.
+struct Met {
+    /// Made with the other side's half (X25519). Nothing where the settings go alone.
+    made: Vec<u8>,
+    salts: Vec<u8>,
+}
+
+impl Met {
+    /// With the code's `key`.
+    fn agreed(&self, key: &[u8; KEY]) -> Agreed {
+        Agreed {
+            secret: [key, self.made.as_slice()].concat(),
+            salts: self.salts.clone(),
+        }
+    }
 }
 
 /// What both sides have after the greeting, and no one else: every key is made from it.
@@ -309,14 +356,19 @@ impl Half {
         hash.finalize().into()
     }
 
-    /// The secret made with the other side's half, on top of the code's `key`. `salts` is
-    /// both halves, the computer's first.
-    fn agree(self, theirs: &[u8; KEY], key: &[u8; KEY], salts: Vec<u8>) -> Result<Agreed> {
+    /// The secret made with the other side's half. `salts` is both halves, the computer's
+    /// first.
+    fn meet(self, theirs: &[u8; KEY], salts: Vec<u8>) -> Result<Met> {
         let theirs = UnparsedPublicKey::new(&X25519, theirs);
-        let secret = agree_ephemeral(self.private, theirs, anyhow!("not a key"), |made| {
-            Ok([key, made].concat())
+        let made = agree_ephemeral(self.private, theirs, anyhow!("not a key"), |made| {
+            Ok(made.to_vec())
         })?;
-        Ok(Agreed { secret, salts })
+        Ok(Met { made, salts })
+    }
+
+    /// The same on top of a `key` that both have.
+    fn agree(self, theirs: &[u8; KEY], key: &[u8; KEY], salts: Vec<u8>) -> Result<Agreed> {
+        Ok(self.meet(theirs, salts)?.agreed(key))
     }
 }
 
@@ -352,6 +404,16 @@ impl Deadline {
     fn passed(&self) -> bool {
         self.left().is_zero()
     }
+}
+
+/// What `sealed` says, if it was sealed with `key`.
+fn opened(key: &LessSafeKey, mut sealed: Vec<u8>) -> Option<Vec<u8>> {
+    let length = key
+        .open_in_place(nonce(), Aad::empty(), &mut sealed)
+        .ok()?
+        .len();
+    sealed.truncate(length);
+    Some(sealed)
 }
 
 /// A connection that ends by `until`, however slowly the bytes come, and as soon as `stop`
@@ -425,6 +487,10 @@ impl<'a> Line<'a> {
     }
 
     fn take(&mut self, key: &LessSafeKey, most: usize) -> Result<Vec<u8>> {
+        opened(key, self.take_sealed(most)?).ok_or_else(|| anyhow!("not sealed with this key"))
+    }
+
+    fn take_sealed(&mut self, most: usize) -> Result<Vec<u8>> {
         let mut length = [0; 4];
         self.read(&mut length)?;
         let length = u32::from_be_bytes(length) as usize;
@@ -438,11 +504,6 @@ impl<'a> Line<'a> {
             sealed.resize(length.min(start + 64 * 1024), 0);
             self.read(&mut sealed[start..])?;
         }
-        let opened = key
-            .open_in_place(nonce(), Aad::empty(), &mut sealed)
-            .map_err(|_| anyhow!("not sealed with this code's key"))?
-            .len();
-        sealed.truncate(opened);
         Ok(sealed)
     }
 
@@ -505,6 +566,8 @@ struct Shared {
     /// Whether its user is asked before a phone gets anything (`Offer::open_asking`).
     way: Way,
     key: [u8; KEY],
+    /// The secret of the code to type, where there is one.
+    typed: Option<typed::Guarded>,
     until: Deadline,
     inside: Mutex<Inside>,
     changed: Condvar,
@@ -574,6 +637,7 @@ impl Shared {
 /// passed, or it is dropped.
 pub struct Offer {
     code: String,
+    typed: Option<String>,
     shared: Arc<Shared>,
 }
 
@@ -623,13 +687,23 @@ impl Offer {
         if settings.as_ref().is_some_and(|s| too_large(s)) {
             bail!("the settings are too large to hand over");
         }
-        let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, 0))?;
+        let listener = typed::listener()?;
         listener.set_nonblocking(true)?;
         let key = random()?;
         let port = listener.local_addr()?.port();
+        // Only where its user is asked first. It has room for one address: the likeliest of
+        // those it can name.
+        let typed = match way {
+            Way::Pairing => hosts
+                .iter()
+                .find_map(|host| typed::Typed::new(*host, port).transpose())
+                .transpose()?,
+            _ => None,
+        };
         let shared = Arc::new(Shared {
             way,
             key,
+            typed: typed.as_ref().map(typed::Guarded::new),
             until: Deadline::after(lifetime),
             inside: Mutex::new(Inside {
                 state: OfferState::Waiting,
@@ -650,13 +724,8 @@ impl Offer {
             .name("phone-setup".into())
             .spawn(move || listen(&listener, &here, &listening))?;
         Ok(Offer {
-            code: Code {
-                way,
-                key,
-                port,
-                hosts,
-            }
-            .write(),
+            code: Code::write(way, &key, port, &hosts),
+            typed: typed.map(|typed| typed.write()),
             shared,
         })
     }
@@ -664,6 +733,13 @@ impl Offer {
     /// What the QR code says. It holds the key: never log it.
     pub fn code(&self) -> &str {
         &self.code
+    }
+
+    /// The same offer as a short code, for another computer's user to type: "K7F4 9QXM 2RTB
+    /// 6HWD". Only of `open_asking`, and `None` where a short code can't say how to get here.
+    /// Never log it either.
+    pub fn typed(&self) -> Option<&str> {
+        self.typed.as_deref()
     }
 
     /// The settings are about to change: a phone that asks from now on waits for `put`. Call
@@ -786,8 +862,9 @@ fn listen(listener: &TcpListener, here: &[Ipv4Addr], shared: &Arc<Shared>) {
 /// One connection, from the greeting to the phone's word that it has the settings.
 fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
     let mut line = Line::new(stream, Deadline::after(GREETING), &shared.over)?;
-    let agreed = greet(&mut line, shared)?;
-    let hello = line.take(&agreed.sealer(HELLO), MAX_HELLO)?;
+    let met = greet(&mut line, shared)?;
+    let hello = line.take_sealed(MAX_HELLO)?;
+    let (agreed, hello) = whose(&met, hello, shared).ok_or_else(|| anyhow!("not this code"))?;
     let hello = match shared.way {
         Way::Pairing => Hello::read(&hello)?,
         Way::Settings | Way::Asking => Hello::named(&String::from_utf8_lossy(&hello)),
@@ -830,16 +907,27 @@ fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
     given.map(drop)
 }
 
+/// Which code a phone or computer has that `said` this, sealed, once they `met`: the one that
+/// is scanned or the one that is typed. With what it said.
+fn whose(met: &Met, said: Vec<u8>, shared: &Shared) -> Option<(Agreed, Vec<u8>)> {
+    let with = |key: &[u8; KEY]| {
+        let agreed = met.agreed(key);
+        let hello = opened(&agreed.sealer(HELLO), said.clone())?;
+        Some((agreed, hello))
+    };
+    with(&shared.key).or_else(|| shared.typed.as_ref()?.try_with(&met.salts, with))
+}
+
 /// The computer's side of the greeting.
-fn greet(line: &mut Line, shared: &Shared) -> Result<Agreed> {
+fn greet(line: &mut Line, shared: &Shared) -> Result<Met> {
     let mut theirs = [0; KEY];
     if !shared.way.asks() {
         let ours: [u8; KEY] = random()?;
         line.write(MAGIC)?;
         line.write(&ours)?;
         line.read(&mut theirs)?;
-        return Ok(Agreed {
-            secret: shared.key.to_vec(),
+        return Ok(Met {
+            made: Vec::new(),
             salts: [ours, theirs].concat(),
         });
     }
@@ -849,7 +937,7 @@ fn greet(line: &mut Line, shared: &Shared) -> Result<Agreed> {
     line.read(&mut theirs)?;
     line.write(&ours.public)?;
     let salts = [ours.public, theirs].concat();
-    ours.agree(&theirs, &shared.key, salts)
+    ours.meet(&theirs, salts)
 }
 
 /// The settings and the sign-ins, once they are made and its user said yes, counted as taken.
@@ -887,18 +975,36 @@ fn device_name(name: &str) -> String {
 /// This computer's addresses a phone on the same network may reach, the likeliest first.
 fn local_hosts() -> Vec<Ipv4Addr> {
     let interfaces = if_addrs::get_if_addrs().unwrap_or_default();
-    let mut hosts = ranked(interfaces.into_iter().filter_map(|i| match i.ip() {
+    let interfaces = interfaces.into_iter().filter_map(|i| match i.ip() {
         IpAddr::V4(ip) => Some((i.name, ip)),
         IpAddr::V6(_) => None,
-    }));
-    // Tests run on machines without a network too.
-    if hosts.is_empty() && cfg!(any(test, feature = "test-support")) {
+    });
+    let mut hosts = ranked(interfaces, way_out());
+    // Tests run on machines without a network too, or on one that no home has.
+    if cfg!(any(test, feature = "test-support")) {
         hosts.push(Ipv4Addr::LOCALHOST);
     }
     hosts
 }
 
-fn ranked(interfaces: impl Iterator<Item = (String, Ipv4Addr)>) -> Vec<Ipv4Addr> {
+/// This computer's address on the way to the internet: of several networks, most likely the
+/// one others are on. Nothing is sent to find it.
+fn way_out() -> Option<Ipv4Addr> {
+    let socket = std::net::UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
+    // An address for documents, which is nobody's.
+    socket.connect((Ipv4Addr::new(203, 0, 113, 1), 9)).ok()?;
+    match socket.local_addr().ok()?.ip() {
+        IpAddr::V4(ip) => Some(ip),
+        IpAddr::V6(_) => None,
+    }
+}
+
+/// The addresses among `interfaces` to look for this computer at, the likeliest first: of
+/// those that are as likely, the one on the `way_out`.
+fn ranked(
+    interfaces: impl Iterator<Item = (String, Ipv4Addr)>,
+    way_out: Option<Ipv4Addr>,
+) -> Vec<Ipv4Addr> {
     // Made by virtual machines, containers and VPNs: a phone is rarely on those.
     const VIRTUAL: [&str; 11] = [
         "utun",
@@ -913,7 +1019,7 @@ fn ranked(interfaces: impl Iterator<Item = (String, Ipv4Addr)>) -> Vec<Ipv4Addr>
         "vmnet",
         "vethernet",
     ];
-    let mut hosts: Vec<(u8, Ipv4Addr)> = interfaces
+    let mut hosts: Vec<((u8, bool), Ipv4Addr)> = interfaces
         .filter(|(_, ip)| !ip.is_loopback() && is_local(ip))
         .map(|(name, ip)| {
             let name = name.to_ascii_lowercase();
@@ -924,7 +1030,7 @@ fn ranked(interfaces: impl Iterator<Item = (String, Ipv4Addr)>) -> Vec<Ipv4Addr>
                 (true, _, false) => 2,
                 (_, _, true) => 3,
             };
-            (rank, ip)
+            ((rank, Some(ip) != way_out), ip)
         })
         .collect();
     hosts.sort_by_key(|(rank, _)| *rank);
@@ -1047,7 +1153,11 @@ fn exchange(
     asked: impl Fn(&str),
 ) -> Result<Received> {
     let mut line = Line::new(stream, Deadline::after(EXCHANGE), cancel)?;
-    let agreed = answer_greeting(&mut line, code)?;
+    let met = answer_greeting(&mut line, code)?;
+    let agreed = met.agreed(&match code.known {
+        Known::Scanned(key) => key,
+        Known::Typed(secret) => typed::stretched(secret, &met.salts),
+    });
     let hello = match code.way {
         Way::Pairing => hello.write()?,
         Way::Settings | Way::Asking => device_name(&hello.name).into_bytes(),
@@ -1069,14 +1179,14 @@ fn exchange(
 }
 
 /// The phone's side of the greeting, after the magic (`greeted`).
-fn answer_greeting(line: &mut Line, code: &Code) -> Result<Agreed> {
+fn answer_greeting(line: &mut Line, code: &Code) -> Result<Met> {
     let mut first = [0; KEY];
     line.read(&mut first)?;
     if !code.way.asks() {
         let ours: [u8; KEY] = random()?;
         line.write(&ours)?;
-        return Ok(Agreed {
-            secret: code.key.to_vec(),
+        return Ok(Met {
+            made: Vec::new(),
             salts: [first, ours].concat(),
         });
     }
@@ -1088,7 +1198,7 @@ fn answer_greeting(line: &mut Line, code: &Code) -> Result<Agreed> {
         bail!("the computer changed its half");
     }
     let salts = [theirs, ours.public].concat();
-    ours.agree(&theirs, &code.key, salts)
+    ours.meet(&theirs, salts)
 }
 
 #[cfg(test)]
@@ -1181,13 +1291,8 @@ mod tests {
     fn another_key_gets_nothing_and_the_code_still_works() {
         let offer = offer(settings(10));
         let real = Code::read(offer.code()).unwrap();
-        let guess = Code {
-            way: Way::Settings,
-            key: [7; KEY],
-            port: real.port,
-            hosts: real.hosts,
-        };
-        assert_eq!(scan(&guess.write()), Err(SetupError::Interrupted));
+        let guess = Code::write(Way::Settings, &[7; KEY], real.port, &real.hosts);
+        assert_eq!(scan(&guess), Err(SetupError::Interrupted));
         assert_eq!(offer.state(), OfferState::Waiting);
         assert!(scan(offer.code()).is_ok());
     }
@@ -1213,7 +1318,7 @@ mod tests {
 
     /// A phone that said hello and reads nothing more by itself, and its salts.
     fn phone_at_hello(offer: &Offer) -> (Line<'static>, [u8; KEY], Vec<u8>) {
-        let key = Code::read(offer.code()).unwrap().key;
+        let key = offer.shared.key;
         let stream = reach(offer.code()).unwrap();
         let mut line = Line::new(stream, Deadline::after(EXCHANGE), &GOES_ON).unwrap();
         let mut theirs = [0; KEY];
@@ -1366,6 +1471,83 @@ mod tests {
         assert!(offer.give(&number, settings(20), &password()).is_err());
     }
 
+    /// Another computer whose user typed `code`.
+    fn computer(code: &str) -> (Phone, std::sync::mpsc::Receiver<String>) {
+        let (shown, number) = std::sync::mpsc::channel();
+        let code = code.to_string();
+        let hello = Hello {
+            computer: true,
+            ..Hello::named("Office PC")
+        };
+        let computer = std::thread::spawn(move || {
+            receive(&code, &hello, &AtomicBool::new(false), |n| {
+                shown.send(n.into()).unwrap()
+            })
+        });
+        (computer, number)
+    }
+
+    #[test]
+    fn another_computer_gets_the_same_by_the_code_that_is_typed() {
+        let offer = asking();
+        let typed = offer.typed().unwrap().to_string();
+        assert_eq!(typed_code(&typed), TypedCode::Whole);
+        let (computer, shown) = computer(&typed.to_lowercase().replace(' ', "-"));
+        wait_for(|| offer.state() != OfferState::Waiting);
+        let OfferState::Asking { device, number } = offer.state() else {
+            panic!("{:?}", offer.state());
+        };
+        assert_eq!(device, "Office PC");
+        assert!(offer.hello().unwrap().computer);
+        assert_eq!(shown.recv().unwrap(), number);
+        offer.give(&number, settings(20), &password()).unwrap();
+        let got = computer.join().unwrap().unwrap();
+        assert_eq!((got.settings, got.sign_ins), (settings(20), password()));
+        wait_for(|| matches!(offer.state(), OfferState::Sent { .. }));
+        // It is one offer: a phone can't have it too.
+        std::thread::sleep(ACCEPT_EVERY * 4);
+        assert_eq!(reach(offer.code()).err(), Some(SetupError::NotFound));
+    }
+
+    #[test]
+    fn a_wrong_typed_code_asks_nobody_and_enough_of_them_leave_the_qr_code_alone() {
+        let offer = asking();
+        let right = typed::Typed::read(offer.typed().unwrap()).unwrap();
+        let wrong = typed::Typed {
+            secret: right.secret ^ 1,
+            ..right
+        };
+        let (guess, shown) = computer(&wrong.write());
+        assert_eq!(guess.join().unwrap(), Err(SetupError::Interrupted));
+        // It showed a number, but this computer asked nobody about it.
+        assert!(shown.recv().is_ok());
+        assert_eq!(offer.state(), OfferState::Waiting);
+
+        let guarded = offer.shared.typed.as_ref().unwrap();
+        while guarded.try_with(b"", |_| None::<()>).is_none() && !guarded.is_spent() {}
+        let (late, _shown) = computer(offer.typed().unwrap());
+        assert_eq!(late.join().unwrap(), Err(SetupError::Interrupted));
+        let (phone, _shown) = phone(&offer, &Arc::default());
+        let number = asks(&offer);
+        offer.give(&number, settings(10), &password()).unwrap();
+        assert!(phone.join().unwrap().is_ok());
+    }
+
+    #[test]
+    fn only_an_offer_that_asks_has_a_code_to_type() {
+        assert_eq!(offer(settings(10)).typed(), None);
+        let far = vec![Ipv4Addr::new(198, 18, 0, 1)];
+        let far = Offer::open_on(None, far, LIFETIME).unwrap();
+        assert_eq!(far.typed(), None);
+        assert!(is_code(far.code()));
+        // A program that sends everything through itself comes first: the next one is named.
+        let home = Ipv4Addr::new(192, 168, 1, 20);
+        let through = vec![Ipv4Addr::new(198, 18, 0, 1), home];
+        let through = Offer::open_on(None, through, LIFETIME).unwrap();
+        let typed = typed::Typed::read(through.typed().unwrap()).unwrap();
+        assert_eq!(typed.host, home);
+    }
+
     #[test]
     fn a_computer_that_does_not_pair_yet_still_gives_them() {
         let offer = Offer::open_as(Way::Asking, None, vec![HERE], LIFETIME).unwrap();
@@ -1450,12 +1632,8 @@ mod tests {
     #[test]
     fn a_computer_that_shows_another_half_than_it_promised_is_left() {
         let listener = TcpListener::bind((HERE, 0)).unwrap();
-        let code = Code {
-            way: Way::Pairing,
-            key: [1; KEY],
-            port: listener.local_addr().unwrap().port(),
-            hosts: vec![HERE],
-        };
+        let port = listener.local_addr().unwrap().port();
+        let code = Code::write(Way::Pairing, &[1; KEY], port, &[HERE]);
         let between = std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
             stream.write_all(MAGIC_PAIRING).unwrap();
@@ -1469,12 +1647,7 @@ mod tests {
             rest
         });
         let shown = |_: &str| panic!("no number is shown");
-        let got = receive(
-            &code.write(),
-            &Hello::default(),
-            &AtomicBool::new(false),
-            shown,
-        );
+        let got = receive(&code, &Hello::default(), &AtomicBool::new(false), shown);
         assert_eq!(got, Err(SetupError::Interrupted));
         assert!(between.join().unwrap().is_empty());
     }
@@ -1553,14 +1726,9 @@ mod tests {
 
     #[test]
     fn a_cancelled_scan_stops_looking() {
-        let code = Code {
-            way: Way::Settings,
-            key: [1; KEY],
-            port: 9,
-            hosts: vec![HERE],
-        };
+        let code = Code::write(Way::Settings, &[1; KEY], 9, &[HERE]);
         let cancelled = AtomicBool::new(true);
-        let got = receive(&code.write(), &Hello::default(), &cancelled, |_| {});
+        let got = receive(&code, &Hello::default(), &cancelled, |_| {});
         assert_eq!(got, Err(SetupError::Cancelled));
     }
 
@@ -1568,14 +1736,21 @@ mod tests {
     fn only_a_computers_code_is_read() {
         let key = URL_SAFE_NO_PAD.encode([3; KEY]);
         let good = format!("mirador-setup:1:{key}:5000:192.168.1.4,10.0.0.2");
+        let again = |text: &str| {
+            let code = Code::read(text).unwrap();
+            let Known::Scanned(key) = code.known else {
+                panic!("not a code to type")
+            };
+            Code::write(code.way, &key, code.port, &code.hosts)
+        };
         let code = Code::read(&good).unwrap();
-        assert_eq!(code.write(), good);
+        assert_eq!(again(&good), good);
         assert_eq!((code.port, code.hosts.len()), (5000, 2));
         assert_eq!(code.way, Way::Settings);
         for (version, way) in [("2", Way::Asking), ("3", Way::Pairing)] {
             let other = good.replace("setup:1", &format!("setup:{version}"));
             assert_eq!(Code::read(&other).unwrap().way, way);
-            assert_eq!(Code::read(&other).unwrap().write(), other);
+            assert_eq!(again(&other), other);
         }
         assert!(is_code(&good) && is_code("mirador-setup:4:other"));
         assert!(!is_code("https://mirador.example"));
@@ -1621,15 +1796,23 @@ mod tests {
             ("eth0", [130, 60, 1, 2]),
             ("docker0", [172, 17, 0, 1]),
         ];
-        let hosts = ranked(
-            interfaces
-                .map(|(n, ip)| (n.to_string(), ip.into()))
-                .into_iter(),
-        );
-        let shown: Vec<String> = hosts.iter().map(Ipv4Addr::to_string).collect();
+        let shown = |interfaces: &[(&str, [u8; 4])], way_out: Option<[u8; 4]>| {
+            let named = interfaces
+                .iter()
+                .map(|(n, ip)| (n.to_string(), (*ip).into()));
+            let hosts = ranked(named, way_out.map(Ipv4Addr::from));
+            let shown = hosts.iter().map(Ipv4Addr::to_string);
+            shown.collect::<Vec<String>>()
+        };
         assert_eq!(
-            shown,
+            shown(&interfaces, None),
             ["192.168.1.24", "10.8.0.2", "192.168.64.1", "172.17.0.1"]
         );
+        // Through a VPN, the Wi-Fi is still where the others are.
+        assert_eq!(shown(&interfaces, Some([10, 8, 0, 2]))[0], "192.168.1.24");
+        // Of two real networks, the one with the way out.
+        let two = [("en0", [10, 10, 10, 5]), ("en1", [192, 168, 1, 24])];
+        assert_eq!(shown(&two, None)[0], "10.10.10.5");
+        assert_eq!(shown(&two, Some([192, 168, 1, 24]))[0], "192.168.1.24");
     }
 }
