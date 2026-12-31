@@ -840,6 +840,192 @@ public func FfiConverterTypeChangeWatch_lift(_ handle: UInt64) throws -> ChangeW
 
 
 /**
+ * One scan. Make another for the next.
+ */
+public protocol ComputerSetupProtocol: AnyObject, Sendable {
+    
+    /**
+     * The user said no, or left: ends the connection, and `connect` or `give_to_computer` on
+     * another thread, within two seconds. The computer's code can be scanned again.
+     */
+    func cancel() 
+    
+    /**
+     * Connects to the computer that shows `code`, and says who asks: show its `number` and ask
+     * whether the computer shows the same. `device_name` is what the computer shows this phone
+     * as. Nothing of the accounts goes before `Engine::give_to_computer`. Local network: it
+     * blocks for over half a minute while the computer does not answer (the first time, iOS
+     * asks whether the app may use the local network meanwhile): never on the main thread.
+     */
+    func connect(code: String, deviceName: String) throws  -> AskingComputer
+    
+    /**
+     * Whether the computer still waits for the user here: not once its code was closed, it is
+     * out of reach, or a minute and a half went by since `connect`. Look again about once a
+     * second while asking. Memory only.
+     */
+    func isOpen()  -> Bool
+    
+}
+/**
+ * One scan. Make another for the next.
+ */
+open class ComputerSetup: ComputerSetupProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_mirador_ffi_fn_clone_computersetup(self.handle, $0) }
+    }
+public convenience init() {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mirador_ffi_fn_constructor_computersetup_new(uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_mirador_ffi_fn_free_computersetup(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * The user said no, or left: ends the connection, and `connect` or `give_to_computer` on
+     * another thread, within two seconds. The computer's code can be scanned again.
+     */
+open func cancel()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mirador_ffi_fn_method_computersetup_cancel(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Connects to the computer that shows `code`, and says who asks: show its `number` and ask
+     * whether the computer shows the same. `device_name` is what the computer shows this phone
+     * as. Nothing of the accounts goes before `Engine::give_to_computer`. Local network: it
+     * blocks for over half a minute while the computer does not answer (the first time, iOS
+     * asks whether the app may use the local network meanwhile): never on the main thread.
+     */
+open func connect(code: String, deviceName: String)throws  -> AskingComputer  {
+    return try  FfiConverterTypeAskingComputer_lift(try rustCallWithError(FfiConverterTypePhoneSetupError_lift) {
+        uniffiCallStatus in
+    uniffi_mirador_ffi_fn_method_computersetup_connect(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(code),
+        FfiConverterString.lower(deviceName),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether the computer still waits for the user here: not once its code was closed, it is
+     * out of reach, or a minute and a half went by since `connect`. Look again about once a
+     * second while asking. Memory only.
+     */
+open func isOpen() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mirador_ffi_fn_method_computersetup_is_open(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeComputerSetup: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = ComputerSetup
+
+    public static func lift(_ handle: UInt64) throws -> ComputerSetup {
+        return ComputerSetup(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: ComputerSetup) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ComputerSetup {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: ComputerSetup, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeComputerSetup_lift(_ handle: UInt64) throws -> ComputerSetup {
+    return try FfiConverterTypeComputerSetup.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeComputerSetup_lower(_ value: ComputerSetup) -> UInt64 {
+    return FfiConverterTypeComputerSetup.lower(value)
+}
+
+
+
+
+
+
+/**
  * The app's resolver. Each answers within a few seconds, and is called from background
  * threads.
  */
@@ -2932,6 +3118,24 @@ public protocol EngineProtocol: AnyObject, Sendable {
      * mail to its addresses is encrypted to it from now on. Disk.
      */
     func verifyOpenpgpKey(fingerprint: String) throws 
+    
+    /**
+     * The user said that the computer shows the same number: gives it the accounts and calendars
+     * of `ids` (`ForComputer::id`) with their sign-ins, and this app's preferences, which a
+     * computer in use leaves out. Whether the computer said that it has them: when `false`,
+     * the connection was lost after they went, so it may have them all the same: say to look
+     * there. After an error it has nothing, and its code can be scanned again. Changes nothing
+     * here. Local network, Keychain and disk: it blocks for up to half a minute.
+     */
+    func giveToComputer(setup: ComputerSetup, ids: [String]) throws  -> Bool
+    
+    /**
+     * What this phone can give to the computer `setup` connected to, the mail accounts first:
+     * for the user to pick from, with those that are not `there` picked already. Calendars kept
+     * on this phone alone, and those that come with a Microsoft account's mail, are not among
+     * them. Disk and Keychain the first time.
+     */
+    func offeredToComputer(setup: ComputerSetup)  -> [ForComputer]
     
     /**
      * Ends the pairing with a computer: it is not asked again, and the accounts that came
@@ -7289,6 +7493,41 @@ open func verifyOpenpgpKey(fingerprint: String)throws   {try rustCallWithError(F
 }
     
     /**
+     * The user said that the computer shows the same number: gives it the accounts and calendars
+     * of `ids` (`ForComputer::id`) with their sign-ins, and this app's preferences, which a
+     * computer in use leaves out. Whether the computer said that it has them: when `false`,
+     * the connection was lost after they went, so it may have them all the same: say to look
+     * there. After an error it has nothing, and its code can be scanned again. Changes nothing
+     * here. Local network, Keychain and disk: it blocks for up to half a minute.
+     */
+open func giveToComputer(setup: ComputerSetup, ids: [String])throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypePhoneSetupError_lift) {
+        uniffiCallStatus in
+    uniffi_mirador_ffi_fn_method_engine_give_to_computer(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeComputerSetup_lower(setup),
+        FfiConverterSequenceString.lower(ids),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What this phone can give to the computer `setup` connected to, the mail accounts first:
+     * for the user to pick from, with those that are not `there` picked already. Calendars kept
+     * on this phone alone, and those that come with a Microsoft account's mail, are not among
+     * them. Disk and Keychain the first time.
+     */
+open func offeredToComputer(setup: ComputerSetup) -> [ForComputer]  {
+    return try!  FfiConverterSequenceTypeForComputer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mirador_ffi_fn_method_engine_offered_to_computer(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeComputerSetup_lower(setup),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Ends the pairing with a computer: it is not asked again, and the accounts that came
      * from it stay. Keychain and disk.
      */
@@ -10331,6 +10570,75 @@ public func FfiConverterTypeAllInboxesPage_lift(_ buf: RustBuffer) throws -> All
 
 
 /**
+ * The computer that asks, for the user to say whether it is theirs.
+ */
+public struct AskingComputer: Equatable, Hashable {
+    /**
+     * "Office PC"; empty when its system gave none.
+     */
+    public var name: String
+    /**
+     * What it shows too: "482 913".
+     */
+    public var number: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * "Office PC"; empty when its system gave none.
+         */name: String, 
+        /**
+         * What it shows too: "482 913".
+         */number: String) {
+        self.name = name
+        self.number = number
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AskingComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAskingComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AskingComputer {
+        return
+            try AskingComputer(
+                name: FfiConverterString.read(from: &buf), 
+                number: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AskingComputer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.number, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAskingComputer_lift(_ buf: RustBuffer) throws -> AskingComputer {
+    return try FfiConverterTypeAskingComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAskingComputer_lower(_ value: AskingComputer) -> RustBuffer {
+    return FfiConverterTypeAskingComputer.lower(value)
+}
+
+
+/**
  * What `attachment_facts` found of one row: files other than an invitation
  * (`ThreadRow::has_attachments`) and an invitation (`ThreadRow::has_invite`), each `nil`
  * when not known.
@@ -13293,6 +13601,117 @@ public func FfiConverterTypeFilterMatches_lift(_ buf: RustBuffer) throws -> Filt
 #endif
 @Sendable public func FfiConverterTypeFilterMatches_lower(_ value: FilterMatches) -> RustBuffer {
     return FfiConverterTypeFilterMatches.lower(value)
+}
+
+
+/**
+ * A mail account, a calendar account or a calendar's link that can go to a computer.
+ */
+public struct ForComputer: Equatable, Hashable {
+    /**
+     * Its id here, for `Engine::give_to_computer`.
+     */
+    public var id: String
+    /**
+     * The mail account's address, or what the calendar account or link is called.
+     */
+    public var name: String
+    /**
+     * Not a mail account.
+     */
+    public var calendar: Bool
+    /**
+     * The computer has it already: it need not go.
+     */
+    public var there: Bool
+    /**
+     * It is signed in to on Google's page, so it has to be again on the computer.
+     */
+    public var signsInAgain: Bool
+    /**
+     * The mail account whose sign-in a calendar account uses, by id: it goes with that one, and
+     * by itself only to a computer that has that one.
+     */
+    public var withAccount: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id here, for `Engine::give_to_computer`.
+         */id: String, 
+        /**
+         * The mail account's address, or what the calendar account or link is called.
+         */name: String, 
+        /**
+         * Not a mail account.
+         */calendar: Bool, 
+        /**
+         * The computer has it already: it need not go.
+         */there: Bool, 
+        /**
+         * It is signed in to on Google's page, so it has to be again on the computer.
+         */signsInAgain: Bool, 
+        /**
+         * The mail account whose sign-in a calendar account uses, by id: it goes with that one, and
+         * by itself only to a computer that has that one.
+         */withAccount: String?) {
+        self.id = id
+        self.name = name
+        self.calendar = calendar
+        self.there = there
+        self.signsInAgain = signsInAgain
+        self.withAccount = withAccount
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ForComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeForComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ForComputer {
+        return
+            try ForComputer(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                calendar: FfiConverterBool.read(from: &buf), 
+                there: FfiConverterBool.read(from: &buf), 
+                signsInAgain: FfiConverterBool.read(from: &buf), 
+                withAccount: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ForComputer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.calendar, into: &buf)
+        FfiConverterBool.write(value.there, into: &buf)
+        FfiConverterBool.write(value.signsInAgain, into: &buf)
+        FfiConverterOptionString.write(value.withAccount, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeForComputer_lift(_ buf: RustBuffer) throws -> ForComputer {
+    return try FfiConverterTypeForComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeForComputer_lower(_ value: ForComputer) -> RustBuffer {
+    return FfiConverterTypeForComputer.lower(value)
 }
 
 
@@ -29003,6 +29422,31 @@ fileprivate struct FfiConverterSequenceTypeEventRule: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeForComputer: FfiConverterRustBuffer {
+    typealias SwiftType = [ForComputer]
+
+    public static func write(_ value: [ForComputer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeForComputer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ForComputer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ForComputer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeForComputer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeFoundPerson: FfiConverterRustBuffer {
     typealias SwiftType = [FoundPerson]
 
@@ -30763,6 +31207,18 @@ public func isOpenpgpKeyFile(mime: String) -> Bool  {
 })
 }
 /**
+ * Whether a scanned text is the code of a computer that asks for this phone's accounts: for
+ * `ComputerSetup`, and not `PhoneSetup`. Memory only.
+ */
+public func isComputerRequestCode(text: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_mirador_ffi_fn_func_is_computer_request_code(
+        FfiConverterString.lower(text),uniffiCallStatus
+    )
+})
+}
+/**
  * Whether a scanned text is a computer's code, of any version: pass over every other code
  * the camera sees. Memory only.
  */
@@ -31076,6 +31532,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mirador_ffi_checksum_func_is_openpgp_key_file() != 4410) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mirador_ffi_checksum_func_is_computer_request_code() != 46228) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mirador_ffi_checksum_func_is_phone_setup_code() != 17528) {
@@ -31801,6 +32260,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mirador_ffi_checksum_method_engine_verify_openpgp_key() != 33107) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_mirador_ffi_checksum_method_engine_give_to_computer() != 33613) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mirador_ffi_checksum_method_engine_offered_to_computer() != 39605) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_mirador_ffi_checksum_method_engine_forget_computer() != 34691) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -31993,6 +32458,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_mirador_ffi_checksum_method_engine_watch() != 46992) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_mirador_ffi_checksum_method_computersetup_cancel() != 20070) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mirador_ffi_checksum_method_computersetup_connect() != 4919) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mirador_ffi_checksum_method_computersetup_is_open() != 13001) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_mirador_ffi_checksum_method_phonesetup_calendars() != 14471) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -32069,6 +32543,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mirador_ffi_checksum_constructor_engine_new() != 9883) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_mirador_ffi_checksum_constructor_computersetup_new() != 58650) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_mirador_ffi_checksum_constructor_phonesetup_new() != 36254) {

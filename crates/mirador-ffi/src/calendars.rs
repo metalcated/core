@@ -143,6 +143,26 @@ fn mark_of(kind: &Kind) -> Option<String> {
     }
 }
 
+/// A calendar account or link that can go to a computer.
+pub(crate) struct CalendarToGive {
+    pub(crate) id: String,
+    /// What a computer that has it says (`mark_of`).
+    pub(crate) mark: String,
+    pub(crate) name: String,
+    /// It is signed in to on Google's page.
+    pub(crate) google: bool,
+    /// The mail account whose password it signs in with.
+    pub(crate) mail: Option<String>,
+}
+
+/// What the user knows a source by. A link's own calendar may have been given another name.
+fn name_of(source: &Source, book: &Book) -> String {
+    let link = matches!(source.kind, Kind::Link { .. });
+    let mut calendars = book.calendars().iter();
+    let calendar = calendars.find(|c| link && c.source == source.id);
+    calendar.map_or(&source.name, |c| &c.name).clone()
+}
+
 /// What became of a computer's calendars (`Engine::keep_phone_calendars`).
 #[derive(Default)]
 pub(crate) struct PhoneCalendars {
@@ -687,6 +707,117 @@ impl Engine {
             marks.collect()
         });
         marks.unwrap_or_default()
+    }
+
+    /// The calendar accounts and links here that a computer can have. Disk and Keychain the
+    /// first time.
+    pub(crate) fn calendars_to_give(&self) -> Vec<CalendarToGive> {
+        let Ok(desk) = self.desk() else {
+            return Vec::new();
+        };
+        let sources = desk.book.sources().iter().filter_map(|source| {
+            Some(CalendarToGive {
+                id: source.id.clone(),
+                mark: mark_of(&source.kind)?,
+                name: name_of(source, &desk.book),
+                google: matches!(source.kind, Kind::Google { .. }),
+                mail: source.kind.mail().map(str::to_string),
+            })
+        });
+        sources.collect()
+    }
+
+    /// The sign-ins of the calendar accounts and links of `ids`, and of those that sign in as a
+    /// mail account of `ids`; and how their calendars look. `accounts` is all there are here.
+    /// The desktop gives its own to a phone the same way. Keychain and disk.
+    pub(crate) fn give_calendars(
+        &self,
+        ids: &[String],
+        accounts: &[AccountRef],
+    ) -> (Vec<CalendarSignIn>, Vec<CalendarLook>) {
+        let (mut sign_ins, mut looks) = (Vec::new(), Vec::new());
+        let Ok(desk) = self.desk() else {
+            return (sign_ins, looks);
+        };
+        for source in desk.book.sources() {
+            let goes = |id: &str| ids.iter().any(|i| i == id);
+            let mail = source.kind.mail();
+            let account = mail.and_then(|id| accounts.iter().find(|a| a.id == id));
+            let with_mail = mail.is_some_and(goes);
+            if !(goes(&source.id) || with_mail) || (mail.is_some() && account.is_none()) {
+                continue;
+            }
+            sign_ins.extend(self.give_calendar(source, account, &desk.book));
+            let own = desk.book.calendars().iter();
+            let own = own.filter(|c| c.source == source.id);
+            looks.extend(own.map(|calendar| CalendarLook {
+                url: calendar.url.clone(),
+                name: calendar.own_name.then(|| calendar.name.clone()),
+                // Its server's too: one without gets one here, and would get another there.
+                color: Some(calendar.color),
+                hidden: !calendar.shown,
+            }));
+        }
+        (sign_ins, looks)
+    }
+
+    /// `None` for one that comes with its mail there, or that stays on this phone.
+    fn give_calendar(
+        &self,
+        source: &Source,
+        account: Option<&AccountRef>,
+        book: &Book,
+    ) -> Option<CalendarSignIn> {
+        let kept = || match servers::stored_calendar_password(&source.id) {
+            // As Google takes it, not in the groups it shows it in.
+            Ok(password) if source.kind.by_app_password() => {
+                password.map(|p| p.split_whitespace().collect())
+            }
+            Ok(password) => password,
+            Err(why) => {
+                eprintln!("mirador: a calendar's sign-in could not be read: {why:#}");
+                None
+            }
+        };
+        match &source.kind {
+            Kind::Here | Kind::Microsoft { mail: Some(_), .. } => None,
+            Kind::Link { url } => Some(CalendarSignIn::Link {
+                name: name_of(source, book),
+                url: url.clone(),
+            }),
+            Kind::Dav {
+                address,
+                home,
+                user,
+                ..
+            } => Some(CalendarSignIn::Dav {
+                name: source.name.clone(),
+                address: address.clone(),
+                home: home.clone(),
+                user: user.clone(),
+                emails: source.emails.clone(),
+                invites: source.invites,
+                password: match account {
+                    Some(account) => Some(CalendarPassword::OfMail(account.email.clone())),
+                    None => kept().map(CalendarPassword::Own),
+                },
+            }),
+            Kind::Microsoft { .. } => {
+                let app = self
+                    .microsoft
+                    .as_ref()
+                    .filter(|app| !app.is_placeholder())?;
+                Some(CalendarSignIn::Microsoft {
+                    emails: source.emails.clone(),
+                    client: app.client_id().to_string(),
+                    refresh: kept(),
+                })
+            }
+            Kind::Google { user, home } => Some(CalendarSignIn::Google {
+                user: user.clone(),
+                home: home.clone(),
+            }),
+        }
     }
 
     /// Adds the calendar accounts that came from the computer this phone is set up from. One
@@ -2032,7 +2163,7 @@ impl Desk {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use mirador_calendar::fake::{Fake, WORK, Ways};
     use mirador_calendar::fake_graph::{self, FakeGraph};
     use mirador_core::microsoft;
@@ -2043,6 +2174,17 @@ mod tests {
 
     /// They all write the one calendar store of the test process.
     static STORED: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    /// `engine` has no calendars, whatever another test stored, for as long as what this gives
+    /// is kept.
+    pub(crate) fn without_calendars(engine: &Engine) -> MutexGuard<'static, ()> {
+        let alone = locked(&STORED);
+        *locked(&engine.calendars) = Desk {
+            opened: true,
+            ..Desk::default()
+        };
+        alone
+    }
 
     struct Phone {
         engine: Engine,

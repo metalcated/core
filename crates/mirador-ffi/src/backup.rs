@@ -221,27 +221,14 @@ impl Engine {
         notes
     }
 
-    fn kept_filters(&self, account_id: &str) -> Vec<filters::Filter> {
-        self.store_of(account_id)
-            .map(|store| filters::list(&store))
-            .unwrap_or_default()
-    }
-}
-
-#[uniffi::export]
-impl Engine {
-    /// The backup of what is set up here, as the file's bytes (JSON) for the app to write
-    /// where the user picks (`settings_backup_file_name`): the preferences this app has,
-    /// and for each account how it is reached (Gmail, its servers, its JMAP server: never
-    /// its password or token), its name, nickname, colour, typed aliases, signatures and
-    /// label colours, by its address. The Mac imports it, and keeps its own preferences
-    /// for what this app does not set. The user's notes on conversations are in it, in plain
-    /// text like the rest: the app says so where it offers the export. Each account's filters
-    /// are in it too. Disk and Keychain.
-    pub fn export_settings(&self) -> Result<Vec<u8>> {
+    /// `export_settings` with the accounts `goes` says, by id, and no other.
+    pub(crate) fn export_of(&self, goes: impl Fn(&str) -> bool) -> Result<Vec<u8>> {
         // Not a file without them when they cannot be read: it would pass for all there is.
         self.load_notes()?;
         let settings = locked(&self.settings).clone();
+        let going = settings.accounts.iter().map(|a| a.id.as_str());
+        let going: Vec<&str> = going.filter(|id| goes(id)).collect();
+        let settings = backup::only_accounts(&settings, &going);
         let accounts = settings.accounts.iter();
         let kept = notes::read(|notes| {
             notes.for_backup(accounts.map(|a| (a.id.as_str(), a.email.as_str())))
@@ -288,6 +275,27 @@ impl Engine {
         serde_json::to_vec_pretty(&file).map_err(|e| MiradorError::Failed {
             message: e.to_string(),
         })
+    }
+
+    fn kept_filters(&self, account_id: &str) -> Vec<filters::Filter> {
+        self.store_of(account_id)
+            .map(|store| filters::list(&store))
+            .unwrap_or_default()
+    }
+}
+
+#[uniffi::export]
+impl Engine {
+    /// The backup of what is set up here, as the file's bytes (JSON) for the app to write
+    /// where the user picks (`settings_backup_file_name`): the preferences this app has,
+    /// and for each account how it is reached (Gmail, its servers, its JMAP server: never
+    /// its password or token), its name, nickname, colour, typed aliases, signatures and
+    /// label colours, by its address. The Mac imports it, and keeps its own preferences
+    /// for what this app does not set. The user's notes on conversations are in it, in plain
+    /// text like the rest: the app says so where it offers the export. Each account's filters
+    /// are in it too. Disk and Keychain.
+    pub fn export_settings(&self) -> Result<Vec<u8>> {
+        self.export_of(|_| true)
     }
 
     /// Reads a backup file (this app's or a Mac's) and says what importing it would do,

@@ -34,6 +34,9 @@
 //! A computer without a camera takes the same offer by a short code that its user types
 //! (`typed`). It has less to it than the QR code, so what is made of it is made slowly.
 //!
+//! The other way round, a computer without accounts shows a code (version 4), and the phone
+//! that scans it gives it its own: `request`.
+//!
 //! The code is no link (`SCHEME` is registered to no app), and the apps must only take one
 //! from their own camera, or typed or pasted by their user where they ask for one: a link in
 //! an email could otherwise bring someone else's settings.
@@ -58,6 +61,7 @@ use crate::backup::{self, Backup};
 
 mod calendars;
 mod paired;
+mod request;
 mod sign_ins;
 mod typed;
 pub use calendars::{CalendarLook, CalendarPassword, CalendarSignIn};
@@ -66,6 +70,7 @@ pub use paired::{
     calendar_mark, collect, forget_pairing, free_port, keep_pairing, mail_mark, stored_pairing,
     this_computer,
 };
+pub use request::{Handover, Request, RequestState, is_request};
 pub use sign_ins::{Secret, SignIn, SignIns, keep_sign_ins, stored_sign_ins};
 pub use typed::{TYPED_LETTERS, TypedCode, typed_code, typed_groups, typed_letters};
 
@@ -80,9 +85,12 @@ const VERSION_ASKING: &str = "2";
 /// The same when the phone says what it has, and is paired. What a computer shows by now; a
 /// phone still reads the one before.
 const VERSION_PAIRING: &str = "3";
+/// Of a computer that asks for a phone's accounts (`request`).
+const VERSION_REQUEST: &str = "4";
 const MAGIC: &[u8; 8] = b"MIRADOR1";
 const MAGIC_ASKING: &[u8; 8] = b"MIRADOR2";
 const MAGIC_PAIRING: &[u8; 8] = b"MIRADOR3";
+const MAGIC_REQUEST: &[u8; 8] = b"MIRADOR4";
 const KEY: usize = 32;
 /// What sealing adds to a message.
 const TAG: usize = 16;
@@ -135,6 +143,8 @@ enum Way {
     Asking,
     /// The same, and the phone says what it has and is paired.
     Pairing,
+    /// The other way round: the phone that scans it gives (`request`).
+    Request,
 }
 
 impl Way {
@@ -147,6 +157,7 @@ impl Way {
             Way::Settings => VERSION,
             Way::Asking => VERSION_ASKING,
             Way::Pairing => VERSION_PAIRING,
+            Way::Request => VERSION_REQUEST,
         }
     }
 
@@ -156,6 +167,7 @@ impl Way {
             Way::Settings => MAGIC,
             Way::Asking => MAGIC_ASKING,
             Way::Pairing => MAGIC_PAIRING,
+            Way::Request => MAGIC_REQUEST,
         }
     }
 }
@@ -177,7 +189,7 @@ struct Code {
 }
 
 impl Code {
-    /// A code of either kind.
+    /// A code to get something by, scanned or typed.
     fn read(text: &str) -> Result<Code, SetupError> {
         match typed::Typed::read(text) {
             Some(typed) => Ok(Code {
@@ -186,7 +198,10 @@ impl Code {
                 port: typed.port,
                 hosts: vec![typed.host],
             }),
-            None => Code::scanned(text),
+            None => Code::scanned(text).and_then(|code| match code.way {
+                Way::Request => Err(SetupError::NotACode),
+                _ => Ok(code),
+            }),
         }
     }
 
@@ -212,8 +227,9 @@ impl Code {
             VERSION => Way::Settings,
             VERSION_ASKING => Way::Asking,
             VERSION_PAIRING => Way::Pairing,
+            VERSION_REQUEST => Way::Request,
             _ => {
-                let newer = version.parse::<u32>().is_ok_and(|v| v > 3);
+                let newer = version.parse::<u32>().is_ok_and(|v| v > 4);
                 return Err(if newer {
                     SetupError::Newer
                 } else {
@@ -506,16 +522,17 @@ impl<'a> Line<'a> {
         }
         Ok(sealed)
     }
+}
 
-    /// Whether the other side closed the connection, while nothing is expected from it.
-    fn left(&self) -> bool {
-        match self.stream.peek(&mut [0]) {
-            Ok(n) => n == 0,
-            Err(e) => !matches!(
-                e.kind(),
-                std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
-            ),
-        }
+/// Whether the other side closed the connection, while nothing is expected from it. Of a
+/// `Line`'s stream, which never blocks.
+fn left(stream: &TcpStream) -> bool {
+    match stream.peek(&mut [0]) {
+        Ok(n) => n == 0,
+        Err(e) => !matches!(
+            e.kind(),
+            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
+        ),
     }
 }
 
@@ -688,7 +705,6 @@ impl Offer {
             bail!("the settings are too large to hand over");
         }
         let listener = typed::listener()?;
-        listener.set_nonblocking(true)?;
         let key = random()?;
         let port = listener.local_addr()?.port();
         // Only where its user is asked first. It has room for one address: the likeliest of
@@ -718,11 +734,7 @@ impl Offer {
             over: AtomicBool::new(false),
             places: Places::default(),
         });
-        let listening = shared.clone();
-        let here = hosts.clone();
-        std::thread::Builder::new()
-            .name("phone-setup".into())
-            .spawn(move || listen(&listener, &here, &listening))?;
+        listen(listener, hosts.clone(), shared.clone())?;
         Ok(Offer {
             code: Code::write(way, &key, port, &hosts),
             typed: typed.map(|typed| typed.write()),
@@ -824,13 +836,44 @@ impl Drop for Offer {
     }
 }
 
-fn listen(listener: &TcpListener, here: &[Ipv4Addr], shared: &Arc<Shared>) {
-    while shared.is_open() {
+/// What waits for connections on the local network, and answers them.
+trait Open: Send + Sync + 'static {
+    /// Whether it still takes any. Asked again and again: it ends by itself when its time is up.
+    fn goes_on(&self) -> bool;
+    fn places(&self) -> &Places;
+    /// One connection, on a thread of its own.
+    fn answer(&self, stream: TcpStream) -> Result<()>;
+}
+
+impl Open for Shared {
+    fn goes_on(&self) -> bool {
         // A phone that came in time is let finish.
-        if shared.until.passed() && !locked(&shared.inside).claimed {
-            shared.finish(OfferState::Expired);
-            break;
+        if self.until.passed() && !locked(&self.inside).claimed {
+            self.finish(OfferState::Expired);
         }
+        self.is_open()
+    }
+
+    fn places(&self) -> &Places {
+        &self.places
+    }
+
+    fn answer(&self, stream: TcpStream) -> Result<()> {
+        answer(stream, self)
+    }
+}
+
+/// Answers on a thread of its own, at the addresses of `here`, while `open` goes on.
+fn listen(listener: TcpListener, here: Vec<Ipv4Addr>, open: Arc<impl Open>) -> Result<()> {
+    listener.set_nonblocking(true)?;
+    std::thread::Builder::new()
+        .name("phone-setup".into())
+        .spawn(move || accept(&listener, &here, &open))?;
+    Ok(())
+}
+
+fn accept(listener: &TcpListener, here: &[Ipv4Addr], open: &Arc<impl Open>) {
+    while open.goes_on() {
         match listener.accept() {
             Ok((stream, peer)) => {
                 // Only on the networks the code is for, not every one the computer is on.
@@ -839,19 +882,19 @@ fn listen(listener: &TcpListener, here: &[Ipv4Addr], shared: &Arc<Shared>) {
                     continue;
                 }
                 let peer = peer.ip();
-                if !shared.places.admit(peer) {
+                if !open.places().admit(peer) {
                     continue;
                 }
-                let answering = shared.clone();
+                let answering = open.clone();
                 let spawned = std::thread::Builder::new()
                     .name("phone-setup-answer".into())
                     .spawn(move || {
                         // Why one failed is nobody's to see: a stray, or a phone that left.
-                        let _ = answer(stream, &answering);
-                        answering.places.leave(peer);
+                        let _ = answering.answer(stream);
+                        answering.places().leave(peer);
                     });
                 if spawned.is_err() {
-                    shared.places.leave(peer);
+                    open.places().leave(peer);
                 }
             }
             Err(_) => std::thread::sleep(ACCEPT_EVERY),
@@ -866,7 +909,7 @@ fn answer(stream: TcpStream, shared: &Shared) -> Result<()> {
     let hello = line.take_sealed(MAX_HELLO)?;
     let (agreed, hello) = whose(&met, hello, shared).ok_or_else(|| anyhow!("not this code"))?;
     let hello = match shared.way {
-        Way::Pairing => Hello::read(&hello)?,
+        Way::Pairing | Way::Request => Hello::read(&hello)?,
         Way::Settings | Way::Asking => Hello::named(&String::from_utf8_lossy(&hello)),
     };
     let device = hello.name.clone();
@@ -920,8 +963,8 @@ fn whose(met: &Met, said: Vec<u8>, shared: &Shared) -> Option<(Agreed, Vec<u8>)>
 
 /// The computer's side of the greeting.
 fn greet(line: &mut Line, shared: &Shared) -> Result<Met> {
-    let mut theirs = [0; KEY];
     if !shared.way.asks() {
+        let mut theirs = [0; KEY];
         let ours: [u8; KEY] = random()?;
         line.write(MAGIC)?;
         line.write(&ours)?;
@@ -931,8 +974,14 @@ fn greet(line: &mut Line, shared: &Shared) -> Result<Met> {
             salts: [ours, theirs].concat(),
         });
     }
+    greet_with_halves(line, shared.way)
+}
+
+/// The same with a secret of their own for the two.
+fn greet_with_halves(line: &mut Line, way: Way) -> Result<Met> {
+    let mut theirs = [0; KEY];
     let ours = Half::new()?;
-    line.write(shared.way.magic())?;
+    line.write(way.magic())?;
     line.write(&Half::promise(&ours.public))?;
     line.read(&mut theirs)?;
     line.write(&ours.public)?;
@@ -953,7 +1002,7 @@ fn ready(shared: &Shared, line: &Line) -> Option<(Vec<u8>, Vec<u8>)> {
             inside.taken = Some(inside.number);
             return Some((settings, inside.sign_ins.clone()));
         }
-        if shared.way.asks() && line.left() {
+        if shared.way.asks() && left(&line.stream) {
             return None;
         }
         let wait = line.until.left().min(LOOK_AGAIN);
@@ -1159,7 +1208,7 @@ fn exchange(
         Known::Typed(secret) => typed::stretched(secret, &met.salts),
     });
     let hello = match code.way {
-        Way::Pairing => hello.write()?,
+        Way::Pairing | Way::Request => hello.write()?,
         Way::Settings | Way::Asking => device_name(&hello.name).into_bytes(),
     };
     line.send(&agreed.sealer(HELLO), &hello)?;
@@ -1752,12 +1801,14 @@ mod tests {
             assert_eq!(Code::read(&other).unwrap().way, way);
             assert_eq!(again(&other), other);
         }
-        assert!(is_code(&good) && is_code("mirador-setup:4:other"));
+        assert!(is_code(&good) && is_code("mirador-setup:5:other"));
         assert!(!is_code("https://mirador.example"));
         let why = |text: &str| Code::read(text).err();
-        assert_eq!(why("mirador-setup:4:other"), Some(SetupError::Newer));
+        assert_eq!(why("mirador-setup:5:other"), Some(SetupError::Newer));
         for bad in [
             "mirador-setup:2:other".to_string(),
+            // Nothing is to be had by it: it asks (`request`).
+            good.replace("setup:1", "setup:4"),
             "mirador-setup:0:other".to_string(),
             "https://mirador.example".to_string(),
             "mirador://message/x".to_string(),

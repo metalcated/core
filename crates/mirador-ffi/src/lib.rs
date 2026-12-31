@@ -34,6 +34,7 @@ mod mailboxes;
 mod messages;
 mod notes;
 mod openpgp;
+mod phone_gives;
 mod phone_setup;
 mod push;
 mod reading;
