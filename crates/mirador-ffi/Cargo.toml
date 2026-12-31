@@ -1,6 +1,6 @@
 [package]
 name = "mirador-ffi"
-version = "0.1.132010"
+version = "0.1.132011"
 edition = "2024"
 description = "Mirador's mail engine for Swift: a UniFFI facade over mirador-core."
 license = "GPL-3.0-or-later"

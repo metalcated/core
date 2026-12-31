@@ -6,6 +6,8 @@ Mirador is a spin-off of [Nimbra](https://github.com/nimbra-mail/core). What was
 
 ## [Unreleased]
 
+## [0.1.132011] - 2026-12-31
+
 ### Added
 
 - **A setup code to type (crate).** `phone_setup::Offer::open_asking` has a second code beside the QR code's text: 16 letters and digits (`Offer::typed`), for another computer, which can't scan the first one's screen. `phone_setup::receive` takes either. The short code holds 41 bits of secret, stretched with PBKDF2 and salted by both sides' halves, so the offer stops trying typed codes after 24 wrong ones, and both sides show the same number as with a phone. `typed_code`, `typed_letters` and `typed_groups` check and write a code as it is typed. Phones and the QR code are as before.

@@ -10,8 +10,8 @@ import Foundation
 import PackageDescription
 
 /// The release the package points at when there is no local build.
-let releaseURL = "https://github.com/metalcated/mirador-core/releases/download/v0.1.132010/MiradorFFI.xcframework.zip"
-let releaseChecksum = "b26b8329e84b5c8ec4a04b3868e793c6b9742ae59258a55bb4b8eca2fe3e33cb"
+let releaseURL = "https://github.com/metalcated/mirador-core/releases/download/v0.1.132011/MiradorFFI.xcframework.zip"
+let releaseChecksum = "da741c7118e4e606ac8eb849148469cd16c7b791ce971e65194926c9e3da2f7d"
 
 let packageDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
 let localBuild = FileManager.default.fileExists(atPath: "\(packageDir)/MiradorFFI.xcframework")
